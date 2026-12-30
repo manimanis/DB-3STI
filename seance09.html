@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Séance 9 — Requêtes Multi-tables : Jointures implicites via WHERE (3e Info)</title>
+  <title>Séance 9 — Jointures implicites et Sous-requêtes non corrélées (3e Info)</title>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -31,58 +31,59 @@
         <span>3e Année Sciences de l'Informatique (STI)</span>
         <span>Module : Bases de Données — Séance 9 (2 heures)</span>
       </div>
-      <h1>Requêtes Multi-tables : Produit Cartésien et Jointures Implicites via WHERE</h1>
-      <p class="subtitle">Objectifs : Relier 2, 3 ou 4 tables par jointure implicite (WHERE T1.pk = T2.fk), utiliser des alias de tables pour lever les ambiguïtés et combiner les jointures avec GROUP BY et HAVING.</p>
+      <h1>Requêtes Multi-tables : Jointures Implicites et Sous-requêtes Non Corrélées</h1>
+      <p class="subtitle">Objectifs : Relier 2, 3 ou 4 tables par jointure implicite (WHERE T1.pk = T2.fk), utiliser des alias de tables, combiner les jointures avec GROUP BY et HAVING, et filtrer avec des sous-requêtes non corrélées (IN, NOT IN, ANY).</p>
     </header>
 
     <!-- Découpage horaire (visible si activé) -->
     <section class="teacher-plan">
-      <h3 style="margin-top:0;">Scénario pédagogique calibré (120 minutes)</h3>
+      <h3 style="margin-top:0;">Scénario pédagogique calibré (110 minutes + 10 minutes de marge)</h3>
       <table>
         <thead>
-          <tr>
-            <th>Horaire</th>
-            <th>Durée</th>
-            <th>Phase</th>
-            <th>Objectif</th>
-          </tr>
+          <tr><th>Horaire</th><th>Durée</th><th>Phase</th><th>Objectif</th></tr>
         </thead>
         <tbody>
           <tr>
-            <td>0h00 – 0h15</td>
-            <td>15 min</td>
+            <td>0h00 – 0h10</td>
+            <td>10 min</td>
             <td><strong>1. Expérience (Produit cartésien)</strong></td>
             <td>Exécuter <code>SELECT * FROM Client, Commande;</code> sans <code>WHERE</code> pour constater les 36 lignes absurdes (6 × 6) et justifier la condition de jointure.</td>
           </tr>
           <tr>
-            <td>0h15 – 0h40</td>
+            <td>0h10 – 0h35</td>
             <td>25 min</td>
             <td><strong>2. Synthèse de cours</strong></td>
-            <td>Formaliser la jointure implicite (<code>FROM T1, T2 WHERE T1.pk = T2.fk</code>), les alias de tables, le préfixage des colonnes et la règle des <em>N − 1</em> conditions.</td>
+            <td>Formaliser la jointure implicite, les alias, la règle des <em>au moins N − 1</em> égalités de jointure (chaque table reliée, filtres en plus), puis les sous-requêtes non corrélées <code>IN</code> / <code>NOT IN</code> / <code>ANY</code> et leurs nuances (<code>NULL</code>, doublons, ensemble vide).</td>
           </tr>
           <tr>
-            <td>0h40 – 1h20</td>
+            <td>0h35 – 1h15</td>
             <td>40 min</td>
             <td><strong>3. TP guidé (10 requêtes)</strong></td>
-            <td>Croiser 2, 3 puis 4 tables sur <code>boutique_info</code> (factures, chiffre d'affaires par client, par catégorie et par ville avec <code>GROUP BY</code> / <code>HAVING</code>).</td>
+            <td>7 jointures implicites puis 3 sous-requêtes : clients sans commande (<code>NOT IN</code> → Nour Bouazizi), produits jamais commandés (<code>NOT IN</code> → P06 Clé USB), produits plus chers qu'au moins un accessoire (<code>&gt; ANY</code> → 6 produits). Montants vérifiés : commandes 2541.000 / 3080.000 / 625.000 / 656.500 / 2930.000 / 375.500, total 10208.000 DT ; clients à 2500 DT et plus : Sami Ben Salem 3166.000, Ines Trabelsi 3080.000, Aya Mansouri 2930.000.</td>
           </tr>
           <tr>
-            <td>1h20 – 1h35</td>
+            <td>1h15 – 1h30</td>
             <td>15 min</td>
             <td><strong>4. Chasse aux pièges</strong></td>
-            <td>Corriger 3 erreurs classiques : oubli d'une condition de jointure sur 3 tables, colonne ambiguë et disparition des clients sans commande.</td>
+            <td>Corriger 3 erreurs : colonne ambiguë, jointure incomplète sur 3 tables, disparition de Nour Bouazizi et de la Clé USB P06 dans une jointure (solution par <code>NOT IN</code>).</td>
           </tr>
           <tr>
-            <td>1h35 – 1h50</td>
+            <td>1h30 – 1h45</td>
             <td>15 min</td>
             <td><strong>5. Exercice autonome</strong></td>
-            <td>Rédiger 4 requêtes multi-tables sur papier pour préparer l'évaluation de la séance 10.</td>
+            <td>Rédiger 4 requêtes sur février et mars 2026, avec des regroupements par identifiant (<code>idClt</code>, <code>refProd</code>).</td>
+          </tr>
+          <tr>
+            <td>1h45 – 1h50</td>
+            <td>5 min</td>
+            <td><strong>6. Quiz éclair</strong></td>
+            <td>Vérifier la règle <em>N − 1</em>, les regroupements par identifiant et le danger de <code>NOT IN</code> avec <code>NULL</code>.</td>
           </tr>
           <tr>
             <td>1h50 – 2h00</td>
             <td>10 min</td>
-            <td><strong>6. Quiz éclair</strong></td>
-            <td>Vérifier la règle des <em>N − 1</em> jointures, les alias et l'ordre des clauses avant le devoir de synthèse.</td>
+            <td><strong>Marge</strong></td>
+            <td>Correction collective, reprise d'une requête du TP ou débordement maîtrisé.</td>
           </tr>
         </tbody>
       </table>
@@ -92,7 +93,7 @@
     <section class="phase">
       <h2>
         <span>1. Expérience d'accroche : Le piège du produit cartésien</span>
-        <span class="badge-time">15 min — Manipulation guidée</span>
+        <span class="badge-time">10 min — Manipulation guidée</span>
       </h2>
       <p>
         En séance 2, nous avons éclaté nos données en 4 tables pour éviter la redondance. Mais aujourd'hui, le gérant de <strong>TechStore</strong> veut afficher le <strong>numéro et la date de chaque commande</strong> accompagnés du <strong>nom et du prénom du client</strong> qui l'a passée. Ces informations se trouvent dans deux tables différentes : <code>Client</code> (6 lignes) et <code>Commande</code> (6 lignes).
@@ -119,7 +120,7 @@
     <!-- PHASE 2 -->
     <section class="phase">
       <h2>
-        <span>2. Synthèse : Jointures Implicites, Alias et Chaîne de Jointures</span>
+        <span>2. Synthèse : Jointures Implicites, Alias et Sous-requêtes Non Corrélées</span>
         <span class="badge-time">25 min — Trace écrite</span>
       </h2>
 
@@ -131,18 +132,17 @@
   [<span class="kw">AND</span> autres_conditions_de_filtrage];</pre>
 
         <ul class="vocab-list">
-          <li><strong>Alias de tables :</strong> Donner un nom court à chaque table dans <code>FROM</code> (ex. : <code>Client C, Commande Cmd</code>) allège la requête et rend le code plus lisible.</li>
+          <li><strong>Alias de tables :</strong> Donner un nom court à chaque table dans <code>FROM</code> (ex. : <code>Client C, Commande Cmd</code>) raccourcit la requête et rend le code plus lisible.</li>
           <li><strong>Lever les ambiguïtés :</strong> Dès qu'un nom de colonne existe dans plusieurs tables (ex. : <code>idClt</code> dans <code>Client</code> et <code>Commande</code>, ou <code>numCmd</code> dans <code>Commande</code> et <code>LigneCommande</code>), il est <strong>obligatoire</strong> de le préfixer par le nom ou l'alias de sa table (<code>C.idClt</code>).</li>
-          <li><strong>Règle des <em>N − 1</em> jointures :</strong> Pour relier correctement <strong><em>N</em> tables</strong> sans créer de produit cartésien, il faut obligatoirement écrire <strong><em>N − 1</em> conditions de jointure</strong> dans la clause <code>WHERE</code> :
+          <li><strong>Règle des <em>N − 1</em> jointures :</strong> pour relier <strong><em>N</em> tables</strong> sans produit cartésien, écrivez <strong>au moins <em>N − 1</em> égalités de jointure</strong> dans <code>WHERE</code>, de façon que <strong>chaque table soit reliée</strong> aux autres :
             <ul>
-              <li>2 tables → <strong>1</strong> condition de jointure ;</li>
-              <li>3 tables → <strong>2</strong> conditions de jointure ;</li>
-              <li>4 tables → <strong>3</strong> conditions de jointure.</li>
+              <li>2 tables → au moins <strong>1</strong> égalité ; 3 tables → au moins <strong>2</strong> ; 4 tables → au moins <strong>3</strong>.</li>
+              <li>Les conditions de <strong>filtrage</strong> (ex. <code>C.ville = 'Tunis'</code>) viennent <strong>en plus</strong> : elles ne remplacent jamais une égalité de jointure.</li>
+              <li>Compter les égalités ne suffit pas : vérifiez que chaque table du <code>FROM</code> apparaît dans au moins une égalité, sinon elle reste en produit cartésien avec les autres.</li>
             </ul>
           </li>
-          <li><strong>Alternative Jointure vs Sous-requête (IN / = ANY) :</strong> Pour filtrer une table en vérifiant l'existence dans une autre table sans projeter ses colonnes, une sous-requête avec <code>IN</code> ou <code>= ANY</code> est équivalente :<br>
-            <code>SELECT nom, prenom FROM Client WHERE idClt = ANY (SELECT idClt FROM Commande);</code>
-          </li>
+          <li><strong>Regroupements par identifiant :</strong> regroupez par la clé (<code>GROUP BY C.idClt</code>, <code>GROUP BY P.refProd</code>), pas par le nom : deux clients homonymes, ou deux produits de même désignation, ne doivent pas être fusionnés. Comme <code>idClt</code> est la clé primaire de <code>Client</code>, vous pouvez afficher <code>nom</code> et <code>prenom</code> à côté (exception vue en séance 8).</li>
+          <li><strong>Chiffre d'affaires au prix actuel :</strong> <code>LigneCommande</code> ne stocke pas le prix de vente au moment de la commande. Tous les montants calculés avec <code>P.prixUnit * L.qteCmd</code> utilisent donc le <strong>prix actuel</strong> du produit : si le prix change demain, le chiffre d'affaires des anciennes commandes recalculé ainsi changera aussi. C'est une limite de notre modèle, à connaître.</li>
         </ul>
 
         <h3>B. Carte des chemins de jointure dans « boutique_info » (4 tables → 3 liens)</h3>
@@ -192,7 +192,33 @@
             <text x="687" y="80" text-anchor="middle" font-size="10" fill="#475569">designation, prixUnit</text>
           </svg>
         </div>
-        <p style="margin-bottom:0; font-size:0.92rem;"><strong>Astuce de lecture :</strong> Pour relier <code>Client</code> à <code>Produit</code>, il n'existe pas de lien direct : il faut obligatoirement passer par les tables intermédiaires <code>Commande</code> et <code>LigneCommande</code> (4 tables → 3 conditions de jointure).</p>
+        <p style="font-size:0.92rem;"><strong>Astuce de lecture :</strong> Pour relier <code>Client</code> à <code>Produit</code>, il n'existe pas de lien direct : passez par les tables intermédiaires <code>Commande</code> et <code>LigneCommande</code> (4 tables → au moins 3 égalités de jointure).</p>
+
+        <h3>C. Sous-requêtes non corrélées : IN, NOT IN et ANY</h3>
+        <p>Une <strong>sous-requête non corrélée</strong> est une requête complète entre parenthèses, <strong>indépendante</strong> de la requête principale : elle ne mentionne aucune colonne de la requête extérieure et peut être exécutée seule pour vérifier son résultat. Elle sert à filtrer une table à partir des valeurs d'une autre, sans afficher les colonnes de cette autre table.</p>
+        <pre class="sql-block"><span class="cm">-- Clients ayant passé au moins une commande (sous-requête indépendante)</span>
+<span class="kw">SELECT</span> nom, prenom <span class="kw">FROM</span> Client
+<span class="kw">WHERE</span> idClt <span class="kw">IN</span> (<span class="kw">SELECT</span> idClt <span class="kw">FROM</span> Commande);
+
+<span class="cm">-- Même demande avec = ANY : les deux écritures sont équivalentes</span>
+<span class="kw">SELECT</span> nom, prenom <span class="kw">FROM</span> Client
+<span class="kw">WHERE</span> idClt = <span class="kw">ANY</span> (<span class="kw">SELECT</span> idClt <span class="kw">FROM</span> Commande);
+
+<span class="cm">-- Clients sans aucune commande : le complément, avec NOT IN</span>
+<span class="kw">SELECT</span> nom, prenom <span class="kw">FROM</span> Client
+<span class="kw">WHERE</span> idClt <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="kw">SELECT</span> idClt <span class="kw">FROM</span> Commande);
+
+<span class="cm">-- Produits plus chers qu'au moins un accessoire</span>
+<span class="kw">SELECT</span> refProd, designation, prixUnit <span class="kw">FROM</span> Produit
+<span class="kw">WHERE</span> prixUnit &gt; <span class="kw">ANY</span> (<span class="kw">SELECT</span> prixUnit <span class="kw">FROM</span> Produit
+                       <span class="kw">WHERE</span> categorie = <span class="str">'Accessoire'</span>);
+        </pre>
+        <ul class="vocab-list">
+          <li><code>= ANY (...)</code> et <code>IN (...)</code> sont <strong>équivalents</strong> : la condition est vraie dès qu'une valeur de la liste convient. Les <strong>doublons</strong> dans la liste ne changent rien au résultat (contrairement à une jointure, qui peut dupliquer les lignes).</li>
+          <li><code>&gt; ANY (...)</code> signifie « supérieur à <strong>au moins une</strong> valeur », donc supérieur au minimum de la liste quand les prix sont renseignés : ici, supérieur à <code>45.500 DT</code> (la Souris, accessoire le moins cher).</li>
+          <li><strong>Attention à <code>NULL</code> avec <code>NOT IN</code> :</strong> si la liste contient un <code>NULL</code>, <code>NOT IN</code> ne renvoie <strong>aucune ligne</strong> (la comparaison devient inconnue). Ici, <code>NOT IN</code> est <strong>sûr</strong> car la sous-requête porte sur une clé primaire ou étrangère obligatoire (<code>idClt</code>, <code>refProd</code>), qui ne vaut jamais <code>NULL</code>. Avec <code>IN</code> / <code>= ANY</code>, un <code>NULL</code> dans la liste rend le résultat inconnu pour les valeurs absentes de la liste : ces lignes sont écartées, comme si la condition était fausse.</li>
+          <li><strong>Ensemble vide :</strong> si la sous-requête ne renvoie aucune ligne, <code>IN</code>, <code>= ANY</code> et <code>&gt; ANY</code> sont faux pour toutes les lignes (résultat vide), tandis que <code>NOT IN</code> est vrai pour toutes les lignes.</li>
+        </ul>
       </div>
     </section>
 
@@ -202,116 +228,113 @@
         <span>3. TP guidé : 10 requêtes multi-tables sur « boutique_info »</span>
         <span class="badge-time">40 min — Sur machine</span>
       </h2>
-
       <div class="schema-list">
         <strong>Client</strong> (<span class="pk"><u>idClt</u></span>, nom, prenom, ville, tel, dateInscr, email)<br>
         <strong>Produit</strong> (<span class="pk"><u>refProd</u></span>, designation, categorie, prixUnit, qteStock)<br>
         <strong>Commande</strong> (<span class="pk"><u>numCmd</u></span>, dateCmd, <span class="fk">idClt#</span>) &nbsp;|&nbsp;
         <strong>LigneCommande</strong> (<span class="pk"><u>numCmd#</u></span>, <span class="pk"><u>refProd#</u></span>, qteCmd)
       </div>
-
-      <p>Dans phpMyAdmin (base <code>boutique_info</code>), écrivez et testez les <strong>10 requêtes</strong> suivantes en utilisant exclusivement des <strong>jointures implicites dans la clause <code>WHERE</code></strong> :</p>
-
+      <p>Dans phpMyAdmin (base <code>boutique_info</code>), écrivez et testez les <strong>10 requêtes</strong> suivantes : <strong>7 jointures implicites</strong> dans la clause <code>WHERE</code> (requêtes 1 à 7), puis <strong>3 sous-requêtes non corrélées</strong> (requêtes 8 à 10). Tous les montants sont calculés au <strong>prix actuel</strong> des produits.</p>
       <ol class="questions">
         <li><strong>Jointure à 2 tables (<code>Client</code> + <code>Commande</code>) :</strong> Afficher le numéro de commande, la date de commande, le nom, le prénom et la ville du client, triés par date croissante.</li>
         <li><strong>Jointure à 2 tables + filtre :</strong> Afficher le numéro et la date des commandes passées par des clients habitant à <code>'Sousse'</code>, avec le nom et le prénom du client.</li>
-        <li><strong>Jointure à 2 tables (<code>Produit</code> + <code>LigneCommande</code>) + calcul :</strong> Afficher le détail de la commande n°<code>2</code> : référence produit, désignation, prix unitaire, quantité commandée et <strong>sous-total</strong> (<code>prixUnit * qteCmd</code>, alias <code>Sous_Total</code>).</li>
-        <li><strong>Jointure à 2 tables + <code>GROUP BY</code> (Nombre de commandes par client) :</strong> Afficher l'identifiant, le nom et le prénom de chaque client ayant passé au moins une commande, ainsi que son nombre de commandes (<code>Nb_Cmd</code>), triés par nombre décroissant.</li>
-        <li><strong>Jointure à 2 tables + <code>GROUP BY</code> (Ventes par catégorie) :</strong> Afficher pour chaque catégorie de produit le nombre total d'unités vendues (<code>SUM(qteCmd)</code>) et le chiffre d'affaires généré (<code>SUM(prixUnit * qteCmd)</code>, alias <code>CA_DT</code>), triés par chiffre d'affaires décroissant.</li>
-        <li><strong>Jointure à 3 tables (<code>Commande</code> + <code>LigneCommande</code> + <code>Produit</code>) :</strong> Afficher le numéro de commande, la date de commande et le <strong>montant total</strong> (<code>SUM(prixUnit * qteCmd)</code>, alias <code>Total_Cmd</code>) de chaque commande, triés du montant le plus élevé au plus faible.</li>
-        <li><strong>Jointure à 3 tables + <code>HAVING</code> :</strong> Reprendre la requête précédente pour n'afficher que les commandes dont le montant total dépasse strictement <code>1000 DT</code>.</li>
-        <li><strong>Jointure à 4 tables (Détail complet) :</strong> Afficher la liste des produits commandés par <code>Sami Ben Salem</code> : numéro de commande, date de commande, désignation du produit, quantité commandée et montant de la ligne.</li>
-        <li><strong>Jointure à 4 tables + <code>GROUP BY</code> + <code>HAVING</code> (Meilleurs clients) :</strong> Afficher le nom, le prénom et le chiffre d'affaires total dépensé (<code>CA_Client</code>) pour chaque client ayant dépensé <strong>au moins 2500 DT</strong> au total, triés par chiffre d'affaires décroissant.</li>
-        <li><strong>Jointure à 4 tables + <code>GROUP BY</code> (Chiffre d'affaires par ville) :</strong> Afficher pour chaque ville cliente le nombre de commandes distinctes (<code>COUNT(DISTINCT Cmd.numCmd)</code>) et le chiffre d'affaires total généré (<code>CA_Ville</code>), triés par chiffre d'affaires décroissant.</li>
+        <li><strong>Jointure à 3 tables (<code>Commande</code> + <code>LigneCommande</code> + <code>Produit</code>) :</strong> Afficher le détail de toutes les lignes de commande : numéro et date de commande, référence et désignation du produit, quantité et montant de la ligne (<code>prixUnit * qteCmd</code>, alias <code>Montant_Ligne</code>).</li>
+        <li><strong>Jointure à 2 tables + <code>GROUP BY</code> :</strong> Afficher l'identifiant, le nom et le prénom de chaque client ayant passé au moins une commande, ainsi que son nombre de commandes (<code>Nb_Cmd</code>), en regroupant par <code>idClt</code>.</li>
+        <li><strong>Jointure à 3 tables + <code>GROUP BY</code> :</strong> Afficher le numéro, la date et le <strong>montant total</strong> (<code>SUM(prixUnit * qteCmd)</code>, alias <code>Total_Cmd</code>) de chaque commande, en regroupant par <code>numCmd</code>, triés du montant le plus élevé au plus faible.</li>
+        <li><strong>Jointure à 4 tables (détail complet) :</strong> Afficher la liste des produits commandés par <strong>Sami Ben Salem</strong> : numéro de commande, date de commande, désignation du produit, quantité commandée et montant de la ligne.</li>
+        <li><strong>Jointure à 4 tables + <code>GROUP BY</code> + <code>HAVING</code> (meilleurs clients) :</strong> Afficher l'identifiant, le nom, le prénom et le total dépensé (<code>CA_Client</code>) pour chaque client ayant dépensé <strong>au moins 2500 DT</strong> au total, en regroupant par <code>idClt</code>.</li>
+        <li><strong>Sous-requête <code>NOT IN</code> :</strong> Afficher l'identifiant, le nom, le prénom et la ville des clients qui n'ont passé <strong>aucune commande</strong>.</li>
+        <li><strong>Sous-requête <code>NOT IN</code> :</strong> Afficher la référence, la désignation et la catégorie des produits qui n'ont <strong>jamais été commandés</strong>.</li>
+        <li><strong>Sous-requête <code>&gt; ANY</code> :</strong> Afficher la référence, la désignation et le prix des produits dont le prix unitaire est strictement supérieur à <strong>au moins un</strong> produit de la catégorie <code>'Accessoire'</code>.</li>
       </ol>
-
       <div class="solution">
-        <span class="solution-label">Corrigé — Les 10 requêtes multi-tables (Jointures implicites)</span>
+        <span class="solution-label">Corrigé — 7 jointures implicites puis 3 sous-requêtes non corrélées</span>
         <pre class="sql-block"><span class="cm">-- 1. Commandes avec nom, prénom et ville du client (6 lignes)</span>
 <span class="kw">SELECT</span> Cmd.numCmd, Cmd.dateCmd, C.nom, C.prenom, C.ville
 <span class="kw">FROM</span> Client C, Commande Cmd
 <span class="kw">WHERE</span> C.idClt = Cmd.idClt
-<span class="kw">ORDER BY</span> Cmd.dateCmd <span class="kw">ASC</span>;
+<span class="kw">ORDER</span> <span class="kw">BY</span> Cmd.dateCmd <span class="kw">ASC</span>, Cmd.numCmd <span class="kw">ASC</span>;
 
-<span class="cm">-- 2. Commandes des clients de Sousse (3 lignes : Cmd 1, 3 et 5)</span>
+<span class="cm">-- 2. Commandes des clients de Sousse (3 lignes : n° 1 et 3 de Sami</span>
+<span class="cm">--    Ben Salem, n° 5 d'Aya Mansouri)</span>
 <span class="kw">SELECT</span> Cmd.numCmd, Cmd.dateCmd, C.nom, C.prenom
 <span class="kw">FROM</span> Client C, Commande Cmd
 <span class="kw">WHERE</span> C.idClt = Cmd.idClt
-  <span class="kw">AND</span> C.ville = <span class="str">'Sousse'</span>;
+  <span class="kw">AND</span> C.ville = <span class="str">'Sousse'</span>
+<span class="kw">ORDER</span> <span class="kw">BY</span> Cmd.dateCmd <span class="kw">ASC</span>, Cmd.numCmd <span class="kw">ASC</span>;
 
-<span class="cm">-- 3. Détail de la commande n°2 (3 lignes : P02=1890, P05=230, P07=960)</span>
-<span class="kw">SELECT</span> P.refProd, P.designation, P.prixUnit, L.qteCmd,
-       (P.prixUnit * L.qteCmd) <span class="kw">AS</span> Sous_Total
-<span class="kw">FROM</span> Produit P, LigneCommande L
-<span class="kw">WHERE</span> P.refProd = L.refProd
-  <span class="kw">AND</span> L.numCmd = 2;
+<span class="cm">-- 3. Détail des 13 lignes de commande (3 tables, 2 égalités de jointure)</span>
+<span class="kw">SELECT</span> Cmd.numCmd, Cmd.dateCmd, P.refProd, P.designation, L.qteCmd,
+       (P.prixUnit * L.qteCmd) <span class="kw">AS</span> Montant_Ligne
+<span class="kw">FROM</span> Commande Cmd, LigneCommande L, Produit P
+<span class="kw">WHERE</span> Cmd.numCmd = L.numCmd
+  <span class="kw">AND</span> L.refProd = P.refProd
+<span class="kw">ORDER</span> <span class="kw">BY</span> Cmd.numCmd <span class="kw">ASC</span>, P.refProd <span class="kw">ASC</span>;
 
-<span class="cm">-- 4. Nombre de commandes par client (5 lignes — Nour n'apparaît pas car 0 commande)</span>
-<span class="kw">SELECT</span> C.idClt, C.nom, C.prenom, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> Nb_Cmd
+<span class="cm">-- 4. Nombre de commandes par client, regroupé par idClt (Sami 2 ;</span>
+<span class="cm">--    Ines, Mehdi, Aya, Yassine 1 ; Nour Bouazizi n'apparaît pas)</span>
+<span class="kw">SELECT</span> C.idClt, C.nom, C.prenom, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> Nb_Cmd
 <span class="kw">FROM</span> Client C, Commande Cmd
 <span class="kw">WHERE</span> C.idClt = Cmd.idClt
-<span class="kw">GROUP BY</span> C.idClt, C.nom, C.prenom
-<span class="kw">ORDER BY</span> Nb_Cmd <span class="kw">DESC</span>;
+<span class="kw">GROUP</span> <span class="kw">BY</span> C.idClt
+<span class="kw">ORDER</span> <span class="kw">BY</span> Nb_Cmd <span class="kw">DESC</span>, C.idClt <span class="kw">ASC</span>;
 
-<span class="cm">-- 5. Ventes par catégorie (Ordinateur: 6790, Périphérique: 1960, Accessoire: 768, Stockage: 690)</span>
-<span class="kw">SELECT</span> P.categorie,
-       <span class="fn">SUM</span>(L.qteCmd) <span class="kw">AS</span> Unites_Vendues,
-       <span class="fn">SUM</span>(P.prixUnit * L.qteCmd) <span class="kw">AS</span> CA_DT
-<span class="kw">FROM</span> Produit P, LigneCommande L
-<span class="kw">WHERE</span> P.refProd = L.refProd
-<span class="kw">GROUP BY</span> P.categorie
-<span class="kw">ORDER BY</span> CA_DT <span class="kw">DESC</span>;
-
-<span class="cm">-- 6. Montant total de chaque commande (3 tables → 2 jointures)</span>
-<span class="cm">-- Résultats : Cmd 2 (3080), Cmd 5 (2930), Cmd 1 (2541), Cmd 4 (656.5), Cmd 3 (625), Cmd 6 (375.5)</span>
+<span class="cm">-- 5. Montant total de chaque commande, regroupé par numCmd</span>
+<span class="cm">--    n° 2 : 3080.000 ; n° 5 : 2930.000 ; n° 1 : 2541.000</span>
+<span class="cm">--    n° 4 : 656.500 ; n° 3 : 625.000 ; n° 6 : 375.500</span>
+<span class="cm">--    (total général : 10208.000 DT, au prix actuel des produits)</span>
 <span class="kw">SELECT</span> Cmd.numCmd, Cmd.dateCmd,
-       <span class="fn">SUM</span>(P.prixUnit * L.qteCmd) <span class="kw">AS</span> Total_Cmd
+       <span class="kw">SUM</span>(P.prixUnit * L.qteCmd) <span class="kw">AS</span> Total_Cmd
 <span class="kw">FROM</span> Commande Cmd, LigneCommande L, Produit P
 <span class="kw">WHERE</span> Cmd.numCmd = L.numCmd
   <span class="kw">AND</span> L.refProd = P.refProd
-<span class="kw">GROUP BY</span> Cmd.numCmd, Cmd.dateCmd
-<span class="kw">ORDER BY</span> Total_Cmd <span class="kw">DESC</span>;
+<span class="kw">GROUP</span> <span class="kw">BY</span> Cmd.numCmd
+<span class="kw">ORDER</span> <span class="kw">BY</span> Total_Cmd <span class="kw">DESC</span>;
 
-<span class="cm">-- 7. Commandes de plus de 1000 DT (3 lignes : Cmd 2, Cmd 5, Cmd 1)</span>
-<span class="kw">SELECT</span> Cmd.numCmd, Cmd.dateCmd,
-       <span class="fn">SUM</span>(P.prixUnit * L.qteCmd) <span class="kw">AS</span> Total_Cmd
-<span class="kw">FROM</span> Commande Cmd, LigneCommande L, Produit P
-<span class="kw">WHERE</span> Cmd.numCmd = L.numCmd
-  <span class="kw">AND</span> L.refProd = P.refProd
-<span class="kw">GROUP BY</span> Cmd.numCmd, Cmd.dateCmd
-<span class="kw">HAVING</span> <span class="fn">SUM</span>(P.prixUnit * L.qteCmd) &gt; 1000
-<span class="kw">ORDER BY</span> Total_Cmd <span class="kw">DESC</span>;
-
-<span class="cm">-- 8. Produits commandés par Sami Ben Salem (4 tables → 3 jointures, 4 lignes)</span>
+<span class="cm">-- 6. Produits commandés par Sami Ben Salem (4 tables, 3 égalités ;</span>
+<span class="cm">--    4 lignes, somme des Montant_Ligne = 3166.000 DT)</span>
 <span class="kw">SELECT</span> Cmd.numCmd, Cmd.dateCmd, P.designation, L.qteCmd,
        (P.prixUnit * L.qteCmd) <span class="kw">AS</span> Montant_Ligne
 <span class="kw">FROM</span> Client C, Commande Cmd, LigneCommande L, Produit P
 <span class="kw">WHERE</span> C.idClt = Cmd.idClt
   <span class="kw">AND</span> Cmd.numCmd = L.numCmd
   <span class="kw">AND</span> L.refProd = P.refProd
-  <span class="kw">AND</span> C.nom = <span class="str">'Ben Salem'</span> <span class="kw">AND</span> C.prenom = <span class="str">'Sami'</span>;
+  <span class="kw">AND</span> C.nom = <span class="str">'Ben Salem'</span> <span class="kw">AND</span> C.prenom = <span class="str">'Sami'</span>
+<span class="kw">ORDER</span> <span class="kw">BY</span> Cmd.numCmd <span class="kw">ASC</span>, P.designation <span class="kw">ASC</span>;
 
-<span class="cm">-- 9. Clients ayant dépensé >= 2500 DT (Sami: 3166, Ines: 3080, Aya: 2930)</span>
-<span class="kw">SELECT</span> C.nom, C.prenom,
-       <span class="fn">SUM</span>(P.prixUnit * L.qteCmd) <span class="kw">AS</span> CA_Client
+<span class="cm">-- 7. Clients ayant dépensé au moins 2500 DT, regroupés par idClt</span>
+<span class="cm">--    (3 lignes : Sami Ben Salem 3166.000, Ines Trabelsi 3080.000,</span>
+<span class="cm">--     Aya Mansouri 2930.000)</span>
+<span class="kw">SELECT</span> C.idClt, C.nom, C.prenom,
+       <span class="kw">SUM</span>(P.prixUnit * L.qteCmd) <span class="kw">AS</span> CA_Client
 <span class="kw">FROM</span> Client C, Commande Cmd, LigneCommande L, Produit P
 <span class="kw">WHERE</span> C.idClt = Cmd.idClt
   <span class="kw">AND</span> Cmd.numCmd = L.numCmd
   <span class="kw">AND</span> L.refProd = P.refProd
-<span class="kw">GROUP BY</span> C.idClt, C.nom, C.prenom
-<span class="kw">HAVING</span> <span class="fn">SUM</span>(P.prixUnit * L.qteCmd) &gt;= 2500
-<span class="kw">ORDER BY</span> CA_Client <span class="kw">DESC</span>;
+<span class="kw">GROUP</span> <span class="kw">BY</span> C.idClt
+<span class="kw">HAVING</span> <span class="kw">SUM</span>(P.prixUnit * L.qteCmd) &gt;= 2500
+<span class="kw">ORDER</span> <span class="kw">BY</span> CA_Client <span class="kw">DESC</span>;
 
-<span class="cm">-- 10. Chiffre d'affaires par ville (Sousse: 3 cmd / 6096 DT, Tunis: 1 / 3080, Sfax: 1 / 656.5, Monastir: 1 / 375.5)</span>
-<span class="kw">SELECT</span> C.ville,
-       <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> Cmd.numCmd) <span class="kw">AS</span> Nb_Commandes,
-       <span class="fn">SUM</span>(P.prixUnit * L.qteCmd) <span class="kw">AS</span> CA_Ville
-<span class="kw">FROM</span> Client C, Commande Cmd, LigneCommande L, Produit P
-<span class="kw">WHERE</span> C.idClt = Cmd.idClt
-  <span class="kw">AND</span> Cmd.numCmd = L.numCmd
-  <span class="kw">AND</span> L.refProd = P.refProd
-<span class="kw">GROUP BY</span> C.ville
-<span class="kw">ORDER BY</span> CA_Ville <span class="kw">DESC</span>;</pre>
+<span class="cm">-- 8. Clients sans aucune commande (1 ligne : Nour Bouazizi, Tunis)</span>
+<span class="cm">--    NOT IN est sûr : Commande.idClt ne vaut jamais NULL</span>
+<span class="kw">SELECT</span> idClt, nom, prenom, ville
+<span class="kw">FROM</span> Client
+<span class="kw">WHERE</span> idClt <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="kw">SELECT</span> idClt <span class="kw">FROM</span> Commande);
+
+<span class="cm">-- 9. Produits jamais commandés (1 ligne : P06 Clé USB, catégorie Stockage)</span>
+<span class="kw">SELECT</span> refProd, designation, categorie
+<span class="kw">FROM</span> Produit
+<span class="kw">WHERE</span> refProd <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="kw">SELECT</span> refProd <span class="kw">FROM</span> LigneCommande);
+
+<span class="cm">-- 10. Plus chers qu'au moins un accessoire, donc &gt; 45.500 DT</span>
+<span class="cm">--     (6 produits : P01, P02, P04, P05, P07, P08 ; sont écartés</span>
+<span class="cm">--      la Souris P03 à 45.500 DT et la Clé USB P06 à 38.000 DT)</span>
+<span class="kw">SELECT</span> refProd, designation, prixUnit
+<span class="kw">FROM</span> Produit
+<span class="kw">WHERE</span> prixUnit &gt; <span class="kw">ANY</span> (<span class="kw">SELECT</span> prixUnit <span class="kw">FROM</span> Produit
+                      <span class="kw">WHERE</span> categorie = <span class="str">'Accessoire'</span>)
+<span class="kw">ORDER</span> <span class="kw">BY</span> prixUnit <span class="kw">ASC</span>;
+        </pre>
       </div>
     </section>
 
@@ -321,41 +344,43 @@
         <span>4. Atelier « Chasse aux pièges des Jointures »</span>
         <span class="badge-time">15 min</span>
       </h2>
-
       <div class="trap-card">
         <h3>Piège 1 — Colonne ambiguë (Column 'idClt' in field list is ambiguous)</h3>
         <pre class="sql-block"><span class="kw">SELECT</span> idClt, nom, numCmd
 <span class="kw">FROM</span> Client C, Commande Cmd
-<span class="kw">WHERE</span> C.idClt = Cmd.idClt;</pre>
-        <p><strong>Question :</strong> Pourquoi MariaDB refuse-t-il d'exécuter cette requête ? Comment la corriger ?</p>
+<span class="kw">WHERE</span> C.idClt = Cmd.idClt;
+        </pre>
+        <p><strong>Question :</strong> Pourquoi MariaDB refuse-t-il d'exécuter cette requête ? Comment la corrigez-vous ?</p>
         <div class="answer-lines"><div class="answer-line"></div></div>
         <div class="solution">
           <span class="solution-label">Corrigé — Piège 1</span>
-          La colonne <code>idClt</code> existe dans <strong>les deux tables</strong> (<code>Client</code> et <code>Commande</code>). Il faut lever l'ambiguïté en écrivant <code>SELECT C.idClt, C.nom, Cmd.numCmd ...</code>.
+          La colonne <code>idClt</code> existe dans <strong>les deux tables</strong> (<code>Client</code> et <code>Commande</code>). Levez l'ambiguïté avec l'alias : <code>SELECT C.idClt, C.nom, Cmd.numCmd ...</code>
         </div>
       </div>
-
       <div class="trap-card">
         <h3>Piège 2 — Jointure incomplète sur 3 tables</h3>
-        <pre class="sql-block"><span class="cm">-- L'élève veut la date de commande et la désignation des produits commandés</span>
+        <pre class="sql-block"><span class="cm">-- Vous voulez la date de commande et la désignation des produits commandés</span>
 <span class="kw">SELECT</span> Cmd.numCmd, Cmd.dateCmd, P.designation
 <span class="kw">FROM</span> Commande Cmd, LigneCommande L, Produit P
-<span class="kw">WHERE</span> Cmd.numCmd = L.numCmd;</pre>
-        <p><strong>Question :</strong> Cette requête ne renvoie aucune erreur, mais affiche <strong>104 lignes</strong> au lieu de 13 ! Quelle condition a été oubliée ?</p>
+<span class="kw">WHERE</span> Cmd.numCmd = L.numCmd;
+        </pre>
+        <p><strong>Question :</strong> Cette requête ne renvoie aucune erreur, mais affiche <strong>104 lignes</strong> au lieu de 13 ! Quelle condition avez-vous oubliée ?</p>
         <div class="answer-lines"><div class="answer-line"></div></div>
         <div class="solution">
           <span class="solution-label">Corrigé — Piège 2</span>
-          Il y a <strong>3 tables</strong> dans <code>FROM</code>, donc il faut <strong>2 conditions de jointure</strong> (<em>N − 1</em>). L'élève a oublié <code>AND L.refProd = P.refProd</code>, provoquant un produit cartésien avec les 8 produits (<code>13 × 8 = 104</code> lignes).
+          Il y a <strong>3 tables</strong> dans <code>FROM</code>, donc au moins <strong>2 égalités de jointure</strong>, et chaque table doit être reliée. Ici, <code>Produit</code> n'est relié à rien : ajoutez <code>AND L.refProd = P.refProd</code>. Sans elle, chaque ligne de commande est associée aux 8 produits (<code>13 × 8 = 104</code> lignes).
         </div>
       </div>
-
       <div class="trap-card">
-        <h3>Piège 3 — Où est passée Nour Bouazizi (idClt = 6) ?</h3>
-        <p>Dans la requête 4 du TP (<code>FROM Client C, Commande Cmd WHERE C.idClt = Cmd.idClt</code>), la cliente <strong>Nour Bouazizi</strong> (<code>idClt = 6</code>) et le produit <strong>Clé USB 128 Go</strong> (<code>P06</code>) n'apparaissent jamais. Pourquoi ?</p>
+        <h3>Piège 3 — Où sont passées Nour Bouazizi et la Clé USB P06 ?</h3>
+        <p>Dans la requête 4 du TP (<code>FROM Client C, Commande Cmd WHERE C.idClt = Cmd.idClt</code>), <strong>Nour Bouazizi</strong> (<code>idClt = 6</code>) n'apparaît jamais, et la <strong>Clé USB</strong> (<code>P06</code>) n'apparaît dans aucune ligne de commande. Pourquoi ? Et comment les retrouvez-vous ?</p>
         <div class="answer-lines"><div class="answer-line"></div></div>
         <div class="solution">
           <span class="solution-label">Corrigé — Piège 3</span>
-          Une jointure implicite (jointure interne) ne conserve que les lignes ayant une <strong>correspondance dans les deux tables</strong>. Comme Nour n'a passé aucune commande et que <code>P06</code> n'a jamais été commandé, leurs clés ne trouvent aucun équivalent dans <code>Commande</code> ou <code>LigneCommande</code>.
+          Une jointure implicite ne conserve que les lignes ayant une <strong>correspondance dans les deux tables</strong> : Nour Bouazizi n'a passé aucune commande et la Clé USB <code>P06</code> n'a jamais été commandée, leurs clés ne trouvent donc aucun équivalent. Pour les retrouver, inversez le raisonnement avec une sous-requête <code>NOT IN</code> (requêtes 8 et 9 du TP) :<br>
+          <code>SELECT nom, prenom FROM Client WHERE idClt NOT IN (SELECT idClt FROM Commande);</code> → Nour Bouazizi.<br>
+          <code>SELECT refProd, designation FROM Produit WHERE refProd NOT IN (SELECT refProd FROM LigneCommande);</code> → <code>P06</code> Clé USB.<br>
+          <em><code>NOT IN</code> est sûr ici car <code>idClt</code> et <code>refProd</code> ne valent jamais <code>NULL</code> dans les sous-requêtes.</em>
         </div>
       </div>
     </section>
@@ -366,58 +391,63 @@
         <span>5. Application en autonomie : Préparation au devoir de synthèse</span>
         <span class="badge-time">15 min</span>
       </h2>
-
-      <p>Écrivez sur feuille les <strong>4 requêtes SQL</strong> (jointures implicites via <code>WHERE</code>) répondant aux demandes suivantes sur <code>boutique_info</code> :</p>
+      <p>Écrivez sur feuille les <strong>4 requêtes SQL</strong> (jointures implicites via <code>WHERE</code>, regroupements par identifiant) répondant aux demandes suivantes sur <code>boutique_info</code> :</p>
       <ol class="questions">
-        <li>Afficher le nom, le prénom et la ville des clients ayant commandé au moins un article de la catégorie <code>'Ordinateur'</code> (sans doublon dans la liste des clients).</li>
-        <li>Afficher la référence et la désignation de chaque produit commandé au mois de <strong>février 2026</strong>, avec la quantité commandée et la date de la commande.</li>
-        <li>Afficher la désignation de chaque produit vendu et la quantité totale commandée (<code>SUM(qteCmd)</code>), uniquement pour les produits dont la quantité totale vendue est <strong>supérieure ou égale à 3</strong>, triés par quantité décroissante.</li>
-        <li>Afficher le nom et le prénom des clients ayant passé des commandes en <strong>mars 2026</strong>, accompagnés du montant total de leurs achats de mars 2026.</li>
+        <li>Afficher la référence, la désignation, la quantité commandée et la date de chaque produit commandé en <strong>février 2026</strong>.</li>
+        <li>Afficher, pour chaque client ayant commandé en <strong>mars 2026</strong>, son identifiant, son nom, son prénom et le montant total de ses achats de mars 2026, en regroupant par <code>idClt</code>.</li>
+        <li>Afficher la référence, la désignation et la quantité totale vendue (<code>SUM(qteCmd)</code>) de chaque produit vendu, en regroupant par <code>refProd</code>, triés par quantité décroissante.</li>
+        <li>Afficher, pour chaque catégorie, le chiffre d'affaires réalisé en <strong>mars 2026</strong> (<code>SUM(prixUnit * qteCmd)</code>, alias <code>CA_Categorie</code>), trié par chiffre d'affaires décroissant.</li>
       </ol>
-
       <div class="answer-lines">
-        <div class="answer-line"></div>
-        <div class="answer-line"></div>
-        <div class="answer-line"></div>
-        <div class="answer-line"></div>
+        <div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div>
       </div>
-
       <div class="solution">
         <span class="solution-label">Corrigé — Requêtes en autonomie</span>
-        <pre class="sql-block"><span class="cm">-- 1. Clients ayant commandé un Ordinateur, sans doublon (Sami, Ines, Aya)</span>
-<span class="kw">SELECT DISTINCT</span> C.nom, C.prenom, C.ville
-<span class="kw">FROM</span> Client C, Commande Cmd, LigneCommande L, Produit P
-<span class="kw">WHERE</span> C.idClt = Cmd.idClt
-  <span class="kw">AND</span> Cmd.numCmd = L.numCmd
-  <span class="kw">AND</span> L.refProd = P.refProd
-  <span class="kw">AND</span> P.categorie = <span class="str">'Ordinateur'</span>;
-
-<span class="cm">-- 2. Produits commandés en février 2026 (5 lignes : Cmd 2 et Cmd 3)</span>
+        <pre class="sql-block"><span class="cm">-- 1. Produits commandés en février 2026 (5 lignes : commande n° 2,</span>
+<span class="cm">--    3 lignes ; commande n° 3, 2 lignes)</span>
 <span class="kw">SELECT</span> P.refProd, P.designation, L.qteCmd, Cmd.dateCmd
 <span class="kw">FROM</span> Commande Cmd, LigneCommande L, Produit P
 <span class="kw">WHERE</span> Cmd.numCmd = L.numCmd
   <span class="kw">AND</span> L.refProd = P.refProd
-  <span class="kw">AND</span> <span class="fn">YEAR</span>(Cmd.dateCmd) = 2026
-  <span class="kw">AND</span> <span class="fn">MONTH</span>(Cmd.dateCmd) = 2;
+  <span class="kw">AND</span> <span class="kw">YEAR</span>(Cmd.dateCmd) = 2026
+  <span class="kw">AND</span> <span class="kw">MONTH</span>(Cmd.dateCmd) = 2
+<span class="kw">ORDER</span> <span class="kw">BY</span> Cmd.dateCmd <span class="kw">ASC</span>, Cmd.numCmd <span class="kw">ASC</span>, P.refProd <span class="kw">ASC</span>;
 
-<span class="cm">-- 3. Produits vendus à >= 3 exemplaires (Souris: 6, Clavier: 3, SSD: 3, Écran: 3)</span>
-<span class="kw">SELECT</span> P.designation, <span class="fn">SUM</span>(L.qteCmd) <span class="kw">AS</span> Qte_Vendue
-<span class="kw">FROM</span> Produit P, LigneCommande L
-<span class="kw">WHERE</span> P.refProd = L.refProd
-<span class="kw">GROUP BY</span> P.refProd, P.designation
-<span class="kw">HAVING</span> <span class="fn">SUM</span>(L.qteCmd) &gt;= 3
-<span class="kw">ORDER BY</span> Qte_Vendue <span class="kw">DESC</span>;
-
-<span class="cm">-- 4. Achats par client en mars 2026 (Aya Mansouri: 2930 DT, Mehdi Khelifi: 656.5 DT)</span>
-<span class="kw">SELECT</span> C.nom, C.prenom,
-       <span class="fn">SUM</span>(P.prixUnit * L.qteCmd) <span class="kw">AS</span> Total_Mars
+<span class="cm">-- 2. Achats de mars 2026 par client, regroupés par idClt</span>
+<span class="cm">--    (Aya Mansouri 2930.000 DT, Mehdi Khelifi 656.500 DT)</span>
+<span class="kw">SELECT</span> C.idClt, C.nom, C.prenom,
+       <span class="kw">SUM</span>(P.prixUnit * L.qteCmd) <span class="kw">AS</span> Total_Mars
 <span class="kw">FROM</span> Client C, Commande Cmd, LigneCommande L, Produit P
 <span class="kw">WHERE</span> C.idClt = Cmd.idClt
   <span class="kw">AND</span> Cmd.numCmd = L.numCmd
   <span class="kw">AND</span> L.refProd = P.refProd
-  <span class="kw">AND</span> <span class="fn">YEAR</span>(Cmd.dateCmd) = 2026
-  <span class="kw">AND</span> <span class="fn">MONTH</span>(Cmd.dateCmd) = 3
-<span class="kw">GROUP BY</span> C.idClt, C.nom, C.prenom;</pre>
+  <span class="kw">AND</span> <span class="kw">YEAR</span>(Cmd.dateCmd) = 2026
+  <span class="kw">AND</span> <span class="kw">MONTH</span>(Cmd.dateCmd) = 3
+<span class="kw">GROUP</span> <span class="kw">BY</span> C.idClt
+<span class="kw">ORDER</span> <span class="kw">BY</span> Total_Mars <span class="kw">DESC</span>;
+
+<span class="cm">-- 3. Quantité totale vendue par produit, regroupée par refProd</span>
+<span class="cm">--    (P03 Souris 6 ; P04, P05, P07 : 3 ; P01 : 2 ; P02, P08 : 1 ;</span>
+<span class="cm">--     la Clé USB P06 n'apparaît pas, jamais commandée)</span>
+<span class="kw">SELECT</span> P.refProd, P.designation, <span class="kw">SUM</span>(L.qteCmd) <span class="kw">AS</span> Qte_Vendue
+<span class="kw">FROM</span> Produit P, LigneCommande L
+<span class="kw">WHERE</span> P.refProd = L.refProd
+<span class="kw">GROUP</span> <span class="kw">BY</span> P.refProd
+<span class="kw">ORDER</span> <span class="kw">BY</span> Qte_Vendue <span class="kw">DESC</span>, P.refProd <span class="kw">ASC</span>;
+
+<span class="cm">-- 4. Chiffre d'affaires de mars 2026 par catégorie</span>
+<span class="cm">--    (Ordinateur 2450.000, Périphérique 1000.000, Accessoire 136.500 ;</span>
+<span class="cm">--     total 3586.500 DT, au prix actuel)</span>
+<span class="kw">SELECT</span> P.categorie,
+       <span class="kw">SUM</span>(P.prixUnit * L.qteCmd) <span class="kw">AS</span> CA_Categorie
+<span class="kw">FROM</span> Commande Cmd, LigneCommande L, Produit P
+<span class="kw">WHERE</span> Cmd.numCmd = L.numCmd
+  <span class="kw">AND</span> L.refProd = P.refProd
+  <span class="kw">AND</span> <span class="kw">YEAR</span>(Cmd.dateCmd) = 2026
+  <span class="kw">AND</span> <span class="kw">MONTH</span>(Cmd.dateCmd) = 3
+<span class="kw">GROUP</span> <span class="kw">BY</span> P.categorie
+<span class="kw">ORDER</span> <span class="kw">BY</span> CA_Categorie <span class="kw">DESC</span>;
+        </pre>
       </div>
     </section>
 
@@ -425,32 +455,27 @@
     <section class="phase">
       <h2>
         <span>6. Quiz éclair de clôture</span>
-        <span class="badge-time">10 min</span>
+        <span class="badge-time">5 min</span>
       </h2>
-
       <div class="quiz-item">
-        <strong>1. Règle mathématique :</strong> Si une requête contient <strong>5 tables</strong> dans sa clause <code>FROM</code>, combien de conditions de jointure faut-il écrire au minimum dans <code>WHERE</code> ?
-        <div class="quiz-answer">Réponse : 4 conditions de jointure (règle N − 1).</div>
+        <strong>1. Règle mathématique :</strong> Si une requête contient <strong>5 tables</strong> dans sa clause <code>FROM</code>, combien d'égalités de jointure écrivez-vous au minimum dans <code>WHERE</code>, et à quelle condition supplémentaire ?
+        <div class="quiz-answer">Réponse : Au moins 4 égalités (règle N − 1), et chaque table doit être reliée aux autres ; les filtres viennent en plus.</div>
       </div>
-
       <div class="quiz-item">
         <strong>2. Produit cartésien :</strong> La table <code>A</code> contient 10 lignes et la table <code>B</code> contient 20 lignes. Combien de lignes renvoie <code>SELECT * FROM A, B;</code> (sans <code>WHERE</code>) ?
         <div class="quiz-answer">Réponse : 200 lignes (10 × 20).</div>
       </div>
-
       <div class="quiz-item">
-        <strong>3. Erreur fréquente :</strong> Pourquoi est-il prudent d'inclure <code>C.idClt</code> dans <code>GROUP BY C.idClt, C.nom, C.prenom</code> même si l'on n'affiche que <code>C.nom</code> et <code>C.prenom</code> ?
-        <div class="quiz-answer">Réponse : Pour éviter que deux clients homonymes (même nom et même prénom) ne soient fusionnés dans le même groupe.</div>
+        <strong>3. Regroupement par identifiant :</strong> Pourquoi regroupez-vous par <code>C.idClt</code> plutôt que par <code>C.nom, C.prenom</code> pour le total par client ?
+        <div class="quiz-answer">Réponse : Deux clients homonymes seraient fusionnés en un seul groupe. L'identifiant est unique ; nom et prénom peuvent s'afficher à côté car idClt est la clé primaire de Client.</div>
       </div>
-
       <div class="quiz-item">
-        <strong>4. Comptage avec jointure :</strong> Dans la requête 10 (CA par ville), pourquoi a-t-on écrit <code>COUNT(DISTINCT Cmd.numCmd)</code> au lieu de <code>COUNT(*)</code> pour compter le nombre de commandes ?
-        <div class="quiz-answer">Réponse : Parce qu'après jointure avec LigneCommande, une commande contenant 3 articles apparaît sur 3 lignes : COUNT(*) compterait les lignes d'articles au lieu des commandes.</div>
+        <strong>4. ANY et NOT IN :</strong> Que signifie <code>prixUnit &gt; ANY (SELECT prixUnit FROM Produit WHERE categorie = 'Accessoire')</code> ? Et pourquoi <code>idClt NOT IN (SELECT idClt FROM Commande)</code> est-il sûr ici ?
+        <div class="quiz-answer">Réponse : Prix supérieur à au moins un prix d'accessoire, donc supérieur à 45.500 DT (6 produits). NOT IN est sûr car Commande.idClt ne vaut jamais NULL ; avec un NULL dans la liste, NOT IN ne renverrait aucune ligne.</div>
       </div>
-
       <div class="quiz-item">
-        <strong>5. Prêt pour la séance 10 :</strong> Citez dans l'ordre les 6 clauses possibles d'une requête <code>SELECT</code> complète.
-        <div class="quiz-answer">Réponse : SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY (suivi éventuellement de LIMIT).</div>
+        <strong>5. Prêt pour la séance 10 :</strong> Citez dans l'ordre logique d'exécution les clauses d'une requête <code>SELECT</code> complète.
+        <div class="quiz-answer">Réponse : FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT.</div>
       </div>
     </section>
 

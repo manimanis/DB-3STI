@@ -94,12 +94,11 @@
     <section class="phase">
       <h2>
         <span>Exercice 1 : Connaissances et Diagnostic de Schéma</span>
-        <span class="badge-pts">4 points</span>
       </h2>
 
       <ol class="questions">
         <li>
-          <strong>Vrai ou Faux :</strong> Cochez la bonne réponse et justifiez brièvement en cas de réponse « Faux ». <span class="q-pts">(2 pts — 0,5 pt × 4)</span>
+          <strong>Vrai ou Faux :</strong> Cochez la bonne réponse et justifiez brièvement en cas de réponse « Faux ».
           <table>
             <thead>
               <tr>
@@ -134,7 +133,7 @@
         </li>
 
         <li>
-          <strong>Correction d'un schéma erroné :</strong> Dans un réseau urbain, une <strong>Trottinette</strong> est rattachée à une seule <strong>Station</strong> de recharge, et une <strong>Station</strong> accueille plusieurs trottinettes. Un élève a proposé : <span class="q-pts">(2 pts)</span>
+          <strong>Correction d'un schéma erroné :</strong> Dans un réseau urbain, une <strong>Trottinette</strong> est rattachée à une seule <strong>Station</strong> de recharge, et une <strong>Station</strong> accueille plusieurs trottinettes. Un élève a proposé :
           <div class="schema-list">
             <strong>Trottinette</strong> (<span class="pk"><u>codeTrot</u></span>, modele, batterie)<br>
             <strong>Station</strong> (<span class="pk"><u>idStat</u></span>, adresseComplete, <span class="fk">codeTrot#</span>)
@@ -164,68 +163,9 @@
     <section class="phase">
       <h2>
         <span>Exercice 2 : Modélisation — Service « VoltRide »</span>
-        <span class="badge-pts">5 points</span>
       </h2>
 
       <div class="context-box">
-        <div class="diagram-wrap">
-  <svg viewBox="0 0 820 185" width="100%" height="185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma Relationnel complet de voltride_db">
-    <defs>
-      <marker id="arr-dc1b-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1d4ed8"/>
-      </marker>
-      <marker id="arr-dc1b-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7c3aed"/>
-      </marker>
-    </defs>
-
-    <!-- Table Trottinette -->
-    <g transform="translate(25, 15)">
-      <rect x="0" y="0" width="195" height="130" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
-      <rect x="0" y="0" width="195" height="28" rx="7" fill="#eff6ff"/>
-      <text x="97" y="19" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">Trottinette</text>
-      <text x="12" y="49" font-size="9.5" font-weight="700" fill="#1d4ed8" text-decoration="underline">codeTrot (VARCHAR 5)</text>
-      <text x="12" y="70" font-size="9" fill="#334155">modele (VARCHAR 30)</text>
-      <text x="12" y="90" font-size="9" fill="#334155">categorie (CHECK Urb./Tout-t.)</text>
-      <text x="12" y="110" font-size="9" fill="#334155">tarifH (DECIMAL 5,2 > 0)</text>
-    </g>
-
-    <!-- Table Location -->
-    <g transform="translate(305, 15)">
-      <rect x="0" y="0" width="210" height="130" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
-      <rect x="0" y="0" width="210" height="28" rx="7" fill="#f0fdfa"/>
-      <text x="105" y="19" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Location</text>
-      <text x="12" y="49" font-size="9.5" font-weight="700" fill="#0f766e" text-decoration="underline">numLoc (INT AUTO)</text>
-      <text x="12" y="69" font-size="9" fill="#334155">dateLoc (DATE), heureDeb</text>
-      <text x="12" y="87" font-size="9" fill="#334155">dureeH (CHECK BETWEEN 1 AND 5)</text>
-      <text x="12" y="106" font-size="9.5" font-weight="700" fill="#1d4ed8">codeTrot# (FK)</text>
-      <text x="12" y="123" font-size="9.5" font-weight="700" fill="#7c3aed">idAb# (FK)</text>
-    </g>
-
-    <!-- Table Abonne -->
-    <g transform="translate(600, 15)">
-      <rect x="0" y="0" width="195" height="130" rx="7" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
-      <rect x="0" y="0" width="195" height="28" rx="7" fill="#f5f3ff"/>
-      <text x="97" y="19" text-anchor="middle" font-size="12" font-weight="700" fill="#7c3aed">Abonne</text>
-      <text x="12" y="49" font-size="9.5" font-weight="700" fill="#7c3aed" text-decoration="underline">idAb (INT AUTO)</text>
-      <text x="12" y="70" font-size="9" fill="#334155">nomAb (VARCHAR 30)</text>
-      <text x="12" y="90" font-size="9" fill="#334155">telAb (VARCHAR 15 UNIQUE)</text>
-      <text x="12" y="110" font-size="9" fill="#334155">ville (VARCHAR 30)</text>
-    </g>
-
-    <!-- Connecteurs d'intégrité référentielle (Point FK • ➔ Clé Primaire PK) -->
-    <!-- 1. Location.codeTrot# -> Trottinette.codeTrot -->
-    <circle cx="305" cy="121" r="3.5" fill="#1d4ed8"/>
-    <path d="M 305 121 C 260 121, 265 64, 220 64" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-dc1b-b)"/>
-
-    <!-- 2. Location.idAb# -> Abonne.idAb -->
-    <circle cx="515" cy="138" r="3.5" fill="#7c3aed"/>
-    <path d="M 515 138 C 560 138, 555 64, 600 64" fill="none" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr-dc1b-p)"/>
-
-    <text x="410" y="170" text-anchor="middle" font-size="9.5" font-weight="600" fill="#475569">Légende : Le point • part de la Clé Étrangère (FK #) et la flèche ➔ pointe vers la Clé Primaire (PK soulignée) correspondante.</text>
-  </svg>
-  <div class="diagram-caption">Figure DC1B.1 — Schéma Relationnel de la base VoltRide (Trottinette, Location, Abonne).</div>
-</div>
 La start-up de location de trottinettes électriques <strong>VoltRide</strong> souhaite créer une base de données nommée <code>voltride_db</code> pour gérer son activité :
         <ul style="margin:6px 0 0; padding-left:20px;">
           <li>Chaque <strong>Trottinette</strong> est identifiée par un code (<code>codeTrot</code>, ex. <code>TR01</code>), possède un modèle (<code>modele</code>), une catégorie (<code>categorie</code> : <em>Urbaine</em> ou <em>Tout-terrain</em>) et un tarif horaire en dinars (<code>tarifH</code>).</li>
@@ -235,16 +175,16 @@ La start-up de location de trottinettes électriques <strong>VoltRide</strong> s
       </div>
 
       <ol class="questions">
-        <li>Précisez le type de lien (<code>1-N</code> ou <code>N-N</code>) entre <strong>Trottinette</strong> et <strong>Location</strong>, puis entre <strong>Abonné</strong> et <strong>Location</strong>. <span class="q-pts">(1 pt)</span>
+        <li>Précisez le type de lien (<code>1-N</code> ou <code>N-N</code>) entre <strong>Trottinette</strong> et <strong>Location</strong>, puis entre <strong>Abonné</strong> et <strong>Location</strong>.
           <div class="answer-lines"><div class="answer-line"></div></div>
         </li>
-        <li>Écrivez la <strong>représentation textuelle complète</strong> des <strong>3 tables</strong> (<code>Trottinette</code>, <code>Abonne</code>, <code>Location</code>) en soulignant les clés primaires (<code><u>pk</u></code>) et en faisant suivre les clés étrangères du symbole <code>#</code> (<code>fk#</code>). <span class="q-pts">(2,5 pts)</span>
+        <li>Écrivez la <strong>représentation textuelle complète</strong> des <strong>3 tables</strong> (<code>Trottinette</code>, <code>Abonne</code>, <code>Location</code>) en soulignant les clés primaires (<code><u>pk</u></code>) et en faisant suivre les clés étrangères du symbole <code>#</code> (<code>fk#</code>).
           <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div>
         </li>
-        <li>Indiquez dans quel ordre il faut <strong>insérer</strong> les données dans ces 3 tables, puis dans quel ordre il faudrait les <strong>supprimer</strong> avec <code>DROP TABLE</code>. <span class="q-pts">(1 pt)</span>
+        <li>Indiquez dans quel ordre il faut <strong>insérer</strong> les données dans ces 3 tables, puis dans quel ordre il faudrait les <strong>supprimer</strong> avec <code>DROP TABLE</code>.
           <div class="answer-lines"><div class="answer-line"></div></div>
         </li>
-        <li>Pourquoi ne peut-on pas choisir <code>nomAb</code> comme clé primaire de la table <code>Abonne</code> ? <span class="q-pts">(0,5 pt)</span>
+        <li>Pourquoi ne peut-on pas choisir <code>nomAb</code> comme clé primaire de la table <code>Abonne</code> ?
           <div class="answer-lines"><div class="answer-line"></div></div>
         </li>
       </ol>
@@ -267,14 +207,13 @@ La start-up de location de trottinettes électriques <strong>VoltRide</strong> s
     <section class="phase page-break">
       <h2>
         <span>Exercice 3 : Langage de Définition de Données (LDD)</span>
-        <span class="badge-pts">6 points</span>
       </h2>
 
       <p>On suppose que la base <code>voltride_db</code> et la table <code>Abonne(idAb INT AUTO_INCREMENT PRIMARY KEY, nomAb VARCHAR(40) NOT NULL, telAb VARCHAR(15) NOT NULL, ville VARCHAR(30) NOT NULL)</code> sont déjà créées.</p>
 
       <ol class="questions">
         <li>
-          Écrivez la requête SQL de création de la table <code>Trottinette</code> respectant les règles suivantes : <span class="q-pts">(1,5 pt)</span>
+          Écrivez la requête SQL de création de la table <code>Trottinette</code> respectant les règles suivantes :
           <ul>
             <li><code>codeTrot</code> : chaîne de 6 caractères max, clé primaire ;</li>
             <li><code>modele</code> : chaîne de 40 caractères max, obligatoire ;</li>
@@ -285,23 +224,26 @@ La start-up de location de trottinettes électriques <strong>VoltRide</strong> s
         </li>
 
         <li>
-          Écrivez la requête SQL de création de la table <code>Location</code> : <span class="q-pts">(2,5 pts)</span>
+          Écrivez la requête SQL de création de la table <code>Location</code> :
           <ul>
             <li><code>numLoc</code> : entier auto-incrémenté, clé primaire ;</li>
-            <li><code>dateLoc</code> : date obligatoire ; <code>heureDeb</code> : entier obligatoire ;</li>
+            <li><code>dateLoc</code> : date obligatoire ; <code>heureDeb</code> : entier obligatoire, compris entre <code>0</code> et <code>23</code> inclus ;</li>
             <li><code>dureeH</code> : entier obligatoire, valeur par défaut <code>1</code>, compris entre <code>1</code> et <code>4</code> inclus ;</li>
             <li><code>codeTrot</code> : clé étrangère vers <code>Trottinette(codeTrot)</code> avec <code>ON DELETE RESTRICT</code> ;</li>
-            <li><code>idAb</code> : clé étrangère vers <code>Abonne(idAb)</code> avec <code>ON DELETE CASCADE</code>.</li>
+            <li><code>idAb</code> : clé étrangère vers <code>Abonne(idAb)</code> avec <code>ON DELETE RESTRICT</code> ;</li>
+            <li>une contrainte d'unicité empêchant deux locations de la <strong>même trottinette</strong>, le <strong>même jour</strong>, à la <strong>même heure de début</strong>.</li>
           </ul>
+          <p><em>Limite à connaître :</em> cette unicité empêche deux débuts identiques, mais pas tous les chevauchements de durées (ex. une location de 14 h à 16 h et une autre commençant à 15 h) ; les éviter demanderait un contrôle supplémentaire, hors du cadre de ce devoir.</p>
+
           <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div>
         </li>
 
         <li>
-          Écrivez les <strong>3 requêtes <code>ALTER TABLE</code></strong> permettant d'effectuer les évolutions suivantes : <span class="q-pts">(2 pts)</span>
+          Écrivez les requêtes <code>ALTER TABLE</code> permettant d'effectuer les <strong>3 évolutions</strong> suivantes :
           <ul>
-            <li><strong>a)</strong> Ajouter à la table <code>Abonne</code> une colonne <code>cinAb</code> de type <code>VARCHAR(8)</code>, facultative et <strong>unique</strong>. <span class="q-pts">(1 pt)</span></li>
-            <li><strong>b)</strong> Agrandir la colonne <code>modele</code> de la table <code>Trottinette</code> à <code>VARCHAR(60)</code> (toujours obligatoire). <span class="q-pts">(0,5 pt)</span></li>
-            <li><strong>c)</strong> Renommer la colonne <code>telAb</code> de la table <code>Abonne</code> en <code>numTel</code> (<code>VARCHAR(20) NOT NULL</code>). <span class="q-pts">(0,5 pt)</span></li>
+            <li><strong>a)</strong> Ajouter à la table <code>Abonne</code> une colonne <code>cinAb</code> de type <code>VARCHAR(8)</code>, facultative et <strong>unique</strong>.</li>
+            <li><strong>b)</strong> Agrandir la colonne <code>modele</code> de la table <code>Trottinette</code> à <code>VARCHAR(60)</code> (toujours obligatoire).</li>
+            <li><strong>c)</strong> Renommer la colonne <code>telAb</code> de la table <code>Abonne</code> en <code>numTel</code> avec <code>RENAME COLUMN</code>, puis agrandir <code>numTel</code> à <code>VARCHAR(20) NOT NULL</code> avec <code>MODIFY</code>.</li>
           </ul>
           <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div>
         </li>
@@ -328,17 +270,20 @@ La start-up de location de trottinettes électriques <strong>VoltRide</strong> s
     codeTrot <span class="ty">VARCHAR(6)</span> <span class="kw">NOT NULL</span>,
     idAb     <span class="ty">INT</span>        <span class="kw">NOT NULL</span>,
     <span class="kw">CONSTRAINT</span> pk_location   <span class="kw">PRIMARY KEY</span> (numLoc),
+    <span class="kw">CONSTRAINT</span> chk_heure_loc <span class="kw">CHECK</span> (heureDeb <span class="kw">BETWEEN</span> 0 <span class="kw">AND</span> 23),
     <span class="kw">CONSTRAINT</span> chk_duree_loc <span class="kw">CHECK</span> (dureeH <span class="kw">BETWEEN</span> 1 <span class="kw">AND</span> 4),
+    <span class="kw">CONSTRAINT</span> uq_trot_date_heure <span class="kw">UNIQUE</span> (codeTrot, dateLoc, heureDeb),
     <span class="kw">CONSTRAINT</span> fk_loc_trot   <span class="kw">FOREIGN KEY</span> (codeTrot)
         <span class="kw">REFERENCES</span> Trottinette(codeTrot) <span class="kw">ON DELETE RESTRICT</span>,
     <span class="kw">CONSTRAINT</span> fk_loc_ab     <span class="kw">FOREIGN KEY</span> (idAb)
-        <span class="kw">REFERENCES</span> Abonne(idAb) <span class="kw">ON DELETE CASCADE</span>
+        <span class="kw">REFERENCES</span> Abonne(idAb) <span class="kw">ON DELETE RESTRICT</span>
 );
 
 <span class="cm">-- 3. Évolutions ALTER TABLE (2 pts)</span>
 <span class="kw">ALTER TABLE</span> Abonne      <span class="kw">ADD</span> cinAb <span class="ty">VARCHAR(8)</span> <span class="kw">NULL UNIQUE</span>;
 <span class="kw">ALTER TABLE</span> Trottinette <span class="kw">MODIFY</span> modele <span class="ty">VARCHAR(60)</span> <span class="kw">NOT NULL</span>;
-<span class="kw">ALTER TABLE</span> Abonne      <span class="kw">CHANGE</span> telAb numTel <span class="ty">VARCHAR(20)</span> <span class="kw">NOT NULL</span>;</pre>
+<span class="kw">ALTER TABLE</span> Abonne      <span class="kw">RENAME COLUMN</span> telAb <span class="kw">TO</span> numTel;
+<span class="kw">ALTER TABLE</span> Abonne      <span class="kw">MODIFY</span> numTel <span class="ty">VARCHAR(20)</span> <span class="kw">NOT NULL</span>;</pre>
       </div>
     </section>
 
@@ -346,12 +291,11 @@ La start-up de location de trottinettes électriques <strong>VoltRide</strong> s
     <section class="phase">
       <h2>
         <span>Exercice 4 : Manipulation des Données (LMD) et Intégrité</span>
-        <span class="badge-pts">5 points</span>
       </h2>
 
       <ol class="questions">
         <li>
-          <strong>Insertion multiple :</strong> Insérez en <strong>une seule requête</strong> les deux trottinettes suivantes dans la table <code>Trottinette</code> : <span class="q-pts">(1,5 pt)</span>
+          <strong>Insertion multiple :</strong> Insérez en <strong>une seule requête</strong> les deux trottinettes suivantes dans la table <code>Trottinette</code> :
           <ul>
             <li><code>TR01</code>, <code>Xiaomi Pro 2</code>, <code>Urbaine</code>, <code>12.000 DT</code></li>
             <li><code>TR02</code>, <code>Dualtron Mini</code>, <code>Tout-terrain</code>, <code>18.500 DT</code></li>
@@ -360,22 +304,22 @@ La start-up de location de trottinettes électriques <strong>VoltRide</strong> s
         </li>
 
         <li>
-          <strong>Insertion simple :</strong> Insérez dans la table <code>Abonne</code> l'abonné <code>'Sami Khelil'</code>, téléphone <code>'55443322'</code>, ville <code>'Sousse'</code>, sans numéro de CIN (<code>cinAb</code> non renseigné). <span class="q-pts">(1 pt)</span>
+          <strong>Insertion simple :</strong> Insérez dans la table <code>Abonne</code> l'abonné <code>'Sami Khelil'</code>, téléphone <code>'55443322'</code>, ville <code>'Sousse'</code>, sans numéro de CIN (<code>cinAb</code> non renseigné).
           <div class="answer-lines"><div class="answer-line"></div></div>
         </li>
 
         <li>
-          <strong>Mise à jour :</strong> Réduisez de <code>2.000 DT</code> le tarif horaire (<code>tarifH</code>) de toutes les trottinettes de catégorie <code>'Tout-terrain'</code>. <span class="q-pts">(1 pt)</span>
+          <strong>Mise à jour :</strong> Réduisez de <code>2.000 DT</code> le tarif horaire (<code>tarifH</code>) de toutes les trottinettes de catégorie <code>'Tout-terrain'</code>.
           <div class="answer-lines"><div class="answer-line"></div></div>
         </li>
 
         <li>
-          <strong>Suppression ciblée :</strong> Supprimez de la table <code>Location</code> la location portant le numéro <code>24</code>. <span class="q-pts">(0,5 pt)</span>
+          <strong>Suppression ciblée :</strong> Supprimez de la table <code>Location</code> la location portant le numéro <code>24</code>.
           <div class="answer-lines"><div class="answer-line"></div></div>
         </li>
 
         <li>
-          <strong>Analyse d'intégrité :</strong> Expliquez précisément la réaction du SGBDR pour chacune des deux commandes ci-dessous : <span class="q-pts">(1 pt — 0,5 pt × 2)</span>
+          <strong>Analyse d'intégrité :</strong> Expliquez précisément la réaction du SGBDR pour chacune des deux commandes ci-dessous :
           <ul>
             <li><strong>a)</strong> <code>DELETE FROM Trottinette WHERE codeTrot = 'TR01';</code> (sachant que la trottinette <code>'TR01'</code> possède 4 locations enregistrées).</li>
             <li><strong>b)</strong> <code>INSERT INTO Location (dateLoc, heureDeb, dureeH, codeTrot, idAb) VALUES ('2026-12-05', 14, 6, 'TR01', 1);</code></li>

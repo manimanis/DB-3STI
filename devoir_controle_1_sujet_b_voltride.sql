@@ -42,19 +42,24 @@ CREATE TABLE Location (
     codeTrot VARCHAR(6) NOT NULL,
     idAb     INT        NOT NULL,
     CONSTRAINT pk_location   PRIMARY KEY (numLoc),
+    CONSTRAINT chk_heure_loc CHECK (heureDeb BETWEEN 0 AND 23),
     CONSTRAINT chk_duree_loc CHECK (dureeH BETWEEN 1 AND 4),
+    -- Anti-double-location : même trottinette, même jour, même heure de début.
+    -- Limite : n'empêche pas les chevauchements de durées (ex. 14h-16h et début à 15h).
+    CONSTRAINT uq_trot_date_heure UNIQUE (codeTrot, dateLoc, heureDeb),
     CONSTRAINT fk_loc_trot   FOREIGN KEY (codeTrot)
         REFERENCES Trottinette(codeTrot)
         ON DELETE RESTRICT,
     CONSTRAINT fk_loc_ab     FOREIGN KEY (idAb)
         REFERENCES Abonne(idAb)
-        ON DELETE CASCADE
+        ON DELETE RESTRICT
 );
 
 -- Q3 : Évolutions ALTER TABLE
 ALTER TABLE Abonne      ADD cinAb VARCHAR(8) NULL UNIQUE;
 ALTER TABLE Trottinette MODIFY modele VARCHAR(60) NOT NULL;
-ALTER TABLE Abonne      CHANGE telAb numTel VARCHAR(20) NOT NULL;
+ALTER TABLE Abonne      RENAME COLUMN telAb TO numTel;
+ALTER TABLE Abonne      MODIFY numTel VARCHAR(20) NOT NULL;
 
 -- ----------------------------------------------------------------------------
 -- EXERCICE 4 : LMD — Insertions, mise à jour et suppression

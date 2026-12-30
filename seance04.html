@@ -32,7 +32,7 @@
         <span>Module : Bases de Données — Séance 4 (2 heures)</span>
       </div>
       <h1>LDD Avancé : Contraintes (UNIQUE, CHECK), ALTER TABLE, DROP TABLE et CASCADE</h1>
-      <p class="subtitle">Objectifs : Faire évoluer une base existante sans perdre ses données, sécuriser les valeurs par des contraintes métier et maîtriser les règles de suppression en cascade.</p>
+      <p class="subtitle">Objectifs : Faire évoluer la structure d'une base encore vide, avant son ouverture, sécuriser à l'avance les valeurs par des contraintes métier et maîtriser les règles de suppression en cascade.</p>
     </header>
 
     <!-- Découpage horaire (visible si activé) -->
@@ -58,7 +58,7 @@
             <td>0h15 – 0h40</td>
             <td>25 min</td>
             <td><strong>2. Synthèse de cours</strong></td>
-            <td>Formaliser <code>UNIQUE</code>, <code>CHECK</code>, <code>ALTER TABLE</code> (<code>ADD</code>, <code>MODIFY</code>, <code>CHANGE</code>, <code>DROP</code>), <code>DROP TABLE</code> et <code>ON DELETE CASCADE / RESTRICT</code>.</td>
+            <td>Formaliser <code>UNIQUE</code>, <code>CHECK</code>, <code>ALTER TABLE</code> (<code>ADD</code>, <code>MODIFY</code>, <code>RENAME COLUMN</code>, <code>DROP COLUMN</code>), <code>DROP TABLE</code> et <code>ON DELETE CASCADE / RESTRICT</code>.</td>
           </tr>
           <tr>
             <td>0h40 – 1h20</td>
@@ -70,13 +70,13 @@
             <td>1h20 – 1h35</td>
             <td>15 min</td>
             <td><strong>4. Chasse aux bugs LDD</strong></td>
-            <td>Diagnostiquer 3 erreurs classiques : <code>DROP TABLE</code> dans le mauvais ordre, confusion <code>MODIFY</code>/<code>CHANGE</code>, <code>UNIQUE</code> vs <code>PRIMARY KEY</code>.</td>
+            <td>Diagnostiquer 3 erreurs classiques : <code>DROP TABLE</code> dans le mauvais ordre, confusion <code>MODIFY</code>/<code>RENAME COLUMN</code>, <code>UNIQUE</code> vs <code>PRIMARY KEY</code>.</td>
           </tr>
           <tr>
             <td>1h35 – 1h50</td>
             <td>15 min</td>
             <td><strong>5. Exercice autonome</strong></td>
-            <td>Écrire 4 requêtes <code>ALTER TABLE</code> sur une nouvelle table <code>Fournisseur</code> (sans machine ou vérification rapide).</td>
+            <td>Écrire les requêtes <code>ALTER TABLE</code> de 4 évolutions sur une nouvelle table <code>Fournisseur</code> encore vide (sans machine ou vérification rapide).</td>
           </tr>
           <tr>
             <td>1h50 – 2h00</td>
@@ -95,21 +95,21 @@
         <span class="badge-time">15 min — Oral</span>
       </h2>
       <p>
-        La base <code>boutique_info</code> de <strong>TechStore</strong> a été mise en service la semaine dernière. Dès les premiers jours d'utilisation, le gérant vous envoie 4 demandes urgentes :
+        La base <code>boutique_info</code> de <strong>TechStore</strong> a été créée à la séance 3, mais elle n'est <strong>pas encore ouverte</strong> : ses 4 tables sont encore <strong>vides</strong>, aucune donnée n'y a été insérée (ce sera l'objet de la séance 5). Avant l'ouverture, le gérant veut verrouiller les règles à l'avance et vous envoie 4 demandes :
       </p>
       <div class="context-box">
         <ol style="margin:0; padding-left:20px;">
           <li>« Je veux enregistrer l'<strong>adresse e-mail</strong> de chaque client, et deux clients ne doivent jamais pouvoir utiliser le même e-mail. »</li>
-          <li>« Un vendeur a saisi par erreur un produit avec un <strong>prix négatif</strong> (<code>-45.000 DT</code>) et un stock à <code>-3</code>. La base doit bloquer automatiquement ces erreurs ! »</li>
+          <li>« Le jour de l'ouverture, un vendeur pourrait saisir par erreur un produit avec un <strong>prix négatif</strong> (<code>-45.000 DT</code>) et un stock à <code>-3</code>. La base doit bloquer automatiquement ces erreurs dès la première saisie ! »</li>
           <li>« Si j'annule et supprime une <strong>Commande</strong>, je veux que ses lignes dans <code>LigneCommande</code> disparaissent automatiquement. En revanche, on doit m'interdire de supprimer un <strong>Client</strong> qui a déjà passé des commandes. »</li>
-          <li>« Attention : la base contient déjà des clients. Hors de question de tout effacer et recommencer de zéro ! »</li>
+          <li>« Attention : je ne veux pas qu'on détruise et recrée les tables à chaque évolution. On doit pouvoir modifier la structure en place, aujourd'hui sur des tables vides et demain sur une base en service, sans perdre les données. »</li>
         </ol>
       </div>
       <p><strong>Question d'ouverture :</strong> Comment modifier la structure de tables existantes et ajouter ces garde-fous directement au niveau du SGBDR ?</p>
     <div class="solution">
         <span class="solution-label">Guide Enseignant — Solutions techniques attendues</span>
         <ul style="margin:0; padding-left:18px;">
-          <li><strong>Demande 1 (Email unique) :</strong> Ajouter la colonne puis lui associer une contrainte <code>UNIQUE</code> (ex. : <code>uq_client_email</code>) pour rejeter les doublons à l'insertion.</li>
+          <li><strong>Demande 1 (Email unique) :</strong> Ajouter la colonne <code>email VARCHAR(80)</code> puis lui associer une contrainte <code>UNIQUE</code> (ex. : <code>uq_client_email</code>) pour rejeter les doublons à l'insertion. Plusieurs clients sans e-mail (<code>NULL</code>) resteront possibles : <code>UNIQUE</code> n'interdit que les doublons de valeurs présentes.</li>
           <li><strong>Demande 2 (Prix et stock positifs) :</strong> Définir des contraintes <code>CHECK (prixUnit &gt; 0)</code> et <code>CHECK (qteStock &gt;= 0)</code> afin que le SGBD bloque matériellement toute saisie invalide.</li>
           <li><strong>Demande 3 (Gestion des suppressions) :</strong>
             <ul>
@@ -117,7 +117,7 @@
               <li>Sur la clé étrangère <code>idClt</code> de <code>Commande</code> : appliquer <code>ON DELETE RESTRICT</code> (bloque la suppression d'un client s'il possède des commandes actives).</li>
             </ul>
           </li>
-          <li><strong>Demande 4 (Ne rien perdre) :</strong> Utiliser l'instruction <strong><code>ALTER TABLE</code></strong> (et non pas <code>DROP TABLE</code> + recréation) pour faire évoluer le schéma en place sans toucher aux données déjà saisies.</li>
+          <li><strong>Demande 4 (Modifier en place) :</strong> Utiliser l'instruction <strong><code>ALTER TABLE</code></strong> (et non pas <code>DROP TABLE</code> + recréation) pour faire évoluer le schéma en place. Les tables étant encore vides, c'est le moment idéal pour poser ces règles : aucun test sur données n'est fait dans cette séance, ils auront lieu en séance 5 après le peuplement.</li>
         </ul>
       </div>
     </section>
@@ -132,8 +132,8 @@
       <div class="course-box">
         <h3 style="margin-top:0;">A. Contraintes avancées (UNIQUE et CHECK)</h3>
         <ul class="vocab-list">
-          <li><code>UNIQUE</code> : Garantit que toutes les valeurs d'une colonne sont distinctes (pas de doublon), mais contrairement à <code>PRIMARY KEY</code>, une colonne <code>UNIQUE</code> peut accepter des valeurs <code>NULL</code> et une table peut en posséder plusieurs.</li>
-          <li><code>CHECK (condition)</code> : Vérifie qu'une valeur respecte une règle métier avant d'accepter l'insertion ou la modification (ex. : <code>CHECK (prixUnit &gt; 0)</code>, <code>CHECK (qteStock &gt;= 0)</code>).</li>
+          <li><code>UNIQUE</code> : Garantit que toutes les valeurs <strong>présentes</strong> d'une colonne sont distinctes (pas de doublon), mais contrairement à <code>PRIMARY KEY</code>, une colonne <code>UNIQUE</code> peut accepter <code>NULL</code> — et même <strong>plusieurs <code>NULL</code></strong> : <code>NULL</code> signifie « valeur absente », ce n'est pas une valeur, donc deux absences ne sont pas un doublon. Une table peut posséder plusieurs colonnes <code>UNIQUE</code>.</li>
+          <li><code>CHECK (condition)</code> : Vérifie qu'une valeur respecte une règle métier avant d'accepter l'insertion ou la modification (ex. : <code>CHECK (prixUnit &gt; 0)</code>, <code>CHECK (qteStock &gt;= 0)</code>). <code>CHECK</code> ne remplace pas <code>NOT NULL</code> : si la valeur est <code>NULL</code>, la condition n'est ni vraie ni fausse et la ligne peut passer ; pour un champ obligatoire, on combine <code>NOT NULL</code> et <code>CHECK</code>.</li>
         </ul>
 
         <h3>B. Modifier la structure d'une table : ALTER TABLE</h3>
@@ -154,7 +154,11 @@
               <td><code>ALTER TABLE Table MODIFY nomCol NOUVEAU_TYPE [contraintes];</code></td>
             </tr>
             <tr>
-              <td>Renommer une colonne (et préciser son type)</td>
+              <td>Renommer une colonne (forme du programme ; le type et les contraintes ne changent pas)</td>
+              <td><code>ALTER TABLE Table RENAME COLUMN ancienNom TO nouveauNom;</code></td>
+            </tr>
+            <tr>
+              <td>Renommer une colonne <strong>et</strong> redéfinir son type en une seule instruction (alternative <code>CHANGE</code> ; il faut réécrire le type et toutes les contraintes à conserver)</td>
               <td><code>ALTER TABLE Table CHANGE ancienNom nouveauNom TYPE [contraintes];</code></td>
             </tr>
             <tr>
@@ -206,14 +210,14 @@
 
     <g transform="translate(410, 40)">
       <rect x="0" y="0" width="125" height="40" rx="4" fill="#ffffff" stroke="#15803d"/>
-      <text x="62" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#1e293b">Client #1</text>
-      <text x="62" y="30" text-anchor="middle" font-size="7.5" fill="#b91c1c">Supprimé !</text>
+      <text x="62" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#1e293b">Commande #5</text>
+      <text x="62" y="30" text-anchor="middle" font-size="7.5" fill="#b91c1c">Supprimée !</text>
 
       <path d="M 130 20 L 165 20" stroke="#15803d" stroke-width="2" stroke-dasharray="3,2"/>
       <polygon points="170,20 162,16 162,24" fill="#15803d"/>
 
       <rect x="175" y="0" width="135" height="40" rx="4" fill="#fef2f2" stroke="#f87171"/>
-      <text x="242" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#b91c1c">Commandes liées</text>
+      <text x="242" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#b91c1c">Lignes liées</text>
       <text x="242" y="30" text-anchor="middle" font-size="7.5" fill="#b91c1c">Purge automatique !</text>
     </g>
 
@@ -260,7 +264,7 @@
         <span class="badge-time">40 min — Sur machine</span>
       </h2>
 
-      <p>Ouvrez phpMyAdmin, sélectionnez votre base <code>boutique_info</code> (créée en séance 3), puis réalisez chaque étape dans l'onglet <strong>SQL</strong> en vérifiant le résultat avec <code>DESCRIBE</code> ou <code>SHOW CREATE TABLE</code>.</p>
+      <p>Ouvrez phpMyAdmin, sélectionnez votre base <code>boutique_info</code> (créée en séance 3, tables encore <strong>vides</strong>), puis réalisez chaque étape dans l'onglet <strong>SQL</strong> en vérifiant le résultat avec <code>DESCRIBE</code> ou <code>SHOW CREATE TABLE</code>. On ne saisit <strong>aucune donnée</strong> dans cette séance : les tests sur données (doublon d'e-mail, prix négatif, suppressions…) auront lieu en séance 5, après le peuplement.</p>
 
       <ol class="questions">
         <li>
@@ -274,7 +278,7 @@
           <strong>Modifier et renommer des colonnes :</strong>
           <ul>
             <li>Agrandissez la colonne <code>tel</code> de <code>Client</code> pour passer de <code>VARCHAR(15)</code> à <code>VARCHAR(20)</code> (toujours facultative).</li>
-            <li>Ajoutez une colonne temporaire <code>remarque VARCHAR(100)</code> dans <code>Client</code>, renommez-la en <code>notes</code> (<code>VARCHAR(150)</code>) avec <code>CHANGE</code>, puis supprimez-la avec <code>DROP COLUMN</code>.</li>
+            <li>Ajoutez une colonne d'essai <code>remarque VARCHAR(100)</code> dans <code>Client</code>, renommez-la en <code>noteInterne</code> avec <code>RENAME COLUMN</code> (le type <code>VARCHAR(100)</code> ne change pas), puis supprimez-la avec <code>DROP COLUMN</code>.</li>
           </ul>
         </li>
         <li>
@@ -287,16 +291,16 @@
         <li>
           <strong>Activer <code>ON DELETE CASCADE</code> sur <code>LigneCommande</code> :</strong>
           <ul>
-            <li>Supprimez la clé étrangère existante <code>fk_lig_cmd</code> de <code>LigneCommande</code>.</li>
+            <li>Supprimez la clé étrangère existante <code>fk_ligne_commande</code> de <code>LigneCommande</code>.</li>
             <li>Recréez-la avec <code>ON DELETE CASCADE</code> et <code>ON UPDATE CASCADE</code>.</li>
-            <li>Faites de même sur <code>fk_cmd_client</code> (table <code>Commande</code>) et <code>fk_lig_prod</code> (table <code>LigneCommande</code>) avec <code>ON DELETE RESTRICT</code> et <code>ON UPDATE CASCADE</code>.</li>
+            <li>Faites de même sur <code>fk_commande_client</code> (table <code>Commande</code>) et <code>fk_ligne_produit</code> (table <code>LigneCommande</code>) avec <code>ON DELETE RESTRICT</code> et <code>ON UPDATE CASCADE</code>.</li>
           </ul>
         </li>
         <li>
           <strong>Tester <code>DROP TABLE</code> et l'ordre de suppression :</strong>
           <ul>
             <li>Créez une petite table brouillon <code>Promotion(idPromo INT PRIMARY KEY, refProd VARCHAR(10), taux INT, FOREIGN KEY (refProd) REFERENCES Produit(refProd))</code>.</li>
-            <li>Essayez d'exécuter <code>DROP TABLE Produit;</code> — observez le message d'erreur du SGBDR.</li>
+            <li>Essayez d'exécuter <code>DROP TABLE Produit;</code> — observez le message d'erreur du SGBDR : la table <code>Produit</code> est <strong>référencée</strong> par des clés étrangères (<code>Promotion</code> et <code>LigneCommande</code>), donc sa suppression est refusée tant que ces tables filles existent.</li>
             <li>Supprimez proprement la table brouillon <code>Promotion</code> avec <code>DROP TABLE IF EXISTS Promotion;</code>.</li>
           </ul>
         </li>
@@ -310,11 +314,12 @@
 <span class="kw">ALTER TABLE</span> Client <span class="kw">ADD</span> email <span class="ty">VARCHAR(80)</span> <span class="kw">NULL</span>;
 <span class="kw">ALTER TABLE</span> Client <span class="kw">ADD CONSTRAINT</span> uq_client_email <span class="kw">UNIQUE</span> (email);
 
-<span class="cm">-- 2. MODIFY, CHANGE et DROP COLUMN</span>
+<span class="cm">-- 2. MODIFY, RENAME COLUMN et DROP COLUMN</span>
 <span class="kw">ALTER TABLE</span> Client <span class="kw">MODIFY</span> tel <span class="ty">VARCHAR(20)</span> <span class="kw">NULL</span>;
 <span class="kw">ALTER TABLE</span> Client <span class="kw">ADD</span> remarque <span class="ty">VARCHAR(100)</span>;
-<span class="kw">ALTER TABLE</span> Client <span class="kw">CHANGE</span> remarque notes <span class="ty">VARCHAR(150)</span>;
-<span class="kw">ALTER TABLE</span> Client <span class="kw">DROP COLUMN</span> notes;
+<span class="kw">ALTER TABLE</span> Client <span class="kw">RENAME COLUMN</span> remarque <span class="kw">TO</span> noteInterne;
+<span class="cm">-- Alternative équivalente (renommer + redéfinir le type) : ALTER TABLE Client CHANGE remarque noteInterne VARCHAR(100);</span>
+<span class="kw">ALTER TABLE</span> Client <span class="kw">DROP COLUMN</span> noteInterne;
 
 <span class="cm">-- 3. Ajout des contraintes CHECK</span>
 <span class="kw">ALTER TABLE</span> Produit       <span class="kw">ADD CONSTRAINT</span> chk_prix    <span class="kw">CHECK</span> (prixUnit &gt; 0);
@@ -322,21 +327,21 @@
 <span class="kw">ALTER TABLE</span> LigneCommande <span class="kw">ADD CONSTRAINT</span> chk_qte_cmd <span class="kw">CHECK</span> (qteCmd &gt; 0);
 
 <span class="cm">-- 4. Mise à jour des clés étrangères (CASCADE / RESTRICT)</span>
-<span class="kw">ALTER TABLE</span> LigneCommande <span class="kw">DROP FOREIGN KEY</span> fk_lig_cmd;
+<span class="kw">ALTER TABLE</span> LigneCommande <span class="kw">DROP FOREIGN KEY</span> fk_ligne_commande;
 <span class="kw">ALTER TABLE</span> LigneCommande
-  <span class="kw">ADD CONSTRAINT</span> fk_lig_cmd <span class="kw">FOREIGN KEY</span> (numCmd)
+  <span class="kw">ADD CONSTRAINT</span> fk_ligne_commande <span class="kw">FOREIGN KEY</span> (numCmd)
   <span class="kw">REFERENCES</span> Commande(numCmd)
   <span class="kw">ON DELETE CASCADE ON UPDATE CASCADE</span>;
 
-<span class="kw">ALTER TABLE</span> Commande <span class="kw">DROP FOREIGN KEY</span> fk_cmd_client;
+<span class="kw">ALTER TABLE</span> Commande <span class="kw">DROP FOREIGN KEY</span> fk_commande_client;
 <span class="kw">ALTER TABLE</span> Commande
-  <span class="kw">ADD CONSTRAINT</span> fk_cmd_client <span class="kw">FOREIGN KEY</span> (idClt)
+  <span class="kw">ADD CONSTRAINT</span> fk_commande_client <span class="kw">FOREIGN KEY</span> (idClt)
   <span class="kw">REFERENCES</span> Client(idClt)
   <span class="kw">ON DELETE RESTRICT ON UPDATE CASCADE</span>;
 
-<span class="kw">ALTER TABLE</span> LigneCommande <span class="kw">DROP FOREIGN KEY</span> fk_lig_prod;
+<span class="kw">ALTER TABLE</span> LigneCommande <span class="kw">DROP FOREIGN KEY</span> fk_ligne_produit;
 <span class="kw">ALTER TABLE</span> LigneCommande
-  <span class="kw">ADD CONSTRAINT</span> fk_lig_prod <span class="kw">FOREIGN KEY</span> (refProd)
+  <span class="kw">ADD CONSTRAINT</span> fk_ligne_produit <span class="kw">FOREIGN KEY</span> (refProd)
   <span class="kw">REFERENCES</span> Produit(refProd)
   <span class="kw">ON DELETE RESTRICT ON UPDATE CASCADE</span>;
 
@@ -348,7 +353,8 @@
     <span class="kw">CONSTRAINT</span> fk_promo_prod <span class="kw">FOREIGN KEY</span> (refProd) <span class="kw">REFERENCES</span> Produit(refProd)
 );
 
-<span class="cm">-- DROP TABLE Produit;  -- Échoue : référencée par Promotion et LigneCommande !</span>
+<span class="cm">-- DROP TABLE Produit;  -- Refusé : table référencée par les clés étrangères de Promotion et LigneCommande.</span>
+<span class="cm">-- Le message exact dépend du SGBDR/version (MariaDB : erreur 1451 « Cannot delete or update a parent row » ; MySQL récent : erreur 3730 « Cannot drop table ... referenced by a foreign key constraint »).</span>
 <span class="kw">DROP TABLE IF EXISTS</span> Promotion; <span class="cm">-- Réussit : table fille supprimée proprement</span></pre>
       </div>
     </section>
@@ -365,24 +371,26 @@
         <pre class="sql-block"><span class="kw">DROP TABLE</span> Client;
 <span class="kw">DROP TABLE</span> Commande;
 <span class="kw">DROP TABLE</span> LigneCommande;</pre>
-        <p><strong>Question :</strong> Pourquoi la première ligne renvoie-t-elle une erreur <code>Cannot delete or update a parent row</code> ? Dans quel ordre faut-il exécuter ces 3 commandes ?</p>
+        <p><strong>Question :</strong> Pourquoi la première ligne est-elle refusée ? Dans quel ordre faut-il exécuter ces 3 commandes ?</p>
         <div class="answer-lines"><div class="answer-line"></div></div>
         <div class="solution">
           <span class="solution-label">Corrigé — Bug 1</span>
-          <code>Client</code> est référencée par <code>Commande</code>, qui est elle-même référencée par <code>LigneCommande</code>. Il faut supprimer de la fille vers la mère :<br>
+          <code>Client</code> est <strong>référencée</strong> par la clé étrangère de <code>Commande</code>, elle-même référencée par <code>LigneCommande</code> : on ne peut pas supprimer une table mère tant qu'une table fille la référence. Le message exact dépend du SGBDR et de sa version (MariaDB : erreur 1451 <code>Cannot delete or update a parent row: a foreign key constraint fails</code> ; MySQL récent : erreur 3730 <code>Cannot drop table 'Client' referenced by a foreign key constraint</code>) — dans les deux cas, c'est la <strong>référence</strong> qui bloque, même si les tables sont vides. Il faut supprimer de la fille vers la mère :<br>
           <code>DROP TABLE LigneCommande;</code> → <code>DROP TABLE Commande;</code> → <code>DROP TABLE Client;</code>
         </div>
       </div>
 
       <div class="trap-card">
-        <h3>Bug 2 — Confusion entre MODIFY et CHANGE</h3>
+        <h3>Bug 2 — Confusion entre MODIFY et RENAME COLUMN</h3>
         <pre class="sql-block"><span class="cm">-- L'élève veut renommer la colonne "ville" en "gouvernorat"</span>
-<span class="kw">ALTER TABLE</span> Client <span class="kw">MODIFY</span> ville gouvernorat <span class="ty">VARCHAR(30)</span>;</pre>
+<span class="kw">ALTER TABLE</span> Client <span class="kw">MODIFY</span> ville gouvernorat <span class="ty">VARCHAR(40)</span>;</pre>
         <div class="answer-lines"><div class="answer-line"></div></div>
         <div class="solution">
           <span class="solution-label">Corrigé — Bug 2</span>
-          <code>MODIFY</code> ne sert qu'à changer le type ou les contraintes en gardant le même nom. Pour <strong>renommer</strong> une colonne, il faut utiliser <code>CHANGE</code> :<br>
-          <code>ALTER TABLE Client CHANGE ville gouvernorat VARCHAR(30) NOT NULL;</code>
+          <code>MODIFY</code> ne sert qu'à changer le type ou les contraintes en gardant le même nom. Pour <strong>renommer</strong> une colonne, on utilise la forme du programme <code>RENAME COLUMN</code> :<br>
+          <code>ALTER TABLE Client RENAME COLUMN ville TO gouvernorat;</code><br>
+          (Alternative <code>CHANGE</code>, qui renomme et redéfinit le type : <code>ALTER TABLE Client CHANGE ville gouvernorat VARCHAR(40) NULL;</code> — attention à réécrire les contraintes à conserver.)<br>
+          <em>Exemple fictif à ne pas exécuter sur <code>boutique_info</code> : le nom <code>ville</code> y est conservé.</em>
         </div>
       </div>
 
@@ -404,19 +412,19 @@
         <span class="badge-time">15 min</span>
       </h2>
 
-      <p>On suppose que TechStore ajoute la table suivante à sa base :</p>
+      <p>On suppose que TechStore ajoute la table suivante à sa base. Elle vient d'être créée et est encore <strong>vide</strong> (aucun fournisseur enregistré) :</p>
       <pre class="sql-block"><span class="kw">CREATE TABLE</span> Fournisseur (
     idFourn <span class="ty">INT</span> <span class="kw">PRIMARY KEY</span>,
     nom     <span class="ty">VARCHAR(30)</span> <span class="kw">NOT NULL</span>,
     tel     <span class="ty">VARCHAR(15)</span>
 );</pre>
 
-      <p>Écrivez les <strong>4 requêtes SQL</strong> permettant d'effectuer les modifications suivantes :</p>
+      <p>Écrivez les requêtes SQL permettant d'effectuer les <strong>4 modifications</strong> suivantes :</p>
       <ol class="questions">
         <li>Ajouter une colonne <code>matriculeFisc</code> de type <code>VARCHAR(20)</code> obligatoire et <strong>unique</strong>.</li>
         <li>Agrandir la taille de la colonne <code>nom</code> à <code>60</code> caractères (en gardant <code>NOT NULL</code>).</li>
-        <li>Ajouter une colonne <code>delaiLivraison</code> (entier, valeur par défaut <code>3</code>) avec une contrainte vérifiant qu'il est compris entre <code>1</code> et <code>30</code> jours.</li>
-        <li>Renommer la colonne <code>tel</code> en <code>telephone</code> (<code>VARCHAR(20)</code>).</li>
+        <li>Ajouter une colonne <code>delaiLivraison</code> (entier obligatoire, valeur par défaut <code>3</code>) avec une contrainte vérifiant qu'il est compris entre <code>1</code> et <code>30</code> jours.</li>
+        <li>Renommer la colonne <code>tel</code> en <code>telephone</code> avec <code>RENAME COLUMN</code>, puis agrandir <code>telephone</code> à <code>VARCHAR(20)</code> avec <code>MODIFY</code>.</li>
       </ol>
 
       <div class="answer-lines">
@@ -428,18 +436,23 @@
 
       <div class="solution">
         <span class="solution-label">Corrigé — Requêtes ALTER TABLE sur Fournisseur</span>
-        <pre class="sql-block"><span class="cm">-- 1. Ajouter matriculeFisc obligatoire et unique</span>
+        <pre class="sql-block"><span class="cm">-- 1. Ajouter matriculeFisc obligatoire et unique (possible en une fois car la table est vide)</span>
 <span class="kw">ALTER TABLE</span> Fournisseur <span class="kw">ADD</span> matriculeFisc <span class="ty">VARCHAR(20)</span> <span class="kw">NOT NULL UNIQUE</span>;
+<span class="cm">-- Remarque : si la table contenait déjà des fournisseurs, cet ajout direct échouerait</span>
+<span class="cm">-- (les lignes existantes n'ont pas de matricule : NOT NULL et UNIQUE seraient violés).</span>
+<span class="cm">-- Il faudrait procéder en étapes : ajouter la colonne facultative, remplir chaque matricule,</span>
+<span class="cm">-- puis seulement la rendre NOT NULL et UNIQUE.</span>
 
 <span class="cm">-- 2. Agrandir nom à 60 caractères</span>
 <span class="kw">ALTER TABLE</span> Fournisseur <span class="kw">MODIFY</span> nom <span class="ty">VARCHAR(60)</span> <span class="kw">NOT NULL</span>;
 
 <span class="cm">-- 3. Ajouter delaiLivraison avec DEFAULT et CHECK</span>
-<span class="kw">ALTER TABLE</span> Fournisseur <span class="kw">ADD</span> delaiLivraison <span class="ty">INT</span> <span class="kw">DEFAULT</span> 3;
+<span class="kw">ALTER TABLE</span> Fournisseur <span class="kw">ADD</span> delaiLivraison <span class="ty">INT</span> <span class="kw">NOT NULL DEFAULT</span> 3;
 <span class="kw">ALTER TABLE</span> Fournisseur <span class="kw">ADD CONSTRAINT</span> chk_delai <span class="kw">CHECK</span> (delaiLivraison &gt;= 1 <span class="kw">AND</span> delaiLivraison &lt;= 30);
 
-<span class="cm">-- 4. Renommer tel en telephone</span>
-<span class="kw">ALTER TABLE</span> Fournisseur <span class="kw">CHANGE</span> tel telephone <span class="ty">VARCHAR(20)</span>;</pre>
+<span class="cm">-- 4. Renommer tel en telephone, puis agrandir à VARCHAR(20)</span>
+<span class="kw">ALTER TABLE</span> Fournisseur <span class="kw">RENAME COLUMN</span> tel <span class="kw">TO</span> telephone;
+<span class="kw">ALTER TABLE</span> Fournisseur <span class="kw">MODIFY</span> telephone <span class="ty">VARCHAR(20)</span>;</pre>
       </div>
     </section>
 
@@ -452,7 +465,7 @@
 
       <div class="quiz-item">
         <strong>1. Différence clé :</strong> Citez deux différences entre une contrainte <code>PRIMARY KEY</code> et une contrainte <code>UNIQUE</code>.
-        <div class="quiz-answer">Réponse : 1) Une table ne peut avoir qu'une seule PRIMARY KEY, mais plusieurs colonnes UNIQUE. 2) PRIMARY KEY interdit NULL, alors que UNIQUE autorise NULL (sauf si on ajoute NOT NULL).</div>
+        <div class="quiz-answer">Réponse : 1) Une table ne peut avoir qu'une seule PRIMARY KEY, mais plusieurs colonnes UNIQUE. 2) PRIMARY KEY interdit NULL, alors que UNIQUE autorise plusieurs NULL (sauf si on ajoute NOT NULL) : seuls les doublons de valeurs présentes sont interdits.</div>
       </div>
 
       <div class="quiz-item">
@@ -461,8 +474,8 @@
       </div>
 
       <div class="quiz-item">
-        <strong>3. Syntaxe :</strong> Quelle clause de <code>ALTER TABLE</code> utilise-t-on pour renommer une colonne : <code>MODIFY</code> ou <code>CHANGE</code> ?
-        <div class="quiz-answer">Réponse : CHANGE (en précisant l'ancien nom, le nouveau nom et le type).</div>
+        <strong>3. Syntaxe :</strong> Quelle clause de <code>ALTER TABLE</code> utilise-t-on pour renommer une colonne : <code>MODIFY</code> ou <code>RENAME COLUMN</code> ?
+        <div class="quiz-answer">Réponse : RENAME COLUMN ancienNom TO nouveauNom (le type ne change pas). MODIFY ne change que le type/les contraintes, à nom constant ; CHANGE est une alternative qui renomme et redéfinit le type.</div>
       </div>
 
       <div class="quiz-item">

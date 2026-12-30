@@ -34,9 +34,10 @@
         <ul>
           <li><strong>Entité → Table</strong> | <strong>Attribut → Champ</strong> | <strong>Occurrence → Ligne</strong>.</li>
           <li><strong>Clé primaire (PK) :</strong> <u>soulignée</u> (ex. <code><u>champ</u></code>), <strong>unique</strong> et <strong>non nulle</strong>.</li>
-          <li><strong>Clé étrangère (FK)</strong> <code>champ#</code> : référence la PK d'une table mère (<strong>même type</strong> obligatoire).</li>
+          <li><strong>Clé étrangère (FK)</strong> <code>champ#</code> : référence la PK d'une table mère (<strong>même type et même longueur</strong> obligatoires).</li>
+          <li><strong>Lien <code>1-1</code> :</strong> la PK d'une table migre comme FK <strong>unique</strong> dans l'autre table.</li>
           <li><strong>Lien <code>1-N</code> :</strong> la PK côté <code>1</code> migre comme FK dans la table côté <code>N</code>.</li>
-          <li><strong>Lien <code>N-N</code> :</strong> création d'une <strong>table d'association</strong> ayant une PK composée des deux FK + attributs propres.</li>
+          <li><strong>Lien <code>N-N</code> :</strong> création d'une <strong>table d'association</strong> (+ attributs propres) ; sa clé se choisit selon le cas : PK composée des deux FK, ou <strong>identifiant propre</strong> + <code>UNIQUE</code> sur les FK (et la date) si la même paire peut revenir.</li>
           <li><strong>Règles d'or :</strong> attributs <strong>atomiques</strong> (pas de <code>nomComplet</code>) et <strong>non calculés</strong> (stocker <code>dateNaiss</code>, pas <code>age</code>).</li>
           <li><strong>3 Intégrités :</strong> <em>Domaine</em> (type/bornes), <em>Entité</em> (PK unique/non nulle), <em>Référentielle</em> (toute FK existe dans la table mère).</li>
         </ul>
@@ -49,16 +50,17 @@
             <tr><th>Type SQL</th><th>Usage &amp; exemple</th></tr>
           </thead>
           <tbody>
-            <tr><td><code>INT</code></td><td>Entier (identifiants, stocks, âges) : <code>15</code></td></tr>
+            <tr><td><code>INT</code></td><td>Entier (identifiants, stocks) : <code>15</code></td></tr>
             <tr><td><code>DECIMAL(M,D)</code></td><td>Décimal exact (prix : <em>M</em> chiffres dont <em>D</em> décimales) : <code>DECIMAL(10,3)</code> → <code>2450.000</code></td></tr>
-            <tr><td><code>VARCHAR(N)</code></td><td>Texte variable jusqu'à <em>N</em> car. (noms, codes, <strong>tél.</strong>)</td></tr>
-            <tr><td><code>DATE</code></td><td>Date ISO <code>'AAAA-MM-JJ'</code> : <code>'2026-02-14'</code></td></tr>
+            <tr><td><code>CHAR(N)</code> / <code>VARCHAR(N)</code></td><td>Texte de longueur fixe / variable jusqu'à <em>N</em> car. (noms, codes, <strong>tél.</strong>)</td></tr>
+            <tr><td><code>TEXT</code></td><td>Texte long (description, commentaire)</td></tr>
+            <tr><td><code>DATE</code> / <code>TIME</code> / <code>DATETIME</code></td><td><code>'AAAA-MM-JJ'</code> / <code>'HH:MM:SS'</code> / date + heure</td></tr>
             <tr><td><code>ENUM('a','b')</code></td><td>Liste fermée de valeurs autorisées</td></tr>
           </tbody>
         </table>
         <div style="font-size:11px; color:#475569; margin-top:4px;">
           <strong>Schéma fil rouge (TechStore) :</strong><br>
-          <code>Client(<u>idClt</u>, nom, prenom, ville, tel, dateInscr)</code><br>
+          <code>Client(<u>idClt</u>, nom, prenom, ville, tel, dateInscr, email)</code><br>
           <code>Produit(<u>refProd</u>, designation, categorie, prixUnit, qteStock)</code><br>
           <code>Commande(<u>numCmd</u>, dateCmd, idClt#)</code><br>
           <code>LigneCommande(<u>numCmd#</u>, <u>refProd#</u>, qteCmd)</code>
@@ -77,10 +79,12 @@
 <span class="kw">CREATE TABLE</span> Produit (
   refProd     <span class="ty">VARCHAR(10)</span>,
   designation <span class="ty">VARCHAR(80)</span>   <span class="kw">NOT NULL</span>,
+  categorie   <span class="ty">ENUM('Ordinateur','Accessoire','Stockage','Périphérique')</span> <span class="kw">NOT NULL</span>,
   prixUnit    <span class="ty">DECIMAL(10,3)</span> <span class="kw">NOT NULL</span>,
   qteStock    <span class="ty">INT</span>           <span class="kw">NOT NULL DEFAULT</span> 0,
-  <span class="kw">CONSTRAINT</span> pk_prod  <span class="kw">PRIMARY KEY</span> (refProd),
-  <span class="kw">CONSTRAINT</span> chk_prix <span class="kw">CHECK</span> (prixUnit &gt; 0)
+  <span class="kw">CONSTRAINT</span> pk_prod   <span class="kw">PRIMARY KEY</span> (refProd),
+  <span class="kw">CONSTRAINT</span> chk_prix  <span class="kw">CHECK</span> (prixUnit &gt; 0),
+  <span class="kw">CONSTRAINT</span> chk_stock <span class="kw">CHECK</span> (qteStock &gt;= 0)
 );
 
 <span class="kw">CREATE TABLE</span> LigneCommande (
@@ -88,6 +92,7 @@
   refProd <span class="ty">VARCHAR(10)</span>,
   qteCmd  <span class="ty">INT</span> <span class="kw">NOT NULL</span>,
   <span class="kw">CONSTRAINT</span> pk_lig   <span class="kw">PRIMARY KEY</span> (numCmd, refProd),
+  <span class="kw">CONSTRAINT</span> chk_qte  <span class="kw">CHECK</span> (qteCmd &gt; 0),
   <span class="kw">CONSTRAINT</span> fk_l_cmd <span class="kw">FOREIGN KEY</span> (numCmd)
     <span class="kw">REFERENCES</span> Commande(numCmd) <span class="kw">ON DELETE CASCADE</span>,
   <span class="kw">CONSTRAINT</span> fk_l_prd <span class="kw">FOREIGN KEY</span> (refProd)
@@ -96,7 +101,7 @@
         <div>
           <strong>Contraintes essentielles :</strong>
           <ul>
-            <li><code>NOT NULL</code> : champ obligatoire.</li>
+            <li><code>NOT NULL</code> : champ obligatoire (une table a toujours une clé primaire).</li>
             <li><code>AUTO_INCREMENT</code> : numérotation auto (colonne <code>INT</code> PK uniquement).</li>
             <li><code>DEFAULT val</code> : valeur par défaut.</li>
             <li><code>UNIQUE</code> : pas de doublon (autorise <code>NULL</code>, plusieurs possibles/table).</li>
@@ -124,17 +129,19 @@
           <tbody>
             <tr><td>Ajouter colonne</td><td><code>ALTER TABLE T ADD col TYPE [cstr];</code></td></tr>
             <tr><td>Modifier type/cstr</td><td><code>ALTER TABLE T MODIFY col TYPE [cstr];</code></td></tr>
-            <tr><td>Renommer colonne</td><td><code>ALTER TABLE T CHANGE anc nouv TYPE;</code></td></tr>
+            <tr><td>Renommer colonne</td><td><code>ALTER TABLE T RENAME COLUMN anc TO nouv;</code></td></tr>
             <tr><td>Supprimer colonne</td><td><code>ALTER TABLE T DROP COLUMN col;</code></td></tr>
             <tr><td>Ajouter contrainte</td><td><code>ALTER TABLE T ADD CONSTRAINT nom ...;</code></td></tr>
+            <tr><td>Supprimer contrainte</td><td><code>ALTER TABLE T DROP CONSTRAINT nom;</code></td></tr>
             <tr><td>Supprimer une FK</td><td><code>ALTER TABLE T DROP FOREIGN KEY nom;</code></td></tr>
           </tbody>
         </table>
         <div>
           <pre><span class="cm">-- Exemples d'évolution</span>
 <span class="kw">ALTER TABLE</span> Client <span class="kw">ADD</span> email <span class="ty">VARCHAR(80)</span> <span class="kw">UNIQUE</span>;
-<span class="kw">ALTER TABLE</span> Client <span class="kw">MODIFY</span> tel <span class="ty">VARCHAR(20)</span>;
-<span class="kw">ALTER TABLE</span> Produit <span class="kw">ADD CONSTRAINT</span> chk_st <span class="kw">CHECK</span> (qteStock &gt;= 0);
+<span class="kw">ALTER TABLE</span> Client <span class="kw">MODIFY</span> tel <span class="ty">VARCHAR(20)</span> <span class="kw">NULL</span>;
+<span class="kw">ALTER TABLE</span> Produit <span class="kw">RENAME COLUMN</span> designation <span class="kw">TO</span> libelleProduit;
+<span class="kw">ALTER TABLE</span> Produit <span class="kw">DROP CONSTRAINT</span> chk_stock;
 
 <span class="cm">-- Suppression de table (filles AVANT mères !)</span>
 <span class="kw">DROP TABLE IF EXISTS</span> LigneCommande;
@@ -149,13 +156,13 @@
       <h2>5. LMD — Manipulation des Données (INSERT, UPDATE, DELETE)</h2>
       <div class="grid-2">
         <pre><span class="cm">-- Insertion simple</span>
-<span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr)
-<span class="kw">VALUES</span> (<span class="str">'Ben Salem'</span>, <span class="str">'Sami'</span>, <span class="str">'Sousse'</span>, <span class="str">'22451200'</span>, <span class="str">'2025-09-12'</span>);
+<span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr, email)
+<span class="kw">VALUES</span> (<span class="str">'Ben Salem'</span>, <span class="str">'Sami'</span>, <span class="str">'Sousse'</span>, <span class="str">'22451200'</span>, <span class="str">'2025-09-12'</span>, <span class="str">'sami.bensalem@exemple.tn'</span>);
 
 <span class="cm">-- Insertion multiple (NULL sans apostrophes)</span>
-<span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr) <span class="kw">VALUES</span>
-(<span class="str">'Trabelsi'</span>, <span class="str">'Ines'</span>, <span class="str">'Tunis'</span>,  <span class="str">'55890123'</span>, <span class="str">'2025-10-03'</span>),
-(<span class="str">'Mansouri'</span>, <span class="str">'Aya'</span>,  <span class="str">'Sousse'</span>, <span class="kw">NULL</span>,       <span class="str">'2026-01-15'</span>);</pre>
+<span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr, email) <span class="kw">VALUES</span>
+(<span class="str">'Trabelsi'</span>, <span class="str">'Ines'</span>, <span class="str">'Tunis'</span>,  <span class="str">'55890123'</span>, <span class="str">'2025-10-03'</span>, <span class="str">'ines.trabelsi@exemple.tn'</span>),
+(<span class="str">'Mansouri'</span>, <span class="str">'Aya'</span>,  <span class="str">'Sousse'</span>, <span class="kw">NULL</span>,       <span class="str">'2026-01-15'</span>, <span class="str">'aya.mansouri@exemple.tn'</span>);</pre>
         <div>
           <pre><span class="cm">-- Mise à jour (virgules dans SET, JAMAIS AND)</span>
 <span class="kw">UPDATE</span> Produit
@@ -165,7 +172,7 @@
 <span class="cm">-- Suppression ciblée</span>
 <span class="kw">DELETE FROM</span> Produit <span class="kw">WHERE</span> refProd = <span class="str">'P06'</span>;</pre>
           <div class="box-danger">
-            <strong>DANGER :</strong> Sans <code>WHERE</code>, <code>UPDATE</code> modifie <strong>toute la table</strong> et <code>DELETE</code> la <strong>vide totalement</strong> !
+            <strong>DANGER :</strong> Sans <code>WHERE</code>, <code>UPDATE</code> modifie <strong>toute la table</strong>. <code>DELETE</code> sans <code>WHERE</code> <em>tente</em> de vider la table (qui subsiste) : il est <strong>bloqué</strong> si des lignes sont référencées avec <code>RESTRICT</code>, et il <strong>supprime aussi les lignes filles</strong> liées avec <code>CASCADE</code>.
           </div>
         </div>
       </div>
@@ -194,7 +201,7 @@
 [<span class="kw">GROUP BY</span> col_groupe1, ...]
 [<span class="kw">HAVING</span> condition_sur_les_groupes]
 [<span class="kw">ORDER BY</span> col1 [<span class="kw">ASC</span>|<span class="kw">DESC</span>], col2 [<span class="kw">ASC</span>|<span class="kw">DESC</span>]]
-[<span class="kw">LIMIT</span> n];</pre>
+[<span class="kw">LIMIT</span> nombre | <span class="kw">LIMIT</span> debut, nombre];</pre>
         <div class="pill-row">
           <span>Exécution :</span>
           <span class="pill">1.FROM</span><span class="arrow">→</span>
@@ -202,8 +209,10 @@
           <span class="pill">3.GROUP BY</span><span class="arrow">→</span>
           <span class="pill">4.HAVING</span><span class="arrow">→</span>
           <span class="pill">5.SELECT</span><span class="arrow">→</span>
-          <span class="pill">6.ORDER BY</span>
+          <span class="pill">6.ORDER BY</span><span class="arrow">→</span>
+          <span class="pill">7.LIMIT</span>
         </div>
+        <div style="font-size:11px; margin-top:3px;"><code>LIMIT 5</code> : 5 premières lignes. <code>LIMIT 10, 5</code> : 5 lignes à partir de la 11<sup>e</sup> (<code>debut</code> = lignes sautées, compté depuis 0).</div>
       </div>
 
       <div class="box box-accent">
@@ -213,8 +222,9 @@
             <tr><td><strong>Comparaison</strong></td><td><code>=</code>, <code>&lt;&gt;</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code></td></tr>
             <tr><td><strong>Logiques</strong></td><td><code>AND</code>, <code>OR</code>, <code>NOT</code> <em>(<code>AND</code> prioritaire → parenthèses !)</em></td></tr>
             <tr><td><strong>Intervalle</strong></td><td><code>[NOT] BETWEEN v1 AND v2</code> <em>(bornes incluses)</em></td></tr>
-            <tr><td><strong>Liste &amp; IN</strong></td><td><code>[NOT] IN (v1, v2, ...)</code></td></tr>
-            <tr><td><strong>Sous-requête ANY</strong></td><td><code>col OP ANY (SELECT ...)</code> : <strong>au moins 1</strong> val. (<code>= ANY</code> ≡ <code>IN</code>, <code>&gt; ANY</code> ≡ <code>&gt; MIN</code>)</td></tr>
+            <tr><td><strong>Liste &amp; IN</strong></td><td><code>[NOT] IN (v1, v2, ...)</code> ou <code>IN (SELECT ...)</code> (sous-requête <strong>non corrélée</strong>)</td></tr>
+            <tr><td><strong>Sous-requête ANY</strong></td><td><code>col OP ANY (SELECT ...)</code> : vrai si la comparaison est vraie pour <strong>au moins 1</strong> valeur. <code>= ANY</code> se comporte comme <code>IN</code> ; <code>&gt; ANY</code> comme <code>&gt; MIN</code> (et <code>&lt; ANY</code> comme <code>&lt; MAX</code>), <em>sauf ensemble vide</em> : <code>ANY</code> est alors faux, alors que <code>MIN</code>/<code>MAX</code> valent <code>NULL</code> (résultat inconnu). Si aucune comparaison n'est vraie et qu'un <code>NULL</code> est présent, le résultat est inconnu, pas faux.</td></tr>
+            <tr><td><strong><code>NOT IN</code> et NULL</strong></td><td>Si la sous-requête peut renvoyer un <code>NULL</code>, <code>NOT IN</code> n'est jamais vrai. Sûr si la colonne est une <strong>PK</strong> (jamais <code>NULL</code>).</td></tr>
             <tr><td><strong>Motif texte</strong></td><td><code>[NOT] LIKE 'motif'</code> : <code>%</code> = 0..n car. | <code>_</code> = 1 car.</td></tr>
             <tr><td><strong>Valeur NULL</strong></td><td><code>IS NULL</code> / <code>IS NOT NULL</code> <em>(jamais <code>= NULL</code>)</em></td></tr>
           </tbody>
@@ -224,26 +234,23 @@
 
     <!-- Bloc 8 : Fonctions scalaires -->
     <div class="box box-primary">
-      <h2>8. Calculs &amp; Fonctions Scalaires (1 résultat par ligne)</h2>
+      <h2>8. Calculs Arithmétiques &amp; Fonctions de Dates du Programme (1 résultat par ligne)</h2>
       <div class="grid-2">
         <table>
-          <thead><tr><th>Chaînes &amp; Arithmétique</th><th>Effet / Exemple</th></tr></thead>
+          <thead><tr><th>Calculs arithmétiques</th><th>Exemple</th></tr></thead>
           <tbody>
-            <tr><td><code>ROUND(val, d)</code></td><td>Arrondit à <em>d</em> décimales : <code>ROUND(prix*1.19, 3)</code></td></tr>
-            <tr><td><code>CONCAT(c1, c2, ...)</code></td><td>Assemble : <code>CONCAT(prenom, ' ', nom)</code></td></tr>
-            <tr><td><code>UPPER(c)</code> / <code>LOWER(c)</code></td><td>Majuscules / minuscules</td></tr>
-            <tr><td><code>CHAR_LENGTH(c)</code></td><td>Nombre de caractères (ou <code>LENGTH(c)</code> en octets)</td></tr>
-            <tr><td><code>SUBSTRING(c, pos, n)</code></td><td>Extrait <em>n</em> car. dès <em>pos</em> <strong>(indice démarre à 1 !)</strong></td></tr>
+            <tr><td><code>+</code> <code>-</code> <code>*</code> <code>/</code></td><td>Montant d'une ligne : <code>prixUnit * qteCmd</code></td></tr>
+            <tr><td>Pourcentage</td><td>Prix TTC : <code>prixUnit * 1.19</code> ; remise de 15 % : <code>prixUnit * 0.85</code></td></tr>
+            <tr><td>Alias de calcul</td><td><code>(prixUnit * qteCmd) AS Montant_DT</code></td></tr>
           </tbody>
         </table>
         <table>
-          <thead><tr><th>Dates</th><th>Effet / Exemple</th></tr></thead>
+          <thead><tr><th>Fonctions de dates</th><th>Effet / Exemple</th></tr></thead>
           <tbody>
             <tr><td><code>YEAR(d)</code>, <code>MONTH(d)</code>, <code>DAY(d)</code></td><td>Extrait l'année, le mois (1-12) ou le jour (1-31)</td></tr>
-            <tr><td><code>CURDATE()</code></td><td>Date actuelle du serveur (<code>AAAA-MM-JJ</code>)</td></tr>
+            <tr><td><code>NOW()</code> / <code>DATE(NOW())</code></td><td>Date et heure actuelles / date actuelle du serveur</td></tr>
             <tr><td><code>DATEDIFF(d1, d2)</code></td><td>Nombre de jours <code>d1 - d2</code> (date récente en 1er)</td></tr>
             <tr><td><code>ADDDATE(d, n)</code></td><td>Ajoute <em>n</em> jours à la date <em>d</em></td></tr>
-            <tr><td><code>DATE_FORMAT(d, '%d/%m/%Y')</code></td><td>Formate une date à l'affichage</td></tr>
           </tbody>
         </table>
       </div>
@@ -264,7 +271,7 @@
               <tr><td><code>MIN(col)</code> / <code>MAX(col)</code></td><td>Minimum / Maximum (nombres, dates, textes)</td></tr>
             </tbody>
           </table>
-          <div style="font-size:11px; margin-top:3px;"><strong>Règle d'or <code>GROUP BY</code> :</strong> toute colonne de <code>SELECT</code> hors agrégation doit figurer dans <code>GROUP BY</code>.</div>
+          <div style="font-size:11px; margin-top:3px;"><strong>Convention du cours <code>GROUP BY</code> :</strong> regrouper par l'<strong>identifiant</strong> et faire figurer dans <code>GROUP BY</code> toute colonne de <code>SELECT</code> hors agrégation (ex. <code>GROUP BY C.idClt, C.nom, C.prenom</code>). <em>Exception :</em> les colonnes déterminées par la clé primaire du groupe peuvent être affichées sans y figurer ; la convention reste de les y inclure.</div>
         </div>
         <div>
           <table>
@@ -273,7 +280,7 @@
               <tr><td><strong>Moment</strong></td><td><strong>Avant</strong> <code>GROUP BY</code></td><td><strong>Après</strong> <code>GROUP BY</code></td></tr>
               <tr><td><strong>Cible</strong></td><td>Filtre les <strong>lignes</strong></td><td>Filtre les <strong>groupes</strong></td></tr>
               <tr><td><strong>Agrégation</strong></td><td><strong>Interdite</strong></td><td><strong>Autorisée</strong></td></tr>
-              <tr><td><strong>Exemple</strong></td><td><code>WHERE qteStock &gt; 0</code></td><td><code>HAVING AVG(prix) &gt; 200</code></td></tr>
+              <tr><td><strong>Exemple</strong></td><td><code>WHERE qteStock &gt; 0</code></td><td><code>HAVING AVG(prixUnit) &gt; 200</code></td></tr>
             </tbody>
           </table>
           <pre><span class="cm">-- Catégories ayant >= 2 produits en stock</span>
@@ -287,7 +294,7 @@
     <div class="box box-primary">
       <h2>10. Jointures Implicites via WHERE (2, 3 et 4 tables)</h2>
       <div class="grid-2-wide">
-        <pre><span class="cm">-- Exemple complet : 4 tables → 3 conditions de jointure + WHERE + GROUP BY + HAVING</span>
+        <pre><span class="cm">-- Exemple complet : 4 tables → au moins 3 conditions de jointure + WHERE + GROUP BY + HAVING</span>
 <span class="cm">-- Clients de Sousse ayant dépensé >= 2500 DT au total</span>
 <span class="kw">SELECT</span> C.nom, C.prenom,
        <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> Cmd.numCmd) <span class="kw">AS</span> Nb_Cmd,
@@ -304,7 +311,7 @@
           <strong>Méthode infaillible en 4 étapes :</strong>
           <ul>
             <li><strong>1. Lister les tables</strong> nécessaires dans <code>FROM</code> avec des <strong>alias courts</strong> (<code>Client C, Commande Cmd</code>).</li>
-            <li><strong>2. Règle des <em>N − 1</em> jointures :</strong> pour <em>N</em> tables, écrire exactement <strong><em>N − 1</em> égalités <code>PK = FK</code></strong> dans <code>WHERE</code> pour éviter le produit cartésien.</li>
+            <li><strong>2. Règle des <em>N − 1</em> jointures :</strong> pour <em>N</em> tables, écrire <strong>au moins <em>N − 1</em> égalités <code>PK = FK</code></strong> dans <code>WHERE</code>, de façon que <strong>chaque table soit reliée</strong> aux autres (davantage si le schéma impose des liens supplémentaires), pour éviter le produit cartésien.</li>
             <li><strong>3. Préfixer</strong> toute colonne présente dans plusieurs tables (<code>C.idClt</code>, <code>Cmd.numCmd</code>).</li>
             <li><strong>4. Compter sans doublon :</strong> utiliser <code>COUNT(DISTINCT Cmd.numCmd)</code> si une jointure multiplie les lignes.</li>
           </ul>
@@ -314,15 +321,17 @@
 
     <!-- Bloc 11 : Pièges d'examen -->
     <div class="box box-warn">
-      <h2>11. Top 7 des Pièges à Éviter en Devoir</h2>
+      <h2>11. Pièges à Éviter en Devoir</h2>
       <ul class="checklist">
         <li><strong><code>= NULL</code> interdit :</strong> toujours écrire <code>IS NULL</code> ou <code>IS NOT NULL</code>.</li>
         <li><strong><code>AND</code> prioritaire sur <code>OR</code> :</strong> encadrer les <code>OR</code> par des <code>(...)</code>.</li>
         <li><strong>Agrégation dans <code>WHERE</code> :</strong> interdite → utiliser <code>HAVING</code> après <code>GROUP BY</code>.</li>
-        <li><strong>Oubli d'une jointure :</strong> provoque un produit cartésien (vérifier <em>N − 1</em> liens).</li>
+        <li><strong>Oubli d'une jointure :</strong> provoque un produit cartésien (vérifier au moins <em>N − 1</em> liens, chaque table reliée).</li>
         <li><strong><code>UPDATE</code> avec <code>AND</code> :</strong> dans <code>SET</code>, séparer les colonnes par une virgule <code>,</code>.</li>
         <li><strong>Alias dans <code>WHERE</code> :</strong> interdit (exécuté avant <code>SELECT</code>) ; autorisé dans <code>ORDER BY</code>.</li>
-        <li><strong>Opérateur <code>ANY</code> :</strong> <code>= ANY</code> équivaut à <code>IN</code> ; <code>&gt; ANY</code> = supérieur au <em>minimum</em> (au moins 1 val.).</li>
+        <li><strong>Opérateur <code>ANY</code> :</strong> <code>= ANY</code> se comporte comme <code>IN</code> ; <code>&gt; ANY</code> comme <code>&gt; MIN</code>, sauf ensemble vide (faux) et présence de <code>NULL</code> (inconnu si aucune comparaison n'est vraie).</li>
+        <li><strong><code>NOT IN</code> :</strong> jamais vrai si la sous-requête renvoie un <code>NULL</code> ; sûr sur une PK.</li>
+        <li><strong><code>DELETE</code> sans <code>WHERE</code> :</strong> bloqué par <code>RESTRICT</code> si des lignes sont référencées, supprime les filles avec <code>CASCADE</code>.</li>
       </ul>
     </div>
 

@@ -64,13 +64,13 @@
             <td>0h35 – 1h15</td>
             <td>40 min</td>
             <td><strong>3. TP guidé sur TechStore</strong></td>
-            <td>Peupler entièrement <code>boutique_info</code>, réaliser des mises à jour ciblées (tarifs, stocks, e-mails) et tester l'oubli du <code>WHERE</code> sur une table brouillon.</td>
+            <td>Peupler entièrement <code>boutique_info</code> (clients avec e-mails), réaliser des mises à jour ciblées (tarifs, stocks) et tester l'oubli du <code>WHERE</code> sur une table brouillon.</td>
           </tr>
           <tr>
             <td>1h15 – 1h35</td>
             <td>20 min</td>
             <td><strong>4. Labo d'erreurs volontaires</strong></td>
-            <td>Provoquer et analyser 4 erreurs d'intégrité (FK inexistante, <code>CHECK</code>, <code>ON DELETE RESTRICT</code> et <code>ON DELETE CASCADE</code>).</td>
+            <td>Provoquer et analyser 6 tests d'intégrité regroupés (doublon d'e-mail <code>UNIQUE</code>, prix négatif <code>CHECK</code>, FK inexistante, suppression d'un client et d'un produit commandé bloquées en <code>RESTRICT</code>, suppression d'une commande en <code>CASCADE</code>).</td>
           </tr>
           <tr>
             <td>1h35 – 1h50</td>
@@ -182,8 +182,8 @@
 </div>
 <h3 style="margin-top:0;">A. Insérer des enregistrements : INSERT INTO</h3>
         <pre class="sql-block"><span class="cm">-- 1. Insertion simple (recommandé : préciser la liste des colonnes)</span>
-<span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr)
-<span class="kw">VALUES</span> (<span class="str">'Ben Salem'</span>, <span class="str">'Sami'</span>, <span class="str">'Sousse'</span>, <span class="str">'22451200'</span>, <span class="str">'2025-09-12'</span>);
+<span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr, email)
+<span class="kw">VALUES</span> (<span class="str">'Ben Salem'</span>, <span class="str">'Sami'</span>, <span class="str">'Sousse'</span>, <span class="str">'22451200'</span>, <span class="str">'2025-09-12'</span>, <span class="str">'sami.bensalem@exemple.tn'</span>);
 
 <span class="cm">-- 2. Insertion multiple (plusieurs lignes en une seule requête)</span>
 <span class="kw">INSERT INTO</span> Produit (refProd, designation, categorie, prixUnit, qteStock)
@@ -192,7 +192,8 @@
   (<span class="str">'P02'</span>, <span class="str">'PC Portable Dell Inspiron 15'</span>,    <span class="str">'Ordinateur'</span>, 1890.000, 5);</pre>
         <ul class="vocab-list">
           <li>Les chaînes de caractères et les dates (format <code>'AAAA-MM-JJ'</code>) s'écrivent entre <strong>apostrophes simples</strong> <code>'...'</code>. Les nombres s'écrivent <strong>sans apostrophes</strong> (avec un point décimal <code>.</code>).</li>
-          <li>On peut omettre une colonne <code>AUTO_INCREMENT</code> (elle se remplit seule), une colonne avec <code>DEFAULT</code>, ou une colonne facultative (ou lui passer explicitement <code>NULL</code> sans apostrophes).</li>
+          <li>On peut omettre une colonne <code>AUTO_INCREMENT</code> (elle se remplit seule), une colonne avec <code>DEFAULT</code>, ou une colonne facultative (ou lui passer explicitement <code>NULL</code> sans apostrophes). Ne confondez pas <code>NULL</code> (valeur absente) et <code>''</code> (chaîne vide, qui est une valeur).</li>
+          <li>Le numéro généré par <code>AUTO_INCREMENT</code> est attribué par le SGBDR au moment de l'insertion : on le <strong>lit</strong> après coup (phpMyAdmin l'affiche), on ne le choisit pas et on ne peut pas garantir à l'avance quel sera le prochain numéro (des insertions refusées peuvent en consommer).</li>
         </ul>
 
         <h3>B. Modifier des enregistrements : UPDATE</h3>
@@ -207,7 +208,10 @@
         <div class="danger-box">
           <strong>PIÈGE CRITIQUE — L'oubli de la clause WHERE :</strong><br>
           • Un <code>UPDATE Produit SET prixUnit = 100;</code> sans <code>WHERE</code> écrase le prix de <strong>TOUS les produits</strong> de la table !<br>
-          • Un <code>DELETE FROM Client;</code> sans <code>WHERE</code> <strong>vide intégralement la table</strong> !<br>
+          • Un <code>DELETE FROM Table;</code> sans <code>WHERE</code> vise <strong>toutes les lignes</strong>, mais le résultat dépend des clés étrangères — 3 cas à distinguer :<br>
+          &nbsp;&nbsp;<strong>1. Aucune ligne référencée</strong> (table sans table fille, ou lignes non référencées) : toutes les lignes sont supprimées ; la table reste, vide.<br>
+          &nbsp;&nbsp;<strong>2. Lignes référencées en <code>ON DELETE RESTRICT</code></strong> (ex. <code>DELETE FROM Client;</code> alors que des commandes existent) : la commande est <strong>refusée</strong> et aucune ligne n'est supprimée.<br>
+          &nbsp;&nbsp;<strong>3. Lignes référencées en <code>ON DELETE CASCADE</code></strong> (ex. <code>DELETE FROM Commande;</code>) : les commandes <strong>et toutes leurs lignes</strong> dans <code>LigneCommande</code> disparaissent ensemble.<br>
           <em>Réflexe professionnel :</em> Toujours vérifier la condition avec un <code>SELECT * FROM Table WHERE ...;</code> avant d'exécuter un <code>UPDATE</code> ou un <code>DELETE</code>.
         </div>
       </div>
@@ -226,18 +230,18 @@
         <li>
           <strong>Peupler la table <code>Client</code> (insertion simple puis multiple) :</strong>
           <ul>
-            <li>Insérez d'abord le premier client par une insertion simple : <code>Ben Salem</code>, <code>Sami</code>, <code>Sousse</code>, <code>22451200</code>, <code>2025-09-12</code>.</li>
+            <li>Insérez d'abord le premier client par une insertion simple : <code>Ben Salem</code>, <code>Sami</code>, <code>Sousse</code>, <code>22451200</code>, <code>2025-09-12</code>, e-mail fictif <code>sami.bensalem@exemple.tn</code>.</li>
             <li>Insérez ensuite les 5 autres clients en une seule requête d'<strong>insertion multiple</strong> :
               <table>
                 <thead>
-                  <tr><th>nom</th><th>prenom</th><th>ville</th><th>tel</th><th>dateInscr</th></tr>
+                  <tr><th>nom</th><th>prenom</th><th>ville</th><th>tel</th><th>dateInscr</th><th>email</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td>Trabelsi</td><td>Ines</td><td>Tunis</td><td>55890123</td><td>2025-10-03</td></tr>
-                  <tr><td>Khelifi</td><td>Mehdi</td><td>Sfax</td><td>98741258</td><td>2025-11-20</td></tr>
-                  <tr><td>Mansouri</td><td>Aya</td><td>Sousse</td><td><em>NULL</em></td><td>2026-01-15</td></tr>
-                  <tr><td>Jaziri</td><td>Yassine</td><td>Monastir</td><td>29654321</td><td>2026-02-08</td></tr>
-                  <tr><td>Bouazizi</td><td>Nour</td><td>Tunis</td><td>50112233</td><td>2026-03-10</td></tr>
+                  <tr><td>Trabelsi</td><td>Ines</td><td>Tunis</td><td>55890123</td><td>2025-10-03</td><td>ines.trabelsi@exemple.tn</td></tr>
+                  <tr><td>Khelifi</td><td>Mehdi</td><td>Sfax</td><td>98741258</td><td>2025-11-20</td><td>mehdi.khelifi@exemple.tn</td></tr>
+                  <tr><td>Mansouri</td><td>Aya</td><td>Sousse</td><td><em>NULL</em></td><td>2026-01-15</td><td>aya.mansouri@exemple.tn</td></tr>
+                  <tr><td>Jaziri</td><td>Yassine</td><td>Monastir</td><td>29654321</td><td>2026-02-08</td><td>yassine.jaziri@exemple.tn</td></tr>
+                  <tr><td>Bouazizi</td><td>Nour</td><td>Tunis</td><td>50112233</td><td>2026-03-10</td><td>nour.bouazizi@exemple.tn</td></tr>
                 </tbody>
               </table>
             </li>
@@ -271,17 +275,16 @@
         <li>
           <strong>Mises à jour ciblées (<code>UPDATE</code>) :</strong>
           <ul>
-            <li>Renseignez l'e-mail de <code>Sami Ben Salem</code> (<code>idClt = 1</code>) : <code>sami.bensalem@mail.tn</code>.</li>
             <li>Réapprovisionnez le produit <code>P06</code> de <code>25</code> unités, puis remettez-le à <code>0</code> après vérification (pour garder un produit en rupture pour la séance 6).</li>
-            <li>Simulez une augmentation de <code>10%</code> sur tous les produits de la catégorie <code>'Accessoire'</code>, observez les nouveaux prix, puis revenez aux prix initiaux (<code>45.500</code> pour <code>P03</code> et <code>165.000</code> pour <code>P04</code>).</li>
+            <li>Simulez une augmentation de <code>10%</code> sur tous les produits de la catégorie <code>'Accessoire'</code> : vérifiez que <code>P03</code> passe de <code>45.500</code> à <code>50.050</code> et <code>P04</code> de <code>165.000</code> à <code>181.500</code> (résultats exacts au millime, sans arrondi). Revenez ensuite aux prix initiaux en réécrivant les valeurs exactes <code>45.500</code> et <code>165.000</code> — plutôt qu'en divisant par <code>1.10</code>, ce qui pourrait introduire un arrondi au millime.</li>
           </ul>
         </li>
         <li>
           <strong>Expérience sans risque sur l'oubli du <code>WHERE</code> :</strong>
           <ul>
-            <li>Créez une copie de secours de la table <code>Produit</code> : <code>CREATE TABLE Produit_Test AS SELECT * FROM Produit;</code></li>
+            <li>Créez une petite table brouillon indépendante <code>Produit_Test(refProd VARCHAR(10) PRIMARY KEY, prixUnit DECIMAL(10,3) NOT NULL)</code> et insérez-y 3 lignes fictives (<code>'T01'</code>, <code>10.000</code>), (<code>'T02'</code>, <code>20.000</code>), (<code>'T03'</code>, <code>30.000</code>). Aucune clé étrangère ne la référence : c'est le cas n°1 du piège ci-dessus.</li>
             <li>Exécutez <code>UPDATE Produit_Test SET prixUnit = 99.000;</code> (sans <code>WHERE</code>) puis affichez son contenu : que constatez-vous ?</li>
-            <li>Exécutez <code>DELETE FROM Produit_Test;</code> (sans <code>WHERE</code>) puis vérifiez le nombre de lignes. Supprimez enfin la table brouillon : <code>DROP TABLE Produit_Test;</code>.</li>
+            <li>Exécutez <code>DELETE FROM Produit_Test;</code> (sans <code>WHERE</code>) puis vérifiez le nombre de lignes : la table existe toujours, mais elle est vide. Supprimez enfin la table brouillon : <code>DROP TABLE Produit_Test;</code>.</li>
           </ul>
         </li>
       </ol>
@@ -291,15 +294,15 @@
         <pre class="sql-block"><span class="kw">USE</span> boutique_info;
 
 <span class="cm">-- 1. Peuplement de Client (simple puis multiple)</span>
-<span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr)
-<span class="kw">VALUES</span> (<span class="str">'Ben Salem'</span>, <span class="str">'Sami'</span>, <span class="str">'Sousse'</span>, <span class="str">'22451200'</span>, <span class="str">'2025-09-12'</span>);
+<span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr, email)
+<span class="kw">VALUES</span> (<span class="str">'Ben Salem'</span>, <span class="str">'Sami'</span>, <span class="str">'Sousse'</span>, <span class="str">'22451200'</span>, <span class="str">'2025-09-12'</span>, <span class="str">'sami.bensalem@exemple.tn'</span>);
 
-<span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr) <span class="kw">VALUES</span>
-(<span class="str">'Trabelsi'</span>, <span class="str">'Ines'</span>,    <span class="str">'Tunis'</span>,    <span class="str">'55890123'</span>, <span class="str">'2025-10-03'</span>),
-(<span class="str">'Khelifi'</span>,  <span class="str">'Mehdi'</span>,   <span class="str">'Sfax'</span>,     <span class="str">'98741258'</span>, <span class="str">'2025-11-20'</span>),
-(<span class="str">'Mansouri'</span>, <span class="str">'Aya'</span>,     <span class="str">'Sousse'</span>,   <span class="kw">NULL</span>,       <span class="str">'2026-01-15'</span>),
-(<span class="str">'Jaziri'</span>,   <span class="str">'Yassine'</span>, <span class="str">'Monastir'</span>, <span class="str">'29654321'</span>, <span class="str">'2026-02-08'</span>),
-(<span class="str">'Bouazizi'</span>, <span class="str">'Nour'</span>,    <span class="str">'Tunis'</span>,    <span class="str">'50112233'</span>, <span class="str">'2026-03-10'</span>);
+<span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr, email) <span class="kw">VALUES</span>
+(<span class="str">'Trabelsi'</span>, <span class="str">'Ines'</span>,    <span class="str">'Tunis'</span>,    <span class="str">'55890123'</span>, <span class="str">'2025-10-03'</span>, <span class="str">'ines.trabelsi@exemple.tn'</span>),
+(<span class="str">'Khelifi'</span>,  <span class="str">'Mehdi'</span>,   <span class="str">'Sfax'</span>,     <span class="str">'98741258'</span>, <span class="str">'2025-11-20'</span>, <span class="str">'mehdi.khelifi@exemple.tn'</span>),
+(<span class="str">'Mansouri'</span>, <span class="str">'Aya'</span>,     <span class="str">'Sousse'</span>,   <span class="kw">NULL</span>,       <span class="str">'2026-01-15'</span>, <span class="str">'aya.mansouri@exemple.tn'</span>),
+(<span class="str">'Jaziri'</span>,   <span class="str">'Yassine'</span>, <span class="str">'Monastir'</span>, <span class="str">'29654321'</span>, <span class="str">'2026-02-08'</span>, <span class="str">'yassine.jaziri@exemple.tn'</span>),
+(<span class="str">'Bouazizi'</span>, <span class="str">'Nour'</span>,    <span class="str">'Tunis'</span>,    <span class="str">'50112233'</span>, <span class="str">'2026-03-10'</span>, <span class="str">'nour.bouazizi@exemple.tn'</span>);
 
 <span class="cm">-- 2. Peuplement de Produit</span>
 <span class="kw">INSERT INTO</span> Produit (refProd, designation, categorie, prixUnit, qteStock) <span class="kw">VALUES</span>
@@ -323,18 +326,25 @@
 (5, <span class="str">'P07'</span>, 1), (6, <span class="str">'P04'</span>, 2), (6, <span class="str">'P03'</span>, 1);
 
 <span class="cm">-- 4. Mises à jour ciblées</span>
-<span class="kw">UPDATE</span> Client  <span class="kw">SET</span> email = <span class="str">'sami.bensalem@mail.tn'</span> <span class="kw">WHERE</span> idClt = 1;
 <span class="kw">UPDATE</span> Produit <span class="kw">SET</span> qteStock = qteStock + 25 <span class="kw">WHERE</span> refProd = <span class="str">'P06'</span>;
 <span class="kw">UPDATE</span> Produit <span class="kw">SET</span> qteStock = 0 <span class="kw">WHERE</span> refProd = <span class="str">'P06'</span>;
 
+<span class="cm">-- Hausse de 10 % : 45.500 x 1.10 = 50.050 et 165.000 x 1.10 = 181.500 (exacts au millime)</span>
 <span class="kw">UPDATE</span> Produit <span class="kw">SET</span> prixUnit = prixUnit * 1.10 <span class="kw">WHERE</span> categorie = <span class="str">'Accessoire'</span>;
+<span class="cm">-- Retour aux prix initiaux par valeurs exactes (pas de division par 1.10 : risque d'arrondi)</span>
 <span class="kw">UPDATE</span> Produit <span class="kw">SET</span> prixUnit = 45.500  <span class="kw">WHERE</span> refProd = <span class="str">'P03'</span>;
 <span class="kw">UPDATE</span> Produit <span class="kw">SET</span> prixUnit = 165.000 <span class="kw">WHERE</span> refProd = <span class="str">'P04'</span>;
 
-<span class="cm">-- 5. Test sans risque de l'oubli du WHERE</span>
-<span class="kw">CREATE TABLE</span> Produit_Test <span class="kw">AS SELECT</span> * <span class="kw">FROM</span> Produit;
-<span class="kw">UPDATE</span> Produit_Test <span class="kw">SET</span> prixUnit = 99.000; <span class="cm">-- Tous les 8 produits passent à 99 DT !</span>
-<span class="kw">DELETE FROM</span> Produit_Test;                  <span class="cm">-- Toutes les lignes disparaissent !</span>
+<span class="cm">-- 5. Test sans risque de l'oubli du WHERE (table brouillon sans clé étrangère entrante)</span>
+<span class="kw">CREATE TABLE</span> Produit_Test (
+    refProd  <span class="ty">VARCHAR(10)</span>,
+    prixUnit <span class="ty">DECIMAL(10,3)</span> <span class="kw">NOT NULL</span>,
+    <span class="kw">CONSTRAINT</span> pk_produit_test <span class="kw">PRIMARY KEY</span> (refProd)
+);
+<span class="kw">INSERT INTO</span> Produit_Test (refProd, prixUnit) <span class="kw">VALUES</span>
+(<span class="str">'T01'</span>, 10.000), (<span class="str">'T02'</span>, 20.000), (<span class="str">'T03'</span>, 30.000);
+<span class="kw">UPDATE</span> Produit_Test <span class="kw">SET</span> prixUnit = 99.000; <span class="cm">-- Les 3 lignes passent à 99 DT !</span>
+<span class="kw">DELETE FROM</span> Produit_Test;                  <span class="cm">-- Toutes les lignes disparaissent, la table reste (vide)</span>
 <span class="kw">DROP TABLE</span> Produit_Test;</pre>
       </div>
     </section>
@@ -346,20 +356,21 @@
         <span class="badge-time">20 min — Sur machine</span>
       </h2>
 
-      <p>Testez volontairement chacune des 4 requêtes suivantes dans phpMyAdmin, notez la réaction du SGBDR et expliquez quelle contrainte a protégé la base :</p>
+      <p>Testez volontairement chacune des 6 requêtes suivantes dans phpMyAdmin, notez la réaction du SGBDR et expliquez quelle contrainte a protégé la base. Ce sont les tests sur données des règles posées en séance 4, maintenant que les tables sont peuplées :</p>
 
       <div class="trap-card">
-        <h3>Test 1 — Clé étrangère inexistante à l'insertion</h3>
-        <pre class="sql-block"><span class="kw">INSERT INTO</span> Commande (dateCmd, idClt) <span class="kw">VALUES</span> (<span class="str">'2026-05-01'</span>, 99);</pre>
+        <h3>Test 1 — Doublon d'e-mail (UNIQUE)</h3>
+        <pre class="sql-block"><span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr, email)
+<span class="kw">VALUES</span> (<span class="str">'Test'</span>, <span class="str">'Doublon'</span>, <span class="str">'Sousse'</span>, <span class="kw">NULL</span>, <span class="str">'2026-05-01'</span>, <span class="str">'sami.bensalem@exemple.tn'</span>);</pre>
         <div class="answer-lines"><div class="answer-line"></div></div>
         <div class="solution">
           <span class="solution-label">Explication — Test 1</span>
-          <strong>Refusé (Erreur FK) :</strong> Le client <code>idClt = 99</code> n'existe pas dans la table mère <code>Client</code>. La contrainte <code>fk_cmd_client</code> bloque l'insertion.
+          <strong>Refusé (Erreur UNIQUE) :</strong> L'e-mail <code>sami.bensalem@exemple.tn</code> est déjà utilisé par le client n°1. La contrainte <code>uq_client_email</code> interdit deux valeurs présentes identiques. (En revanche, plusieurs clients avec <code>email = NULL</code> resteraient acceptés.)
         </div>
       </div>
 
       <div class="trap-card">
-        <h3>Test 2 — Violation d'une contrainte CHECK</h3>
+        <h3>Test 2 — Prix négatif (CHECK)</h3>
         <pre class="sql-block"><span class="kw">INSERT INTO</span> Produit (refProd, designation, categorie, prixUnit, qteStock)
 <span class="kw">VALUES</span> (<span class="str">'P99'</span>, <span class="str">'Câble HDMI'</span>, <span class="str">'Accessoire'</span>, -15.000, 10);</pre>
         <div class="answer-lines"><div class="answer-line"></div></div>
@@ -370,27 +381,50 @@
       </div>
 
       <div class="trap-card">
-        <h3>Test 3 — Suppression bloquée (ON DELETE RESTRICT)</h3>
-        <pre class="sql-block"><span class="kw">DELETE FROM</span> Client <span class="kw">WHERE</span> idClt = 1;</pre>
+        <h3>Test 3 — Clé étrangère inexistante à l'insertion</h3>
+        <pre class="sql-block"><span class="kw">INSERT INTO</span> Commande (dateCmd, idClt) <span class="kw">VALUES</span> (<span class="str">'2026-05-01'</span>, 99);</pre>
         <div class="answer-lines"><div class="answer-line"></div></div>
         <div class="solution">
           <span class="solution-label">Explication — Test 3</span>
-          <strong>Refusé (RESTRICT) :</strong> Le client <code>1</code> (Sami) possède les commandes <code>1</code> et <code>3</code> dans <code>Commande</code>. Grâce à <code>ON DELETE RESTRICT</code>, sa suppression est interdite. <em>(En revanche, supprimer le client <code>6</code> — Nour — qui n'a aucune commande, fonctionnerait.)</em>
+          <strong>Refusé (Erreur FK) :</strong> Le client <code>idClt = 99</code> n'existe pas dans la table mère <code>Client</code>. La contrainte <code>fk_commande_client</code> bloque l'insertion.
         </div>
       </div>
 
       <div class="trap-card">
-        <h3>Test 4 — Suppression automatique (ON DELETE CASCADE)</h3>
-        <pre class="sql-block"><span class="cm">-- On crée une commande test n°7 avec 1 ligne, puis on la supprime</span>
-<span class="kw">INSERT INTO</span> Commande (numCmd, dateCmd, idClt) <span class="kw">VALUES</span> (7, <span class="str">'2026-05-10'</span>, 6);
-<span class="kw">INSERT INTO</span> LigneCommande (numCmd, refProd, qteCmd) <span class="kw">VALUES</span> (7, <span class="str">'P03'</span>, 2);
-
-<span class="kw">DELETE FROM</span> Commande <span class="kw">WHERE</span> numCmd = 7;
-<span class="kw">SELECT</span> * <span class="kw">FROM</span> LigneCommande <span class="kw">WHERE</span> numCmd = 7;</pre>
+        <h3>Test 4 — Suppression d'un client avec commandes, bloquée (ON DELETE RESTRICT)</h3>
+        <pre class="sql-block"><span class="kw">DELETE FROM</span> Client <span class="kw">WHERE</span> idClt = 1;</pre>
         <div class="answer-lines"><div class="answer-line"></div></div>
         <div class="solution">
           <span class="solution-label">Explication — Test 4</span>
-          <strong>Accepté + Cascade :</strong> La suppression de la commande <code>7</code> réussit et le <code>SELECT</code> renvoie <strong>0 ligne</strong> : la ligne <code>(7, 'P03', 2)</code> dans <code>LigneCommande</code> a été effacée automatiquement grâce à <code>ON DELETE CASCADE</code>.
+          <strong>Refusé (RESTRICT) :</strong> Le client <code>1</code> (Sami) possède les commandes <code>1</code> et <code>3</code> dans <code>Commande</code>. Grâce à <code>ON DELETE RESTRICT</code>, sa suppression est interdite. <em>(En revanche, supprimer le client <code>6</code> — Nour — qui n'a aucune commande, fonctionnerait : ne l'exécutez pas, le jeu de données doit rester intact pour les séances suivantes.)</em>
+        </div>
+      </div>
+
+      <div class="trap-card">
+        <h3>Test 5 — Suppression d'un produit déjà commandé, bloquée (ON DELETE RESTRICT)</h3>
+        <pre class="sql-block"><span class="kw">DELETE FROM</span> Produit <span class="kw">WHERE</span> refProd = <span class="str">'P01'</span>;</pre>
+        <div class="answer-lines"><div class="answer-line"></div></div>
+        <div class="solution">
+          <span class="solution-label">Explication — Test 5</span>
+          <strong>Refusé (RESTRICT) :</strong> Le produit <code>P01</code> est référencé par des lignes de <code>LigneCommande</code> (commandes 1 et 5). La clé étrangère <code>fk_ligne_produit</code> en <code>ON DELETE RESTRICT</code> interdit de supprimer un produit déjà commandé, pour ne pas perdre l'historique des commandes.
+        </div>
+      </div>
+
+      <div class="trap-card">
+        <h3>Test 6 — Suppression d'une commande (ON DELETE CASCADE)</h3>
+        <pre class="sql-block"><span class="cm">-- 1. Créez une commande de test pour le client 6, SANS préciser numCmd :</span>
+<span class="kw">INSERT INTO</span> Commande (dateCmd, idClt) <span class="kw">VALUES</span> (<span class="str">'2026-05-10'</span>, 6);
+<span class="cm">-- 2. Lisez le numéro généré par AUTO_INCREMENT (affiché par phpMyAdmin) :</span>
+<span class="cm">--    ne le choisissez pas vous-même et ne supposez pas sa valeur.</span>
+<span class="cm">-- 3. Ajoutez une ligne à cette commande, en remplaçant &lt;numéro lu&gt; par ce numéro :</span>
+<span class="kw">INSERT INTO</span> LigneCommande (numCmd, refProd, qteCmd) <span class="kw">VALUES</span> (&lt;numéro lu&gt;, <span class="str">'P03'</span>, 2);
+<span class="cm">-- 4. Supprimez la commande, puis vérifiez ses lignes :</span>
+<span class="kw">DELETE FROM</span> Commande <span class="kw">WHERE</span> numCmd = &lt;numéro lu&gt;;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> LigneCommande <span class="kw">WHERE</span> numCmd = &lt;numéro lu&gt;;</pre>
+        <div class="answer-lines"><div class="answer-line"></div></div>
+        <div class="solution">
+          <span class="solution-label">Explication — Test 6</span>
+          <strong>Accepté + Cascade :</strong> La suppression de la commande de test réussit et le <code>SELECT</code> renvoie <strong>0 ligne</strong> : sa ligne dans <code>LigneCommande</code> a été effacée automatiquement grâce à <code>ON DELETE CASCADE</code> sur <code>fk_ligne_commande</code>. Le numéro de la commande de test dépend de l'historique des insertions (y compris refusées) : c'est pour cela qu'on le lit au lieu de le supposer.
         </div>
       </div>
     </section>
@@ -404,11 +438,11 @@
 
       <p>Écrivez les <strong>5 requêtes SQL</strong> correspondant aux opérations suivantes sur <code>boutique_info</code> (sur feuille, sans modifier votre jeu de données final) :</p>
       <ol class="questions">
-        <li>Ajouter un nouveau client : <code>Karim Mansour</code>, habitant à <code>Nabeul</code>, sans numéro de téléphone, inscrit le <code>2026-05-12</code>.</li>
+        <li>Ajouter un nouveau client : <code>Karim Mansour</code>, habitant à <code>Nabeul</code>, sans numéro de téléphone, inscrit le <code>2026-05-12</code>, e-mail fictif <code>karim.mansour@exemple.tn</code>.</li>
         <li>Mettre à jour la ville et le téléphone de la cliente <code>Aya Mansouri</code> (<code>idClt = 4</code>) : nouvelle ville <code>'Monastir'</code> et nouveau téléphone <code>'52102030'</code>.</li>
         <li>Appliquer une remise de <code>50.000 DT</code> sur le prix de tous les produits de la catégorie <code>'Ordinateur'</code> dont le prix dépasse <code>2000.000 DT</code>.</li>
-        <li>Supprimer de la table <code>Produit</code> tous les articles de catégorie <code>'Stockage'</code> qui sont en rupture de stock (<code>qteStock = 0</code>) et n'ont jamais été commandés.</li>
-        <li>Enregistrer une commande pour le client <code>6</code> à la date du <code>2026-05-15</code> (en supposant qu'elle reçoit le numéro <code>8</code>), puis y ajouter <code>3</code> exemplaires du produit <code>'P05'</code>.</li>
+        <li>Supprimer le produit <code>P06</code> (Clé USB 3.2 128 Go, catégorie <code>'Stockage'</code>, en rupture de stock et jamais commandé). <em>Remarque : écrire en une seule requête générale « tous les produits jamais commandés » demandera une sous-requête avec <code>NOT IN</code>, que nous verrons en séance 9 ; ici, on supprime le produit identifié <code>P06</code>.</em></li>
+        <li>Enregistrer une commande pour le client <code>6</code> à la date du <code>2026-05-15</code>, puis y ajouter <code>3</code> exemplaires du produit <code>'P05'</code>. Précisez comment vous obtenez le numéro de la commande : il ne faut ni l'imposer dans l'<code>INSERT</code>, ni supposer qu'il vaudra un numéro précis.</li>
       </ol>
 
       <div class="answer-lines">
@@ -421,9 +455,9 @@
 
       <div class="solution">
         <span class="solution-label">Corrigé — Requêtes LMD en autonomie</span>
-        <pre class="sql-block"><span class="cm">-- 1. Nouveau client sans téléphone</span>
-<span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr)
-<span class="kw">VALUES</span> (<span class="str">'Mansour'</span>, <span class="str">'Karim'</span>, <span class="str">'Nabeul'</span>, <span class="kw">NULL</span>, <span class="str">'2026-05-12'</span>);
+        <pre class="sql-block"><span class="cm">-- 1. Nouveau client sans téléphone, avec e-mail fictif</span>
+<span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr, email)
+<span class="kw">VALUES</span> (<span class="str">'Mansour'</span>, <span class="str">'Karim'</span>, <span class="str">'Nabeul'</span>, <span class="kw">NULL</span>, <span class="str">'2026-05-12'</span>, <span class="str">'karim.mansour@exemple.tn'</span>);
 
 <span class="cm">-- 2. Mise à jour de 2 colonnes en une seule requête</span>
 <span class="kw">UPDATE</span> Client
@@ -435,13 +469,19 @@
 <span class="kw">SET</span> prixUnit = prixUnit - 50
 <span class="kw">WHERE</span> categorie = <span class="str">'Ordinateur'</span> <span class="kw">AND</span> prixUnit &gt; 2000;
 
-<span class="cm">-- 4. Suppression ciblée</span>
+<span class="cm">-- 4. Suppression du produit identifié P06 (jamais commandé : aucune ligne ne le référence)</span>
 <span class="kw">DELETE FROM</span> Produit
-<span class="kw">WHERE</span> categorie = <span class="str">'Stockage'</span> <span class="kw">AND</span> qteStock = 0;
+<span class="kw">WHERE</span> refProd = <span class="str">'P06'</span>;
+<span class="cm">-- La requête générale « produits jamais commandés » s'écrira en séance 9 avec NOT IN.</span>
+<span class="cm">-- Un DELETE sur categorie/stock ne serait pas équivalent : il viserait aussi des produits</span>
+<span class="cm">-- déjà commandés, dont la suppression serait refusée en RESTRICT.</span>
 
-<span class="cm">-- 5. Insertion dans Commande puis dans LigneCommande</span>
-<span class="kw">INSERT INTO</span> Commande (numCmd, dateCmd, idClt) <span class="kw">VALUES</span> (8, <span class="str">'2026-05-15'</span>, 6);
-<span class="kw">INSERT INTO</span> LigneCommande (numCmd, refProd, qteCmd) <span class="kw">VALUES</span> (8, <span class="str">'P05'</span>, 3);</pre>
+<span class="cm">-- 5. Insertion dans Commande (sans numCmd : AUTO_INCREMENT le génère),</span>
+<span class="cm">--    lecture du numéro généré, puis insertion de la ligne avec ce numéro</span>
+<span class="kw">INSERT INTO</span> Commande (dateCmd, idClt) <span class="kw">VALUES</span> (<span class="str">'2026-05-15'</span>, 6);
+<span class="cm">-- Lire le numéro affiché par phpMyAdmin (aucune garantie sur sa valeur :</span>
+<span class="cm">-- des insertions refusées ont pu consommer des numéros), puis :</span>
+<span class="kw">INSERT INTO</span> LigneCommande (numCmd, refProd, qteCmd) <span class="kw">VALUES</span> (&lt;numéro lu&gt;, <span class="str">'P05'</span>, 3);</pre>
       </div>
     </section>
 
@@ -454,7 +494,7 @@
 
       <div class="quiz-item">
         <strong>1. Danger :</strong> Que se passe-t-il si l'on exécute <code>DELETE FROM Produit;</code> sans clause <code>WHERE</code> ?
-        <div class="quiz-answer">Réponse : Le SGBDR tente de supprimer TOUS les enregistrements de la table Produit (ici bloqué uniquement si des lignes sont référencées par LigneCommande avec RESTRICT).</div>
+        <div class="quiz-answer">Réponse : La commande vise toutes les lignes, avec 3 cas possibles : 1) si aucune ligne n'est référencée, tout est supprimé et la table reste vide ; 2) si des produits commandés sont référencés en RESTRICT (notre cas), la commande est refusée et rien n'est supprimé ; 3) en CASCADE, les lignes filles partiraient aussi.</div>
       </div>
 
       <div class="quiz-item">

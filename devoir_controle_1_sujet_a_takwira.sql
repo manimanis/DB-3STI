@@ -42,19 +42,24 @@ CREATE TABLE Reservation (
     codeTer  VARCHAR(5) NOT NULL,
     idEq     INT        NOT NULL,
     CONSTRAINT pk_reservation PRIMARY KEY (numRes),
+    CONSTRAINT chk_heure      CHECK (heureDeb BETWEEN 0 AND 23),
     CONSTRAINT chk_duree      CHECK (dureeH BETWEEN 1 AND 3),
+    -- Anti-double-réservation : même terrain, même jour, même heure de début.
+    -- Limite : n'empêche pas les chevauchements de durées (ex. 18h-20h et début à 19h).
+    CONSTRAINT uq_terrain_date_heure UNIQUE (codeTer, dateRes, heureDeb),
     CONSTRAINT fk_res_terrain FOREIGN KEY (codeTer)
         REFERENCES Terrain(codeTer)
         ON DELETE RESTRICT,
     CONSTRAINT fk_res_equipe  FOREIGN KEY (idEq)
         REFERENCES Equipe(idEq)
-        ON DELETE CASCADE
+        ON DELETE RESTRICT
 );
 
 -- Q3 : Évolutions ALTER TABLE
 ALTER TABLE Equipe  ADD emailCap VARCHAR(80) NULL UNIQUE;
 ALTER TABLE Terrain MODIFY nomTer VARCHAR(60) NOT NULL;
-ALTER TABLE Equipe  CHANGE telCap telephone VARCHAR(20) NOT NULL;
+ALTER TABLE Equipe  RENAME COLUMN telCap TO telephone;
+ALTER TABLE Equipe  MODIFY telephone VARCHAR(20) NOT NULL;
 
 -- ----------------------------------------------------------------------------
 -- EXERCICE 4 : LMD — Insertions, mise à jour et suppression
@@ -89,9 +94,8 @@ WHERE numRes = 15;
 -- ----------------------------------------------------------------------------
 
 /*
--- Test 5a : ON DELETE CASCADE (supprime l'équipe 1 et ses réservations 1 et 2)
+-- Test 5a : ON DELETE RESTRICT (refusé : l'équipe 1 possède des réservations)
 DELETE FROM Equipe WHERE idEq = 1;
-SELECT * FROM Reservation; -- Renvoie 0 ligne
 
 -- Test 5b : Violation d'intégrité référentielle (refusé : 'T99' inexistant)
 INSERT INTO Reservation (dateRes, heureDeb, dureeH, codeTer, idEq)

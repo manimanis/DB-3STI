@@ -91,12 +91,11 @@
     <section class="phase">
       <h2>
         <span>Exercice 1 : Connaissances et Diagnostic de Schéma</span>
-        <span class="badge-pts">4 points</span>
       </h2>
 
       <ol class="questions">
         <li>
-          <strong>Vrai ou Faux :</strong> Cochez la bonne réponse et justifiez brièvement en cas de réponse « Faux ». <span class="q-pts">(2 pts — 0,5 pt × 4)</span>
+          <strong>Vrai ou Faux :</strong> Cochez la bonne réponse et justifiez brièvement en cas de réponse « Faux ».
           <table>
             <thead>
               <tr>
@@ -131,7 +130,7 @@
         </li>
 
         <li>
-          <strong>Correction d'un schéma erroné :</strong> Dans un tournoi, un <strong>Joueur</strong> appartient à une seule <strong>Équipe</strong>, et une <strong>Équipe</strong> regroupe plusieurs joueurs. Un élève a proposé : <span class="q-pts">(2 pts)</span>
+          <strong>Correction d'un schéma erroné :</strong> Dans un tournoi, un <strong>Joueur</strong> appartient à une seule <strong>Équipe</strong>, et une <strong>Équipe</strong> regroupe plusieurs joueurs. Un élève a proposé :
           <div class="schema-list">
             <strong>Joueur</strong> (<span class="pk"><u>idJ</u></span>, nomComplet, tel)<br>
             <strong>Equipe</strong> (<span class="pk"><u>idEq</u></span>, nomEq, <span class="fk">idJ#</span>)
@@ -161,68 +160,9 @@
     <section class="phase">
       <h2>
         <span>Exercice 2 : Modélisation — Complexe « Takwira Arena »</span>
-        <span class="badge-pts">5 points</span>
       </h2>
 
       <div class="context-box">
-        <div class="diagram-wrap">
-  <svg viewBox="0 0 820 185" width="100%" height="185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma Relationnel complet de takwira_db">
-    <defs>
-      <marker id="arr-dc1a-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1d4ed8"/>
-      </marker>
-      <marker id="arr-dc1a-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7c3aed"/>
-      </marker>
-    </defs>
-
-    <!-- Table Terrain -->
-    <g transform="translate(25, 15)">
-      <rect x="0" y="0" width="195" height="130" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
-      <rect x="0" y="0" width="195" height="28" rx="7" fill="#eff6ff"/>
-      <text x="97" y="19" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">Terrain</text>
-      <text x="12" y="49" font-size="9.5" font-weight="700" fill="#1d4ed8" text-decoration="underline">codeTer (VARCHAR 5)</text>
-      <text x="12" y="70" font-size="9" fill="#334155">nomTer (VARCHAR 30)</text>
-      <text x="12" y="90" font-size="9" fill="#334155">typeGazon (CHECK Synt./Hyb.)</text>
-      <text x="12" y="110" font-size="9" fill="#334155">tarifH (DECIMAL 5,2 > 0)</text>
-    </g>
-
-    <!-- Table Reservation -->
-    <g transform="translate(305, 15)">
-      <rect x="0" y="0" width="210" height="130" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
-      <rect x="0" y="0" width="210" height="28" rx="7" fill="#f0fdfa"/>
-      <text x="105" y="19" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Reservation</text>
-      <text x="12" y="49" font-size="9.5" font-weight="700" fill="#0f766e" text-decoration="underline">numRes (INT AUTO)</text>
-      <text x="12" y="69" font-size="9" fill="#334155">dateRes (DATE), heureDeb</text>
-      <text x="12" y="87" font-size="9" fill="#334155">dureeH (CHECK BETWEEN 1 AND 3)</text>
-      <text x="12" y="106" font-size="9.5" font-weight="700" fill="#1d4ed8">codeTer# (FK)</text>
-      <text x="12" y="123" font-size="9.5" font-weight="700" fill="#7c3aed">idEq# (FK)</text>
-    </g>
-
-    <!-- Table Equipe -->
-    <g transform="translate(600, 15)">
-      <rect x="0" y="0" width="195" height="130" rx="7" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
-      <rect x="0" y="0" width="195" height="28" rx="7" fill="#f5f3ff"/>
-      <text x="97" y="19" text-anchor="middle" font-size="12" font-weight="700" fill="#7c3aed">Equipe</text>
-      <text x="12" y="49" font-size="9.5" font-weight="700" fill="#7c3aed" text-decoration="underline">idEq (INT AUTO)</text>
-      <text x="12" y="70" font-size="9" fill="#334155">nomEq (VARCHAR 30 UNIQUE)</text>
-      <text x="12" y="90" font-size="9" fill="#334155">telCap (VARCHAR 15)</text>
-      <text x="12" y="110" font-size="9" fill="#334155">ville (VARCHAR 30)</text>
-    </g>
-
-    <!-- Connecteurs d'intégrité référentielle (Point FK • ➔ Clé Primaire PK) -->
-    <!-- 1. Reservation.codeTer# -> Terrain.codeTer -->
-    <circle cx="305" cy="121" r="3.5" fill="#1d4ed8"/>
-    <path d="M 305 121 C 260 121, 265 64, 220 64" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-dc1a-b)"/>
-
-    <!-- 2. Reservation.idEq# -> Equipe.idEq -->
-    <circle cx="515" cy="138" r="3.5" fill="#7c3aed"/>
-    <path d="M 515 138 C 560 138, 555 64, 600 64" fill="none" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr-dc1a-p)"/>
-
-    <text x="410" y="170" text-anchor="middle" font-size="9.5" font-weight="600" fill="#475569">Légende : Le point • part de la Clé Étrangère (FK #) et la flèche ➔ pointe vers la Clé Primaire (PK soulignée) correspondante.</text>
-  </svg>
-  <div class="diagram-caption">Figure DC1A.1 — Schéma Relationnel de la base Takwira Arena (Terrain, Reservation, Equipe).</div>
-</div>
 Le complexe de terrains de mini-foot <strong>Takwira Arena</strong> souhaite créer une base de données nommée <code>takwira_db</code> pour gérer ses réservations :
         <ul style="margin:6px 0 0; padding-left:20px;">
           <li>Chaque <strong>Terrain</strong> est identifié par un code (<code>codeTer</code>, ex. <code>T01</code>), possède un nom (<code>nomTer</code>), un type de gazon (<code>typeGazon</code> : <em>Synthétique</em> ou <em>Hybride</em>) et un tarif horaire en dinars (<code>tarifH</code>).</li>
@@ -232,16 +172,16 @@ Le complexe de terrains de mini-foot <strong>Takwira Arena</strong> souhaite cr�
       </div>
 
       <ol class="questions">
-        <li>Précisez le type de lien (<code>1-N</code> ou <code>N-N</code>) entre <strong>Terrain</strong> et <strong>Réservation</strong>, puis entre <strong>Équipe</strong> et <strong>Réservation</strong>. <span class="q-pts">(1 pt)</span>
+        <li>Précisez le type de lien (<code>1-N</code> ou <code>N-N</code>) entre <strong>Terrain</strong> et <strong>Réservation</strong>, puis entre <strong>Équipe</strong> et <strong>Réservation</strong>.
           <div class="answer-lines"><div class="answer-line"></div></div>
         </li>
-        <li>Écrivez la <strong>représentation textuelle complète</strong> des <strong>3 tables</strong> (<code>Terrain</code>, <code>Equipe</code>, <code>Reservation</code>) en soulignant les clés primaires (<code><u>pk</u></code>) et en faisant suivre les clés étrangères du symbole <code>#</code> (<code>fk#</code>). <span class="q-pts">(2,5 pts)</span>
+        <li>Écrivez la <strong>représentation textuelle complète</strong> des <strong>3 tables</strong> (<code>Terrain</code>, <code>Equipe</code>, <code>Reservation</code>) en soulignant les clés primaires (<code><u>pk</u></code>) et en faisant suivre les clés étrangères du symbole <code>#</code> (<code>fk#</code>).
           <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div>
         </li>
-        <li>Indiquez dans quel ordre il faut <strong>créer</strong> ces 3 tables en SQL, puis dans quel ordre il faudrait les <strong>supprimer</strong> avec <code>DROP TABLE</code>. <span class="q-pts">(1 pt)</span>
+        <li>Indiquez dans quel ordre il faut <strong>créer</strong> ces 3 tables en SQL, puis dans quel ordre il faudrait les <strong>supprimer</strong> avec <code>DROP TABLE</code>.
           <div class="answer-lines"><div class="answer-line"></div></div>
         </li>
-        <li>Pourquoi choisit-on le type <code>VARCHAR</code> plutôt que <code>INT</code> pour la colonne <code>telCap</code> ? <span class="q-pts">(0,5 pt)</span>
+        <li>Pourquoi choisit-on le type <code>VARCHAR</code> plutôt que <code>INT</code> pour la colonne <code>telCap</code> ?
           <div class="answer-lines"><div class="answer-line"></div></div>
         </li>
       </ol>
@@ -264,14 +204,13 @@ Le complexe de terrains de mini-foot <strong>Takwira Arena</strong> souhaite cr�
     <section class="phase page-break">
       <h2>
         <span>Exercice 3 : Langage de Définition de Données (LDD)</span>
-        <span class="badge-pts">6 points</span>
       </h2>
 
       <p>On suppose que la base <code>takwira_db</code> et la table <code>Equipe(idEq INT AUTO_INCREMENT PRIMARY KEY, nomEq VARCHAR(40) NOT NULL, telCap VARCHAR(15) NOT NULL, ville VARCHAR(30) NOT NULL)</code> sont déjà créées.</p>
 
       <ol class="questions">
         <li>
-          Écrivez la requête SQL de création de la table <code>Terrain</code> respectant les règles suivantes : <span class="q-pts">(1,5 pt)</span>
+          Écrivez la requête SQL de création de la table <code>Terrain</code> respectant les règles suivantes :
           <ul>
             <li><code>codeTer</code> : chaîne de 5 caractères max, clé primaire ;</li>
             <li><code>nomTer</code> : chaîne de 40 caractères max, obligatoire ;</li>
@@ -282,23 +221,26 @@ Le complexe de terrains de mini-foot <strong>Takwira Arena</strong> souhaite cr�
         </li>
 
         <li>
-          Écrivez la requête SQL de création de la table <code>Reservation</code> : <span class="q-pts">(2,5 pts)</span>
+          Écrivez la requête SQL de création de la table <code>Reservation</code> :
           <ul>
             <li><code>numRes</code> : entier auto-incrémenté, clé primaire ;</li>
-            <li><code>dateRes</code> : date obligatoire ; <code>heureDeb</code> : entier obligatoire ;</li>
+            <li><code>dateRes</code> : date obligatoire ; <code>heureDeb</code> : entier obligatoire, compris entre <code>0</code> et <code>23</code> inclus ;</li>
             <li><code>dureeH</code> : entier obligatoire, valeur par défaut <code>1</code>, compris entre <code>1</code> et <code>3</code> inclus ;</li>
             <li><code>codeTer</code> : clé étrangère vers <code>Terrain(codeTer)</code> avec <code>ON DELETE RESTRICT</code> ;</li>
-            <li><code>idEq</code> : clé étrangère vers <code>Equipe(idEq)</code> avec <code>ON DELETE CASCADE</code>.</li>
+            <li><code>idEq</code> : clé étrangère vers <code>Equipe(idEq)</code> avec <code>ON DELETE RESTRICT</code> ;</li>
+            <li>une contrainte d'unicité empêchant deux réservations du <strong>même terrain</strong>, le <strong>même jour</strong>, à la <strong>même heure de début</strong>.</li>
           </ul>
+          <p><em>Limite à connaître :</em> cette unicité empêche deux débuts identiques, mais pas tous les chevauchements de durées (ex. une réservation de 18 h à 20 h et une autre commençant à 19 h) ; les éviter demanderait un contrôle supplémentaire, hors du cadre de ce devoir.</p>
+
           <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div>
         </li>
 
         <li>
-          Écrivez les <strong>3 requêtes <code>ALTER TABLE</code></strong> permettant d'effectuer les évolutions suivantes : <span class="q-pts">(2 pts)</span>
+          Écrivez les requêtes <code>ALTER TABLE</code> permettant d'effectuer les <strong>3 évolutions</strong> suivantes :
           <ul>
-            <li><strong>a)</strong> Ajouter à la table <code>Equipe</code> une colonne <code>emailCap</code> de type <code>VARCHAR(80)</code>, facultative et <strong>unique</strong>. <span class="q-pts">(1 pt)</span></li>
-            <li><strong>b)</strong> Agrandir la colonne <code>nomTer</code> de la table <code>Terrain</code> à <code>VARCHAR(60)</code> (toujours obligatoire). <span class="q-pts">(0,5 pt)</span></li>
-            <li><strong>c)</strong> Renommer la colonne <code>telCap</code> de la table <code>Equipe</code> en <code>telephone</code> (<code>VARCHAR(20) NOT NULL</code>). <span class="q-pts">(0,5 pt)</span></li>
+            <li><strong>a)</strong> Ajouter à la table <code>Equipe</code> une colonne <code>emailCap</code> de type <code>VARCHAR(80)</code>, facultative et <strong>unique</strong>.</li>
+            <li><strong>b)</strong> Agrandir la colonne <code>nomTer</code> de la table <code>Terrain</code> à <code>VARCHAR(60)</code> (toujours obligatoire).</li>
+            <li><strong>c)</strong> Renommer la colonne <code>telCap</code> de la table <code>Equipe</code> en <code>telephone</code> avec <code>RENAME COLUMN</code>, puis agrandir <code>telephone</code> à <code>VARCHAR(20) NOT NULL</code> avec <code>MODIFY</code>.</li>
           </ul>
           <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div>
         </li>
@@ -325,17 +267,20 @@ Le complexe de terrains de mini-foot <strong>Takwira Arena</strong> souhaite cr�
     codeTer  <span class="ty">VARCHAR(5)</span> <span class="kw">NOT NULL</span>,
     idEq     <span class="ty">INT</span>        <span class="kw">NOT NULL</span>,
     <span class="kw">CONSTRAINT</span> pk_reservation <span class="kw">PRIMARY KEY</span> (numRes),
+    <span class="kw">CONSTRAINT</span> chk_heure      <span class="kw">CHECK</span> (heureDeb <span class="kw">BETWEEN</span> 0 <span class="kw">AND</span> 23),
     <span class="kw">CONSTRAINT</span> chk_duree      <span class="kw">CHECK</span> (dureeH <span class="kw">BETWEEN</span> 1 <span class="kw">AND</span> 3),
+    <span class="kw">CONSTRAINT</span> uq_terrain_date_heure <span class="kw">UNIQUE</span> (codeTer, dateRes, heureDeb),
     <span class="kw">CONSTRAINT</span> fk_res_terrain <span class="kw">FOREIGN KEY</span> (codeTer)
         <span class="kw">REFERENCES</span> Terrain(codeTer) <span class="kw">ON DELETE RESTRICT</span>,
     <span class="kw">CONSTRAINT</span> fk_res_equipe  <span class="kw">FOREIGN KEY</span> (idEq)
-        <span class="kw">REFERENCES</span> Equipe(idEq) <span class="kw">ON DELETE CASCADE</span>
+        <span class="kw">REFERENCES</span> Equipe(idEq) <span class="kw">ON DELETE RESTRICT</span>
 );
 
 <span class="cm">-- 3. Évolutions ALTER TABLE (2 pts)</span>
 <span class="kw">ALTER TABLE</span> Equipe  <span class="kw">ADD</span> emailCap <span class="ty">VARCHAR(80)</span> <span class="kw">NULL UNIQUE</span>;
 <span class="kw">ALTER TABLE</span> Terrain <span class="kw">MODIFY</span> nomTer <span class="ty">VARCHAR(60)</span> <span class="kw">NOT NULL</span>;
-<span class="kw">ALTER TABLE</span> Equipe  <span class="kw">CHANGE</span> telCap telephone <span class="ty">VARCHAR(20)</span> <span class="kw">NOT NULL</span>;</pre>
+<span class="kw">ALTER TABLE</span> Equipe  <span class="kw">RENAME COLUMN</span> telCap <span class="kw">TO</span> telephone;
+<span class="kw">ALTER TABLE</span> Equipe  <span class="kw">MODIFY</span> telephone <span class="ty">VARCHAR(20)</span> <span class="kw">NOT NULL</span>;</pre>
       </div>
     </section>
 
@@ -343,12 +288,11 @@ Le complexe de terrains de mini-foot <strong>Takwira Arena</strong> souhaite cr�
     <section class="phase">
       <h2>
         <span>Exercice 4 : Manipulation des Données (LMD) et Intégrité</span>
-        <span class="badge-pts">5 points</span>
       </h2>
 
       <ol class="questions">
         <li>
-          <strong>Insertion multiple :</strong> Insérez en <strong>une seule requête</strong> les deux terrains suivants dans la table <code>Terrain</code> : <span class="q-pts">(1,5 pt)</span>
+          <strong>Insertion multiple :</strong> Insérez en <strong>une seule requête</strong> les deux terrains suivants dans la table <code>Terrain</code> :
           <ul>
             <li><code>T01</code>, <code>Terrain Carthage</code>, <code>Synthétique</code>, <code>60.000 DT</code></li>
             <li><code>T02</code>, <code>Terrain Hannibal</code>, <code>Hybride</code>, <code>80.000 DT</code></li>
@@ -357,22 +301,22 @@ Le complexe de terrains de mini-foot <strong>Takwira Arena</strong> souhaite cr�
         </li>
 
         <li>
-          <strong>Insertion simple :</strong> Insérez dans la table <code>Equipe</code> l'équipe <code>'Aigles Sousse'</code>, téléphone <code>'22334455'</code>, ville <code>'Sousse'</code>, sans adresse e-mail (<code>emailCap</code> non renseigné). <span class="q-pts">(1 pt)</span>
+          <strong>Insertion simple :</strong> Insérez dans la table <code>Equipe</code> l'équipe <code>'Aigles Sousse'</code>, téléphone <code>'22334455'</code>, ville <code>'Sousse'</code>, sans adresse e-mail (<code>emailCap</code> non renseigné).
           <div class="answer-lines"><div class="answer-line"></div></div>
         </li>
 
         <li>
-          <strong>Mise à jour :</strong> Augmentez de <code>10.000 DT</code> le tarif horaire (<code>tarifH</code>) de tous les terrains dont le type de gazon est <code>'Hybride'</code>. <span class="q-pts">(1 pt)</span>
+          <strong>Mise à jour :</strong> Augmentez de <code>10.000 DT</code> le tarif horaire (<code>tarifH</code>) de tous les terrains dont le type de gazon est <code>'Hybride'</code>.
           <div class="answer-lines"><div class="answer-line"></div></div>
         </li>
 
         <li>
-          <strong>Suppression ciblée :</strong> Supprimez de la table <code>Reservation</code> la réservation portant le numéro <code>15</code>. <span class="q-pts">(0,5 pt)</span>
+          <strong>Suppression ciblée :</strong> Supprimez de la table <code>Reservation</code> la réservation portant le numéro <code>15</code>.
           <div class="answer-lines"><div class="answer-line"></div></div>
         </li>
 
         <li>
-          <strong>Analyse d'intégrité :</strong> Expliquez précisément la réaction du SGBDR pour chacune des deux commandes ci-dessous : <span class="q-pts">(1 pt — 0,5 pt × 2)</span>
+          <strong>Analyse d'intégrité :</strong> Expliquez précisément la réaction du SGBDR pour chacune des deux commandes ci-dessous :
           <ul>
             <li><strong>a)</strong> <code>DELETE FROM Equipe WHERE idEq = 1;</code> (sachant que l'équipe n°1 possède 3 réservations enregistrées).</li>
             <li><strong>b)</strong> <code>INSERT INTO Reservation (dateRes, heureDeb, dureeH, codeTer, idEq) VALUES ('2026-12-01', 19, 2, 'T99', 1);</code> (sachant que le terrain <code>'T99'</code> n'existe pas dans <code>Terrain</code>).</li>
@@ -401,7 +345,7 @@ Le complexe de terrains de mini-foot <strong>Takwira Arena</strong> souhaite cr�
 <span class="kw">DELETE FROM</span> Reservation
 <span class="kw">WHERE</span> numRes = 15;</pre>
         <p style="margin-bottom:0;"><strong>5. Analyse d'intégrité (1 pt) :</strong><br>
-          • <strong>a)</strong> L'équipe n°1 est supprimée <strong>ainsi que automatiquement ses 3 réservations</strong> dans <code>Reservation</code>, grâce à la clause <code>ON DELETE CASCADE</code> définie sur <code>fk_res_equipe</code> (0,5 pt).<br>
+          • <strong>a)</strong> La suppression est <strong>bloquée (refusée)</strong> grâce à la clause <code>ON DELETE RESTRICT</code> définie sur <code>fk_res_equipe</code> : l'équipe n°1 est encore référencée par 3 lignes dans la table fille <code>Reservation</code>, l'historique des réservations est protégé (0,5 pt).<br>
           • <strong>b)</strong> L'insertion est <strong>refusée</strong> pour violation d'<strong>intégrité référentielle</strong> : la clé étrangère <code>codeTer = 'T99'</code> ne correspond à aucune clé primaire existante dans la table mère <code>Terrain</code> (0,5 pt).
         </p>
       </div>
