@@ -581,18 +581,8 @@ tr:nth-child(even) td {
 }
 
 /* --------------------------------------------------------------------------
-   8. CORRIGÉS PROF & DÉCOUPAGE HORAIRE (ESPACE ENSEIGNANT SÉCURISÉ)
+   8. BLOCS DE CORRIGÉ & DÉCOUPAGE HORAIRE (utilisés par enseignant/)
    -------------------------------------------------------------------------- */
-/* Par défaut pour les élèves : boutons et contenus enseignant STRICTEMENT MASQUÉS */
-#btnSolutions,
-#btnPlan,
-.teacher-only,
-.teacher-plan,
-.solution,
-.quiz-answer {
-  display: none !important;
-}
-
 .solution-label {
   display: inline-block;
   font-size: 0.78rem;
@@ -619,95 +609,6 @@ tr:nth-child(even) td {
   padding: 14px 18px;
   border-radius: 6px;
   margin: 12px 0 18px;
-}
-
-/* Visibilité UNIQUEMENT lorsque le mode Enseignant est authentifié */
-body.teacher-authenticated #btnSolutions,
-body.teacher-authenticated #btnPlan,
-body.teacher-authenticated .teacher-only {
-  display: inline-flex !important;
-}
-
-body.teacher-authenticated.show-plan .teacher-plan {
-  display: block !important;
-}
-
-body.teacher-authenticated.show-solutions .solution {
-  display: block !important;
-}
-
-body.teacher-authenticated.show-solutions .quiz-answer {
-  display: block !important;
-}
-
-body.teacher-authenticated.show-solutions .answer-lines {
-  display: none !important;
-}
-
-/* Éléments d'interface Enseignant */
-.badge-teacher {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: #14532d;
-  color: #bbf7d0;
-  border: 1px solid #22c55e;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-}
-
-.btn-teacher-lock {
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.05);
-  color: #cbd5e1;
-  padding: 5px 9px;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-teacher-lock:hover {
-  background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
-}
-
-.btn-teacher-logout {
-  background: rgba(185, 28, 28, 0.35);
-  border: 1px solid rgba(248, 113, 113, 0.4);
-  color: #fecaca;
-  padding: 5px 10px;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-teacher-logout:hover {
-  background: rgba(185, 28, 28, 0.65);
-  color: #ffffff;
-}
-
-.teacher-banner-index {
-  display: none;
-  background: #064e3b;
-  color: #a7f3d0;
-  border: 1px solid #059669;
-  border-radius: 8px;
-  padding: 10px 16px;
-  margin-top: 14px;
-  font-size: 0.9rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-body.teacher-authenticated .teacher-banner-index {
-  display: flex !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -1496,14 +1397,6 @@ body.mode-single-phase .phase.active-phase .phase-footer {
   /* Phase par phase masqué à l'impression */
   .phase-nav-container,
   .phase-footer {
-    display: none !important;
-  }
-
-  /* Masquer systématiquement les corrigés et découpages si non authentifié */
-  body:not(.teacher-authenticated) .solution,
-  body:not(.teacher-authenticated) .teacher-plan,
-  body:not(.show-solutions) .solution,
-  body:not(.show-solutions) .quiz-answer {
     display: none !important;
   }
 
