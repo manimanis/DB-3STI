@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Version Enseignant — Séance 2 — Modèle Relationnel : Liens 1-1, 1-N, N-N, Clés PK et FK (3e Info)</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="style_enseignant.css">
+</head>
+<body class="teacher-authenticated show-solutions enseignant-mirror">
+
+  <div class="toolbar no-print">
+    <div class="toolbar-left">
+      <a class="btn btn-back" href="index.html">← Sommaire enseignant</a>
+      <span class="toolbar-badge">Corrigé séance</span>
+      <span class="toolbar-title">Séance 2 (Version enseignant)</span>
+    </div>
+    <div class="toolbar-actions">
+      <a class="btn btn-light" href="corrige_seance01.html">← S1</a>
+      <a class="btn btn-light" href="corrige_seance03.html">S3 →</a>
+      <a class="btn btn-light" href="../seance02.html">Fiche élève</a>
+      <button class="btn btn-print" type="button" onclick="window.print()">🖨 Imprimer / PDF (A4)</button>
+    </div>
+  </div>
+
+  <main class="container a4-mirror" id="s2">
+
+
+    <!-- En-tête -->
+    <header class="sheet-header">
+      <div class="meta-row">
+        <span>3e Année Sciences de l'Informatique (STI)</span>
+        <span>Module : Bases de Données — Séance 2 (2 heures)</span>
+      
+        <span class="badge-enseignant-inline">Version Enseignant — Corrigé</span>
+      </div>
+      <h1>Liens entre Entités (1-1, 1-N, N-N) et Passage au Modèle Relationnel</h1>
+      <p class="subtitle">Objectifs : Identifier les liens 1-1, 1-N et N-N entre entités (cardinalités maximales uniquement : 1 ou N), transformer un problème en schéma relationnel (tables, clés primaires et étrangères) et garantir l'intégrité référentielle.</p>
+    </header>
+
+    <!-- PHASE 1 -->
+    <section class="phase">
+      <h2>
+        <span>1. Accroche : Pourquoi ne pas tout mettre dans un seul tableau ?</span>
+        <span class="badge-time">10 min</span>
+      </h2>
+      <p>
+        Avant d'utiliser un SGBD, le gérant de <strong>Pixel Zone</strong> enregistrait chaque partie jouée dans une seule feuille Excel :
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>numSess</th>
+            <th>dateSess</th>
+            <th>dureeH</th>
+            <th>numInscr</th>
+            <th>pseudo</th>
+            <th>tel</th>
+            <th>codePoste</th>
+            <th>typePoste</th>
+            <th>tarifH</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>201</td>
+            <td>2026-11-10</td>
+            <td>2</td>
+            <td>101</td>
+            <td>Ghost_TN</td>
+            <td>22114455</td>
+            <td>P01</td>
+            <td>PC Gamer RTX</td>
+            <td>8.000</td>
+          </tr>
+          <tr>
+            <td>202</td>
+            <td>2026-11-10</td>
+            <td>1</td>
+            <td>102</td>
+            <td>Nova_99</td>
+            <td>55889900</td>
+            <td>P02</td>
+            <td>PlayStation 5</td>
+            <td>10.000</td>
+          </tr>
+          <tr>
+            <td>203</td>
+            <td>2026-11-12</td>
+            <td>3</td>
+            <td>101</td>
+            <td>Ghost_TN</td>
+            <td>22114400</td>
+            <td>P02</td>
+            <td>PlayStation 5</td>
+            <td>10.000</td>
+          </tr>
+          <tr>
+            <td>204</td>
+            <td>2026-11-15</td>
+            <td>1</td>
+            <td>101</td>
+            <td>Ghost_TN</td>
+            <td>22114455</td>
+            <td>P03</td>
+            <td>Casque VR</td>
+            <td>15.000</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <ol class="questions">
+        <li>Quel problème constatez-vous sur le numéro de téléphone de <code>Ghost_TN</code> ?</li>
+        <li>Si le gérant supprime la session <code>204</code> (annulée), quelle information sur la salle est définitivement perdue ?</li>
+        <li>Comment stocker ces informations séparément tout en sachant <em>quel joueur</em> a joué sur <em>quel poste</em> ?</li>
+      </ol>
+
+    
+      <div class="solution">
+          <span class="solution-label">Corrigé — Limites du tableau unique</span>
+          <ul style="margin:0; padding-left:18px;">
+            <li><strong>Redondance &amp; incohérence :</strong> Les infos de <code>Ghost_TN</code> sont répétées 3 fois
+              avec deux téléphones différents (<code>22114455</code> et <code>22114400</code>).</li>
+            <li><strong>Anomalie de suppression :</strong> Effacer la session <code>204</code> fait disparaître l'unique
+              trace du poste <code>P03</code> (Casque VR) et de son tarif.</li>
+            <li><strong>Solution relationnelle :</strong> Séparer les données en plusieurs <strong>tables</strong>
+              distinctes et les <strong>relier grâce à leurs identifiants</strong> (clés primaires et clés étrangères).
+              C'est la <strong>redondance maîtrisée</strong> : chaque information est stockée une fois, seul
+              l'identifiant est répété comme clé étrangère, répétition nécessaire pour relier les tables.</li>
+          </ul>
+        </div>
+    </section>
+
+    <!-- PHASE 2 -->
+    <section class="phase">
+      <h2>
+        <span>2. Activité de découverte : Relier les entités de « Pixel Zone »</span>
+        <span class="badge-time">25 min</span>
+      </h2>
+
+      <p>En séance 1, nous avons identifié trois entités : <strong>Joueur</strong> (<code>numInscr</code>), <strong>Poste</strong> (<code>codePoste</code>) et <strong>Jeu</strong> (<code>codeJeu</code>). Le gérant ajoute maintenant les règles de gestion suivantes :</p>
+
+      <div class="context-box">
+        <ul style="margin:0; padding-left:20px;">
+          <li><strong>Règle 1 (Carte de membre) :</strong> Chaque <strong>Joueur</strong> possède <em>au plus une</em> <strong>carte de membre</strong>, et chaque carte appartient à <em>un seul</em> joueur. Une carte est identifiée par un numéro (<code>numCarte</code>) et possède une date de délivrance (<code>dateDelivrance</code>).</li>
+          <li><strong>Règle 2 (Sessions) :</strong> Une <strong>Session</strong> de jeu est identifiée par un numéro (<code>numSess</code>), possède une date (<code>dateSess</code>) et une durée en heures (<code>dureeH</code>). Un <strong>Joueur</strong> peut effectuer <em>plusieurs</em> sessions, mais chaque session est réservée par <em>un seul</em> joueur.</li>
+          <li><strong>Règle 3 (Affectation) :</strong> Un <strong>Poste</strong> accueille <em>plusieurs</em> sessions au fil du temps, mais chaque session se déroule sur <em>un seul</em> poste.</li>
+          <li><strong>Règle 4 (Jeux installés) :</strong> Un <strong>Poste</strong> peut contenir <em>plusieurs</em> jeux installés, et un même <strong>Jeu</strong> peut être installé sur <em>plusieurs</em> postes. Pour chaque installation, le gérant veut mémoriser la date d'installation (<code>dateInstall</code>).</li>
+        </ul>
+      </div>
+
+      <ol class="questions">
+        <li>
+          <strong>Analyser les liens :</strong> Indiquez le type de lien (<code>1-1</code>, <code>1-N</code> ou <code>N-N</code> ; cardinalités maximales uniquement) pour chacune des quatre relations :
+          <ul>
+            <li>Entre <strong>Joueur</strong> et <strong>Carte de membre</strong> : __________________</li>
+            <li>Entre <strong>Joueur</strong> et <strong>Session</strong> : __________________</li>
+            <li>Entre <strong>Poste</strong> et <strong>Session</strong> : __________________</li>
+            <li>Entre <strong>Poste</strong> et <strong>Jeu</strong> : __________________</li>
+          </ul>
+        </li>
+        <li>
+          <strong>Placer les clés étrangères (liens 1-1 et 1-N) :</strong> Pour savoir quel joueur a fait la session <code>201</code>, faut-il ajouter <code>numSess</code> dans la table <strong>Joueur</strong>, ou <code>numInscr</code> dans la table <strong>Session</strong> ? Justifiez. Faites de même pour le lien entre <strong>Poste</strong> et <strong>Session</strong>. Pour la carte de membre, où placez-vous la clé étrangère, et quelle contrainte supplémentaire faut-il lui ajouter pour empêcher qu'un même joueur ait deux cartes ?
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>
+          <strong>Gérer le lien N-N :</strong> Peut-on simplement ajouter une colonne <code>codeJeu</code> dans la table <strong>Poste</strong> si un PC contient 15 jeux ? Quelle solution permet de stocker toutes les installations et leur <code>dateInstall</code> ?
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>
+          <strong>Écrire le schéma relationnel :</strong> Donnez la représentation textuelle complète des <strong>6 tables</strong> de la base <em>Pixel Zone</em> en soulignant les clés primaires (<code><u>clé</u></code>) et en faisant suivre les clés étrangères du symbole <code>#</code> (<code>clé#</code>).
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+      </ol>
+
+    
+      <div class="solution">
+          <span class="solution-label">Corrigé — Modèle relationnel Pixel Zone</span>
+          <p><strong>1. Types de liens :</strong> Joueur–Carte de membre (<code>1-1</code>) ; Joueur–Session
+            (<code>1-N</code>) ; Poste–Session (<code>1-N</code>) ; Poste–Jeu (<code>N-N</code>).</p>
+          <p><strong>2. Placement des clés étrangères :</strong> Pour un lien <code>1-N</code>, on place la clé du côté
+            <code>1</code> dans la table du côté <code>N</code>. Un joueur pouvant avoir des dizaines de sessions, on ne
+            peut pas mettre <code>numSess</code> dans <code>Joueur</code> (sinon on violerait l'atomicité). On ajoute
+            donc <code>numInscr#</code> et <code>codePoste#</code> dans <code>Session</code> : la même valeur de
+            <code>numInscr#</code> peut s'y répéter, car un joueur fait plusieurs sessions. Pour le lien
+            <code>1-1</code> joueur–carte, on place la clé étrangère dans <strong>une</strong> des deux tables, par
+            exemple <code>numInscr#</code> dans <code>CarteMembre</code>, en lui ajoutant la contrainte
+            <code>UNIQUE</code> : la même valeur de <code>numInscr#</code> ne peut alors pas se répéter, donc un joueur
+            ne peut pas avoir deux cartes. C'est ce <code>UNIQUE</code> qui distingue le <code>1-1</code> du
+            <code>1-N</code>.</p>
+          <p><strong>3. Décomposition du lien N-N :</strong> Impossible de mettre 15 codes de jeux dans une seule
+            cellule de <code>Poste</code>. On crée une <strong>table d'association</strong> <code>Installation</code>
+            contenant les deux clés étrangères ainsi que l'attribut porté <code>dateInstall</code>. Le couple (poste,
+            jeu) n'est pas répétable — un même jeu n'est installé qu'une fois sur un même poste — donc les deux clés
+            étrangères forment ensemble la clé primaire composée.</p>
+          <p><strong>4. Représentation textuelle des 6 tables :</strong></p>
+          <div class="schema-list">
+            <strong>Joueur</strong> (<span class="pk"><u>numInscr</u></span>, pseudo, dateNaiss, tel, courriel, ville,
+            soldeHeures)<br>
+            <strong>CarteMembre</strong> (<span class="pk"><u>numCarte</u></span>, dateDelivrance, <span
+              class="fk">numInscr#</span> UNIQUE)<br>
+            <strong>Poste</strong> (<span class="pk"><u>codePoste</u></span>, typePoste, tarifH, etat)<br>
+            <strong>Jeu</strong> (<span class="pk"><u>codeJeu</u></span>, titre, genre, ageMin)<br>
+            <strong>Session</strong> (<span class="pk"><u>numSess</u></span>, dateSess, dureeH, <span
+              class="fk">numInscr#</span>, <span class="fk">codePoste#</span>)<br>
+            <strong>Installation</strong> (<span class="pk"><u>codePoste#</u></span>, <span
+              class="pk"><u>codeJeu#</u></span>, dateInstall)
+          </div>
+        </div>
+    </section>
+
+    <!-- PHASE 3 -->
+    <section class="phase page-break">
+      <h2>
+        <span>3. Synthèse : Le Modèle Relationnel et ses Règles</span>
+        <span class="badge-time">15 min — Trace écrite</span>
+      </h2>
+
+      <div class="course-box">
+        <h3 style="margin-top:0;">A. Correspondance du vocabulaire</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Niveau conceptuel (Séance 1)</th>
+              <th>Niveau relationnel (Tables SQL)</th>
+              <th>Exemple (Pixel Zone)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Entité</td>
+              <td><strong>Table</strong> (ou Relation)</td>
+              <td><code>Joueur</code>, <code>Poste</code></td>
+            </tr>
+            <tr>
+              <td>Attribut</td>
+              <td><strong>Champ</strong> (ou Colonne)</td>
+              <td><code>pseudo</code>, <code>tarifH</code></td>
+            </tr>
+            <tr>
+              <td>Occurrence</td>
+              <td><strong>Enregistrement</strong> (Ligne / Tuple)</td>
+              <td><code>(101, 'Ghost_TN', '2009-04-12', '22114455')</code></td>
+            </tr>
+            <tr>
+              <td>Identifiant</td>
+              <td><strong>Clé primaire (PK)</strong> — <u>soulignée</u>. Chaque table possède une clé primaire, simple ou composée.</td>
+              <td><code><u>numInscr</u></code>, <code><u>codePoste</u></code></td>
+            </tr>
+            <tr>
+              <td>Lien vers une autre table</td>
+              <td><strong>Clé étrangère (FK)</strong> — notée <code>champ#</code>. Elle a le <strong>même type et la même longueur</strong> que la clé primaire qu'elle référence.</td>
+              <td><code>numInscr#</code> dans <code>Session</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>B. Les trois règles de passage au modèle relationnel (cardinalités maximales uniquement : 1 ou N)</h3>
+<div class="diagram-wrap">
+  <svg viewBox="0 0 820 278" width="100%" height="278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Règles de passage Entité-Association vers Modèle Relationnel">
+    <!-- Panneau 1-N -->
+    <rect x="6" y="8" width="398" height="262" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <text x="205" y="36" text-anchor="middle" font-size="17" font-weight="700" fill="#1d4ed8">RÈGLE 1-N → Migration de Clé</text>
+    <text x="205" y="61" text-anchor="middle" font-size="13.5" fill="#334155">La clé primaire de la mère migre comme</text>
+    <text x="205" y="80" text-anchor="middle" font-size="13.5" fill="#334155">clé étrangère (#) dans la table côté N</text>
+
+    <rect x="18" y="98" width="108" height="58" rx="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4"/>
+    <text x="72" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4ed8">Client</text>
+    <text x="72" y="144" text-anchor="middle" font-size="14" fill="#1d4ed8" text-decoration="underline">idClt</text>
+
+    <line x1="126" y1="127" x2="162" y2="127" stroke="#64748b" stroke-width="2"/>
+    <text x="144" y="117" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">N</text>
+
+    <ellipse cx="205" cy="127" rx="42" ry="24" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+    <text x="205" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">Passer</text>
+
+    <line x1="247" y1="127" x2="283" y2="127" stroke="#64748b" stroke-width="2"/>
+    <text x="265" y="117" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">1</text>
+
+    <rect x="283" y="98" width="108" height="58" rx="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4"/>
+    <text x="337" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4ed8">Commande</text>
+    <text x="337" y="144" text-anchor="middle" font-size="14" fill="#1d4ed8" text-decoration="underline">numCmd</text>
+
+    <rect x="18" y="176" width="374" height="76" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+    <text x="205" y="206" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1e293b">Commande (<tspan text-decoration="underline" fill="#1d4ed8">numCmd</tspan>, dateCmd, <tspan fill="#0f766e">idClt#</tspan>)</text>
+    <text x="205" y="234" text-anchor="middle" font-size="13" fill="#0f766e">↳ idClt# pointe vers Client(idClt)</text>
+
+    <!-- Panneau N-N -->
+    <rect x="416" y="8" width="398" height="262" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+    <text x="615" y="36" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">RÈGLE N-N → Table d'Association</text>
+    <text x="615" y="61" text-anchor="middle" font-size="13.5" fill="#334155">L'association devient une nouvelle table ;</text>
+    <text x="615" y="80" text-anchor="middle" font-size="13.5" fill="#334155">sa clé dépend de la répétabilité du couple</text>
+
+    <rect x="428" y="98" width="108" height="58" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+    <text x="482" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">Commande</text>
+    <text x="482" y="144" text-anchor="middle" font-size="14" fill="#0f766e" text-decoration="underline">numCmd</text>
+
+    <line x1="536" y1="127" x2="572" y2="127" stroke="#64748b" stroke-width="2"/>
+    <text x="554" y="117" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">N</text>
+
+    <ellipse cx="615" cy="127" rx="42" ry="24" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+    <text x="615" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">Contenir</text>
+
+    <line x1="657" y1="127" x2="693" y2="127" stroke="#64748b" stroke-width="2"/>
+    <text x="675" y="117" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">N</text>
+
+    <rect x="693" y="98" width="108" height="58" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+    <text x="747" y="122" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">Produit</text>
+    <text x="747" y="144" text-anchor="middle" font-size="14" fill="#0f766e" text-decoration="underline">refProd</text>
+
+    <rect x="428" y="176" width="374" height="76" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+    <text x="615" y="206" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">LigneCmd (<tspan text-decoration="underline" fill="#b91c1c">numCmd#, refProd#</tspan>, qteCmd)</text>
+    <text x="615" y="234" text-anchor="middle" font-size="13" fill="#b45309">↳ Clé primaire composée des 2 FK</text>
+  </svg>
+  <div class="diagram-caption">Figure 2.1 — Règles de passage 1-N et N-N du modèle Entité-Association au schéma relationnel (cardinalités maximales uniquement : 1 ou N). Le lien 1-1 est traité dans le texte ci-dessous.</div>
+</div>
+
+        <ul class="vocab-list">
+          <li><strong>Lien <code>1-1</code> (Un-à-Un) :</strong> La clé primaire de l'une des deux tables migre comme <strong>clé étrangère</strong> dans l'autre table, avec la contrainte <code>UNIQUE</code> pour empêcher toute répétition. Exemple Pixel Zone : <code>CarteMembre(<u>numCarte</u>, dateDelivrance, numInscr# UNIQUE)</code> — un joueur ne peut pas avoir deux cartes.</li>
+          <li><strong>Lien <code>1-N</code> (Un-à-Plusieurs) :</strong> La clé primaire de la table côté <strong>1</strong> (table <em>mère</em>) migre comme <strong>clé étrangère</strong> dans la table côté <strong>N</strong> (table <em>fille</em>), sans <code>UNIQUE</code> : la même valeur peut s'y répéter (un joueur, plusieurs sessions).</li>
+          <li><strong>Lien <code>N-N</code> (Plusieurs-à-Plusieurs) :</strong> On crée une nouvelle <strong>table d'association</strong> contenant les deux clés étrangères et les éventuels attributs propres au lien. Sa clé primaire se choisit selon la <strong>répétabilité du couple</strong> : si le même couple ne peut pas se répéter, la clé primaire est <strong>composée</strong> des deux clés étrangères — c'est le cas de <code>LigneCommande(<u>numCmd#</u>, <u>refProd#</u>, qteCmd)</code>, car un même produit n'apparaît qu'une fois dans une même commande (on augmente <code>qteCmd</code>) ; si le même couple peut se répéter, on donne à la table un <strong>identifiant propre</strong> — par exemple <code>Consultation(<u>numConsult</u>, dateConsult, motif, idMed#, idPat#)</code>, car un patient peut consulter le même médecin plusieurs fois.</li>
+        </ul>
+
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 820 238" width="100%" height="238" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma des règles de passage 1-N et N-N">
+    <!-- Bloc 1-N -->
+    <text x="196" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#1d4ed8">Règle 1-N : Migration de clé</text>
+    <rect x="10" y="50" width="152" height="84" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <text x="86" y="78" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1e293b">Joueur (Mère)</text>
+    <line x1="10" y1="92" x2="162" y2="92" stroke="#bfdbfe"/>
+    <text x="86" y="118" text-anchor="middle" font-size="15" font-family="Consolas, monospace" font-weight="700" fill="#1d4ed8" text-decoration="underline">numInscr</text>
+
+    <line x1="162" y1="92" x2="218" y2="92" stroke="#0f766e" stroke-width="2.4"/>
+    <polygon points="222,92 212,85 212,99" fill="#0f766e"/>
+    <text x="172" y="80" font-size="15" font-weight="700" fill="#0f766e">1</text>
+    <text x="200" y="80" font-size="15" font-weight="700" fill="#0f766e">N</text>
+
+    <rect x="224" y="50" width="160" height="106" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+    <text x="304" y="78" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1e293b">Session (Fille)</text>
+    <line x1="224" y1="92" x2="384" y2="92" stroke="#99f6e4"/>
+    <text x="304" y="116" text-anchor="middle" font-size="14.5" font-family="Consolas, monospace" font-weight="700" fill="#1d4ed8" text-decoration="underline">numSess</text>
+    <text x="304" y="142" text-anchor="middle" font-size="14.5" font-family="Consolas, monospace" font-weight="700" fill="#0f766e">numInscr#</text>
+
+    <!-- Séparateur -->
+    <line x1="406" y1="16" x2="406" y2="224" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+    <!-- Bloc N-N -->
+    <text x="615" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#1d4ed8">Règle N-N : Table d'association</text>
+    <rect x="424" y="50" width="122" height="76" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <text x="485" y="76" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1e293b">Poste</text>
+    <line x1="424" y1="89" x2="546" y2="89" stroke="#bfdbfe"/>
+    <text x="485" y="113" text-anchor="middle" font-size="14.5" font-family="Consolas, monospace" font-weight="700" fill="#1d4ed8" text-decoration="underline">codePoste</text>
+
+    <rect x="684" y="50" width="122" height="76" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <text x="745" y="76" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1e293b">Jeu</text>
+    <line x1="684" y1="89" x2="806" y2="89" stroke="#bfdbfe"/>
+    <text x="745" y="113" text-anchor="middle" font-size="14.5" font-family="Consolas, monospace" font-weight="700" fill="#1d4ed8" text-decoration="underline">codeJeu</text>
+
+    <line x1="546" y1="98" x2="564" y2="128" stroke="#0f766e" stroke-width="2.2"/>
+    <line x1="684" y1="98" x2="666" y2="128" stroke="#0f766e" stroke-width="2.2"/>
+
+    <rect x="498" y="128" width="234" height="94" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+    <text x="615" y="154" text-anchor="middle" font-size="15.5" font-weight="700" fill="#1e293b">Installation</text>
+    <line x1="498" y1="166" x2="732" y2="166" stroke="#99f6e4"/>
+    <text x="615" y="189" text-anchor="middle" font-size="14" font-family="Consolas, monospace" font-weight="700" fill="#1d4ed8" text-decoration="underline">codePoste#, codeJeu#</text>
+    <text x="615" y="211" text-anchor="middle" font-size="14" font-family="Consolas, monospace" fill="#334155">dateInstall</text>
+  </svg>
+        </div>
+
+        <h3>C. Les 3 contraintes d'intégrité</h3>
+        <ul class="vocab-list">
+          <li><strong>Intégrité de domaine :</strong> Chaque valeur saisie doit respecter le type et les bornes autorisées (ex. : <code>dureeH &gt; 0</code>).</li>
+          <li><strong>Intégrité d'entité :</strong> Toute table possède une clé primaire <strong>unique</strong> et <strong>obligatoire</strong> (non nulle : <code>NOT NULL</code>).</li>
+          <li><strong>Intégrité référentielle :</strong> Toute valeur <strong>renseignée</strong> d'une clé étrangère doit exister dans la clé primaire de la table mère (impossible d'enregistrer une session pour un joueur <code>999</code> qui n'existe pas dans <code>Joueur</code>). Dans nos exercices, les clés étrangères sont <strong>obligatoires</strong> : elles sont donc toujours renseignées.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- PHASE 4 -->
+    <section class="phase">
+      <h2>
+        <span>4. Atelier « Chasse aux erreurs » : Diagnostiquer un schéma</span>
+        <span class="badge-time">15 min</span>
+      </h2>
+
+      <div class="trap-card">
+        <h3>Erreur 1 — Sens de la clé étrangère inversé</h3>
+        <p>Dans un lycée, un <strong>Élève</strong> appartient à une seule <strong>Classe</strong>, et une <strong>Classe</strong> contient plusieurs élèves. Un étudiant propose :</p>
+        <div class="schema-list">
+          <strong>Classe</strong> (<span class="pk"><u>codeCl</u></span>, niveau, <span class="fk">numEleve#</span>)<br>
+          <strong>Eleve</strong> (<span class="pk"><u>numEleve</u></span>, nom, prenom)
+        </div>
+        <p><strong>Question :</strong> Pourquoi cette conception bloque-t-elle dès le deuxième élève d'une classe ? Proposez la correction.</p>
+        <div class="answer-lines"><div class="answer-line"></div></div>
+      
+      <div class="solution">
+          <span class="solution-label">Corrigé — Erreur 1</span>
+          La clé étrangère a été placée du mauvais côté (côté <code>1</code> au lieu du côté <code>N</code>). Une ligne
+          de <code>Classe</code> ne peut stocker qu'un seul <code>numEleve</code>. Correction :<br>
+          <code>Classe(<u>codeCl</u>, niveau)</code> et <code>Eleve(<u>numEleve</u>, nom, prenom, codeCl#)</code>.
+        </div>
+      </div>
+
+      <div class="trap-card">
+        <h3>Erreur 2 — Violation d'intégrité référentielle</h3>
+        <p>On dispose de la table mère <code>Joueur</code> contenant uniquement les numéros <code>101</code>, <code>102</code> et <code>103</code>, et de la table fille <code>Session</code> ci-dessous. Repérez les <strong>2 anomalies</strong> d'intégrité :</p>
+        <table>
+          <thead>
+            <tr>
+              <th><u>numSess</u></th>
+              <th>dateSess</th>
+              <th>dureeH</th>
+              <th>numInscr#</th>
+              <th>codePoste#</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>301</td>
+              <td>2026-11-18</td>
+              <td>2</td>
+              <td>101</td>
+              <td>P01</td>
+            </tr>
+            <tr>
+              <td>302</td>
+              <td>2026-11-18</td>
+              <td>1</td>
+              <td>109</td>
+              <td>P02</td>
+            </tr>
+            <tr>
+              <td>301</td>
+              <td>2026-11-19</td>
+              <td>3</td>
+              <td>102</td>
+              <td>P01</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="answer-lines"><div class="answer-line"></div></div>
+      
+      <div class="solution">
+          <span class="solution-label">Corrigé — Erreur 2</span>
+          <ul style="margin:0; padding-left:18px;">
+            <li><strong>Ligne 2 (<code>numInscr = 109</code>) :</strong> Violation d'<strong>intégrité
+                référentielle</strong> (le joueur <code>109</code> n'existe pas dans la table mère <code>Joueur</code>).
+            </li>
+            <li><strong>Ligne 3 (<code>numSess = 301</code>) :</strong> Violation d'<strong>intégrité d'entité</strong>
+              (doublon sur la clé primaire <code>301</code> déjà utilisée en ligne 1).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="trap-card">
+        <h3>Erreur 3 — Oubli de table d'association</h3>
+        <p>Dans une clinique, un <strong>Médecin</strong> soigne plusieurs <strong>Patients</strong> et un <strong>Patient</strong> peut consulter plusieurs <strong>Médecins</strong> à différentes dates, y compris le même médecin plusieurs fois. Peut-on relier directement ces deux tables sans créer de troisième table ? Quelle clé primaire donnez-vous à la table créée, et pourquoi ?</p>
+        <div class="answer-lines"><div class="answer-line"></div></div>
+      
+      <div class="solution">
+          <span class="solution-label">Corrigé — Erreur 3</span>
+          <strong>Non.</strong> C'est une relation <code>N-N</code> : il faut créer une table d'association. Le couple
+          (médecin, patient) est <strong>répétable</strong> — un patient peut consulter le même médecin plusieurs fois —
+          donc il ne peut pas servir de clé primaire. On donne à la table un <strong>identifiant propre</strong> :
+          <code>Consultation(<u>numConsult</u>, dateConsult, motif, idMed#, idPat#)</code>, où <code>idMed#</code> et
+          <code>idPat#</code> sont de simples clés étrangères.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 5 -->
+    <section class="phase page-break">
+      <h2>
+        <span>5. Application en autonomie : Conception du Fil Rouge « TechStore »</span>
+        <span class="badge-time">25 min (15 min binôme + 10 min correction)</span>
+      </h2>
+
+      <p><em>Note : Cette base de données servira de fil rouge pour tous nos travaux pratiques SQL des séances 3 à 9.</em></p>
+
+      <div class="context-box">
+        La boutique de matériel informatique <strong>TechStore</strong> souhaite informatiser la gestion de ses ventes selon les règles suivantes :
+        <ul style="margin:6px 0 0; padding-left:20px;">
+          <li>Chaque <strong>Client</strong> est identifié par un numéro (<code>idClt</code>) et possède un nom, un prénom, une ville, un téléphone (facultatif) et une date d'inscription (<code>dateInscr</code>).</li>
+          <li>Chaque <strong>Produit</strong> possède une référence unique (<code>refProd</code>), une désignation, une catégorie, un prix unitaire (<code>prixUnit</code>) et une quantité en stock (<code>qteStock</code>).</li>
+          <li>Une <strong>Commande</strong> est identifiée par un numéro (<code>numCmd</code>) et comporte une date (<code>dateCmd</code>). Un client peut passer <em>plusieurs</em> commandes, mais chaque commande appartient à <em>un seul</em> client.</li>
+          <li>Une <strong>Commande</strong> peut porter sur <em>plusieurs</em> produits, et un même <strong>Produit</strong> peut figurer dans <em>plusieurs</em> commandes. Pour chaque produit commandé dans une commande, on doit enregistrer la quantité commandée (<code>qteCmd</code>).</li>
+        </ul>
+      </div>
+
+      <ol class="questions">
+        <li>Identifiez les <strong>3 entités</strong> de base et leurs identifiants.</li>
+        <li>Précisez le type de lien (<code>1-N</code> ou <code>N-N</code>) entre <strong>Client</strong> et <strong>Commande</strong>, puis entre <strong>Commande</strong> et <strong>Produit</strong>.</li>
+        <li>Écrivez la <strong>représentation textuelle complète</strong> des <strong>4 tables</strong> du modèle relationnel (en nommant la table d'association <code>LigneCommande</code>).</li>
+        <li>Dans quel ordre faudra-t-il créer ces tables en SQL à la séance 3 pour respecter l'intégrité référentielle ?</li>
+      </ol>
+
+      <div class="answer-lines">
+        <div class="answer-line"></div>
+        <div class="answer-line"></div>
+        <div class="answer-line"></div>
+        <div class="answer-line"></div>
+        <div class="answer-line"></div>
+      </div>
+
+    
+      <div class="solution">
+          <span class="solution-label">Corrigé — Schéma du Fil Rouge TechStore (boutique_info)</span>
+          <p><strong>1. Entités de base :</strong> <code>Client</code> (<code>idClt</code>), <code>Produit</code>
+            (<code>refProd</code>), <code>Commande</code> (<code>numCmd</code>).</p>
+          <p><strong>2. Liens :</strong> <code>Client</code> — <code>Commande</code> : <strong>1-N</strong> |
+            <code>Commande</code> — <code>Produit</code> : <strong>N-N</strong> (avec attribut porté
+            <code>qteCmd</code>).</p>
+          <p><strong>3. Modèle relationnel (4 tables) :</strong></p>
+          <div class="schema-list">
+            <strong>Client</strong> (<span class="pk"><u>idClt</u></span>, nom, prenom, ville, tel, dateInscr)<br>
+            <strong>Produit</strong> (<span class="pk"><u>refProd</u></span>, designation, categorie, prixUnit,
+            qteStock)<br>
+            <strong>Commande</strong> (<span class="pk"><u>numCmd</u></span>, dateCmd, <span
+              class="fk">idClt#</span>)<br>
+            <strong>LigneCommande</strong> (<span class="pk"><u>numCmd#</u></span>, <span
+              class="pk"><u>refProd#</u></span>, qteCmd)
+          </div>
+          <p>La clé de <code>LigneCommande</code> est composée des deux clés étrangères car le couple (commande,
+            produit) n'est pas répétable : un même produit n'apparaît qu'une fois dans une même commande, on augmente
+            alors <code>qteCmd</code>. Les clés étrangères <code>idClt#</code>, <code>numCmd#</code> et
+            <code>refProd#</code> sont obligatoires et ont le même type et la même longueur que les clés primaires
+            qu'elles référencent.</p>
+          <p style="margin-bottom:0;"><strong>4. Ordre de création / peuplement :</strong> D'abord les tables mères
+            indépendantes (<code>Client</code> et <code>Produit</code>), puis <code>Commande</code> (qui référence
+            <code>Client</code>), et enfin <code>LigneCommande</code> (qui référence <code>Commande</code> et
+            <code>Produit</code>).</p>
+        </div>
+    </section>
+
+    <!-- PHASE 6 -->
+    <section class="phase">
+      <h2>
+        <span>6. Quiz éclair de clôture</span>
+        <span class="badge-time">10 min</span>
+      </h2>
+      <p>Répondez individuellement : le quiz sera corrigé collectivement en fin de séance.</p>
+
+      <div class="quiz-item">
+        <strong>1. Vrai ou Faux :</strong> « Dans une relation 1-N, la clé étrangère est toujours placée dans la table du côté 1. »
+      
+        <div class="quiz-answer">Réponse : Faux — Elle migre toujours du côté 1 vers la table du côté N (table fille).
+          </div>
+      </div>
+
+      <div class="quiz-item">
+        <strong>2. Vrai ou Faux :</strong> « Une clé étrangère peut apparaître plusieurs fois avec la même valeur dans une table fille. »
+      
+        <div class="quiz-answer">Réponse : Vrai dans un lien 1-N — par exemple, un même client (idClt = 1) peut
+            apparaître dans plusieurs lignes de la table Commande. Dans un lien 1-1, au contraire, la clé étrangère
+            porte la contrainte UNIQUE et ne peut pas se répéter.</div>
+      </div>
+
+      <div class="quiz-item">
+        <strong>3. Structure :</strong> Dans la table <code>LigneCommande(<u>numCmd#</u>, <u>refProd#</u>, qteCmd)</code>, pourquoi la clé primaire est-elle composée de deux champs ?
+      
+        <div class="quiz-answer">Réponse : Parce qu'une même commande contient plusieurs produits différents, et un
+            même produit apparaît dans plusieurs commandes. Le couple (numCmd, refProd) n'est pas répétable — un produit
+            n'apparaît qu'une fois par commande — donc il identifie une ligne de manière unique et sert de clé primaire
+            composée.</div>
+      </div>
+
+      <div class="quiz-item">
+        <strong>4. Intégrité :</strong> Que doit garantir le SGBD si l'on tente de supprimer un <code>Client</code> qui possède encore des commandes enregistrées dans la table <code>Commande</code> ?
+      
+        <div class="quiz-answer">Réponse : Il doit garantir qu'aucune commande ne reste « orpheline », c'est-à-dire
+            pointant vers un client inexistant (intégrité référentielle). La réponse technique — ce que le SGBD fait
+            concrètement dans ce cas — sera vue en séance 4.</div>
+      </div>
+
+      <div class="quiz-item">
+        <strong>5. Vocabulaire :</strong> Quel terme du modèle relationnel correspond à une « ligne » d'une table ?
+      
+        <div class="quiz-answer">Réponse : Un enregistrement (ou tuple).</div>
+      </div>
+    </section>
+
+  
+  </main>
+
+</body>
+</html>

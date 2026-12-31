@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Version Enseignant — Séance 6 — LMD Interrogation simple : SELECT, WHERE, LIKE, ORDER BY (3e Info)</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="style_enseignant.css">
+</head>
+<body class="teacher-authenticated show-solutions enseignant-mirror">
+
+  <div class="toolbar no-print">
+    <div class="toolbar-left">
+      <a class="btn btn-back" href="index.html">← Sommaire enseignant</a>
+      <span class="toolbar-badge">Corrigé séance</span>
+      <span class="toolbar-title">Séance 6 (Version enseignant)</span>
+    </div>
+    <div class="toolbar-actions">
+      <a class="btn btn-light" href="corrige_seance05.html">← S5</a>
+      <a class="btn btn-light" href="corrige_seance07.html">S7 →</a>
+      <a class="btn btn-light" href="../seance06.html">Fiche élève</a>
+      <button class="btn btn-print" type="button" onclick="window.print()">🖨 Imprimer / PDF (A4)</button>
+    </div>
+  </div>
+
+  <main class="container a4-mirror" id="s6">
+
+
+    <!-- En-tête -->
+    <header class="sheet-header">
+      <div class="meta-row">
+        <span>3e Année Sciences de l'Informatique (STI)</span>
+        <span>Module : Bases de Données — Séance 6 (2 heures)</span>
+      
+        <span class="badge-enseignant-inline">Version Enseignant — Corrigé</span>
+      </div>
+      <h1>LMD — Interrogation simple (SELECT 1/2) : Filtrage, Motifs et Tri</h1>
+      <p class="subtitle">Objectifs : Extraire des données précises d'une table grâce à SELECT, DISTINCT, AS, WHERE, aux opérateurs logiques et spéciaux (BETWEEN, IN, LIKE, IS NULL), à ORDER BY et LIMIT, et produire des colonnes calculées (prix TTC, valeur du stock, prix remisé).</p>
+    </header>
+
+    <!-- PHASE 1 -->
+    <section class="phase">
+      <h2>
+        <span>1. Accroche : Comment fonctionne la barre de recherche d'un site e-commerce ?</span>
+        <span class="badge-time">10 min — Oral</span>
+      </h2>
+      <p>
+        Notre base <code>boutique_info</code> est maintenant remplie. Lorsqu'un visiteur du site <strong>TechStore</strong> coche « Catégorie : Accessoire », saisit « Prix entre 50 et 200 DT » et clique sur « Trier par prix croissant », le site envoie en coulisses une requête <code>SELECT</code> au SGBDR.
+      </p>
+      <div class="context-box">
+        <strong>Deux opérations fondamentales à distinguer :</strong>
+        <ul style="margin:6px 0 0; padding-left:20px;">
+          <li><strong>La projection (verticale) :</strong> Choisir uniquement les <em>colonnes</em> à afficher (clause <code>SELECT</code>).</li>
+          <li><strong>La sélection (horizontale) :</strong> Filtrer uniquement les <em>lignes</em> qui respectent une condition (clause <code>WHERE</code>).</li>
+        </ul>
+      </div>
+    
+      <div class="solution">
+          <span class="solution-label">Guide Enseignant — Traduction de l'IHM vers la requête SQL</span>
+          <ul style="margin:0; padding-left:18px;">
+            <li><strong>Correspondance composant web ↔ Clause SQL :</strong>
+              <ul>
+                <li><em>Colonnes visibles (Nom, Prix, Image) :</em> <code>SELECT refProd, designation, prixUnit</code>
+                  (Projection).</li>
+                <li><em>Filtre catégorie (« Accessoire ») :</em> <code>WHERE categorie = 'Accessoire'</code>
+                  (Sélection).</li>
+                <li><em>Filtre intervalle de prix (50 à 200 DT) :</em> <code>AND prixUnit BETWEEN 50 AND 200</code>.
+                </li>
+                <li><em>Menu de tri (« Prix croissant ») :</em> <code>ORDER BY prixUnit ASC</code>.</li>
+              </ul>
+            </li>
+            <li><strong>Requête SQL complète résultante :</strong>
+              <pre class="sql-block" style="margin:6px 0;"><span class="kw">SELECT</span> refProd, designation, prixUnit
+<span class="kw">FROM</span> Produit
+<span class="kw">WHERE</span> categorie = <span class="str">'Accessoire'</span>
+  <span class="kw">AND</span> prixUnit <span class="kw">BETWEEN</span> 50 <span class="kw">AND</span> 200
+<span class="kw">ORDER BY</span> prixUnit <span class="kw">ASC</span>;</pre>
+            </li>
+            <li><strong>Bilan méthodologique :</strong> Toute recherche web sur base de données repose sur ce triptyque
+              : <strong>QUOI afficher</strong> (<code>SELECT</code>), <strong>OÙ chercher</strong> (<code>FROM</code>)
+              et <strong>QUELS critères</strong> (<code>WHERE</code>).</li>
+          </ul>
+        </div>
+    </section>
+
+    <!-- PHASE 2 -->
+    <section class="phase">
+      <h2>
+        <span>2. Synthèse : Structure et opérateurs d'une requête SELECT</span>
+        <span class="badge-time">25 min — Trace écrite</span>
+      </h2>
+
+      <div class="course-box">
+        <div class="diagram-wrap">
+  <svg viewBox="0 0 860 236" width="100%" height="236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Géométrie d'une requête SQL : projection verticale et sélection horizontale sur les produits TechStore">
+    <!-- Table source -->
+    <g transform="translate(8, 36)">
+      <text x="175" y="-12" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Table source : Produit</text>
+      <rect x="0" y="0" width="350" height="176" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+      <rect x="0" y="0" width="162" height="176" fill="#eff6ff" fill-opacity="0.9"/>
+      <line x1="0" y1="36" x2="350" y2="36" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="34" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">ref</text>
+      <text x="114" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">designation</text>
+      <text x="208" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#334155">prixUnit</text>
+      <text x="298" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#334155">categorie</text>
+
+      <rect x="0" y="36" width="350" height="35" fill="#fef3c7" fill-opacity="0.65"/>
+      <text x="34" y="59" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">P03</text>
+      <text x="114" y="59" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">Souris</text>
+      <text x="208" y="59" text-anchor="middle" font-size="13.5" fill="#1e293b">45.500</text>
+      <text x="298" y="59" text-anchor="middle" font-size="13" fill="#1e293b">Access.</text>
+
+      <text x="34" y="94" text-anchor="middle" font-size="14" fill="#1e293b">P06</text>
+      <text x="114" y="94" text-anchor="middle" font-size="14" fill="#1e293b">Clé USB</text>
+      <text x="208" y="94" text-anchor="middle" font-size="13.5" fill="#1e293b">38.000</text>
+      <text x="298" y="94" text-anchor="middle" font-size="13" fill="#1e293b">Stock.</text>
+
+      <rect x="0" y="106" width="350" height="35" fill="#fef3c7" fill-opacity="0.65"/>
+      <text x="34" y="129" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">P04</text>
+      <text x="114" y="129" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">Clavier</text>
+      <text x="208" y="129" text-anchor="middle" font-size="13.5" fill="#1e293b">165.000</text>
+      <text x="298" y="129" text-anchor="middle" font-size="13" fill="#1e293b">Access.</text>
+
+      <text x="34" y="164" text-anchor="middle" font-size="14" fill="#1e293b">P07</text>
+      <text x="114" y="164" text-anchor="middle" font-size="14" fill="#1e293b">Écran</text>
+      <text x="208" y="164" text-anchor="middle" font-size="13.5" fill="#1e293b">480.000</text>
+      <text x="298" y="164" text-anchor="middle" font-size="13" fill="#1e293b">Périph.</text>
+    </g>
+
+    <!-- Bloc central -->
+    <g transform="translate(376, 52)">
+      <rect x="0" y="0" width="224" height="62" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+      <text x="112" y="26" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1d4ed8">⬇ PROJECTION (SELECT)</text>
+      <text x="112" y="49" text-anchor="middle" font-size="13" fill="#1e40af">Choix des colonnes utiles</text>
+
+      <rect x="0" y="80" width="224" height="62" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+      <text x="112" y="106" text-anchor="middle" font-size="14.5" font-weight="700" fill="#b45309">→ SÉLECTION (WHERE)</text>
+      <text x="112" y="129" text-anchor="middle" font-size="13" fill="#92400e">Filtrage des lignes valides</text>
+    </g>
+
+    <!-- Résultat -->
+    <g transform="translate(618, 36)">
+      <text x="117" y="-12" text-anchor="middle" font-size="16" font-weight="700" fill="#15803d">✔ Résultat</text>
+      <rect x="0" y="0" width="234" height="122" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8"/>
+      <line x1="0" y1="36" x2="234" y2="36" stroke="#86efac" stroke-width="1.5"/>
+      <text x="58" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#15803d">refProd</text>
+      <text x="164" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#15803d">designation</text>
+      <text x="58" y="68" text-anchor="middle" font-size="14.5" font-weight="700" fill="#166534">P03</text>
+      <text x="164" y="68" text-anchor="middle" font-size="14.5" fill="#166534">Souris</text>
+      <text x="58" y="102" text-anchor="middle" font-size="14.5" font-weight="700" fill="#166534">P04</text>
+      <text x="164" y="102" text-anchor="middle" font-size="14.5" fill="#166534">Clavier</text>
+      <text x="117" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d">categorie = 'Accessoire'</text>
+    </g>
+  </svg>
+  <div class="diagram-caption">Figure 6.1 — Géométrie SQL : intersection de la projection verticale (SELECT) et de la sélection horizontale (WHERE).</div>
+</div>
+<h3 style="margin-top:0;">A. Syntaxe générale et ordre strict des clauses</h3>
+        <pre class="sql-block"><span class="kw">SELECT</span> [<span class="kw">DISTINCT</span>] col1 [<span class="kw">AS</span> alias1], col2 ...
+<span class="kw">FROM</span> NomTable
+[<span class="kw">WHERE</span> condition]
+[<span class="kw">ORDER BY</span> col_tri1 [<span class="kw">ASC</span> | <span class="kw">DESC</span>], col_tri2 [<span class="kw">ASC</span> | <span class="kw">DESC</span>]]
+[<span class="kw">LIMIT</span> nombre];</pre>
+        <ul class="vocab-list">
+          <li><code>*</code> remplace la liste de toutes les colonnes de la table.</li>
+          <li><code>DISTINCT</code> supprime les lignes en doublon dans le résultat affiché.</li>
+          <li><code>AS</code> renomme temporairement une colonne ou un calcul à l'affichage (ex. : <code>prixUnit AS Prix_DT</code>). Choisissez un alias <strong>sans espace</strong> : utilisez le caractère <code>_</code> (ex. : <code>Prix_TTC</code>).</li>
+          <li><code>ORDER BY</code> trie par défaut par ordre croissant (<code>ASC</code>). Utilisez <code>DESC</code> pour l'ordre décroissant.</li>
+          <li><code>LIMIT n</code> restreint le résultat aux <em>n</em> premières lignes (très utile avec <code>ORDER BY</code> pour un « Top 3 »).</li>
+        </ul>
+
+        <h3>B. Opérateurs utilisables dans la clause WHERE</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Catégorie</th>
+              <th>Opérateurs</th>
+              <th>Exemple et signification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Comparaison</strong></td>
+              <td><code>=</code>, <code>&lt;&gt;</code> (ou <code>!=</code>), <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code></td>
+              <td><code>prixUnit &lt;= 500</code> (prix inférieur ou égal à 500)</td>
+            </tr>
+            <tr>
+              <td><strong>Logiques</strong></td>
+              <td><code>AND</code>, <code>OR</code>, <code>NOT</code></td>
+              <td><code>ville = 'Sousse' AND tel IS NOT NULL</code><br><em>Attention :</em> <code>AND</code> est prioritaire sur <code>OR</code> — utilisez des parenthèses <code>(...)</code> !</td>
+            </tr>
+            <tr>
+              <td><strong>Intervalle</strong></td>
+              <td><code>BETWEEN v1 AND v2</code><br><code>NOT BETWEEN ...</code></td>
+              <td><code>prixUnit BETWEEN 100 AND 500</code><br>Bornes <strong>incluses</strong> (équivalent à <code>&gt;= 100 AND &lt;= 500</code>). Fonctionne aussi sur les dates.</td>
+            </tr>
+            <tr>
+              <td><strong>Liste de valeurs</strong></td>
+              <td><code>IN (v1, v2, ...)</code><br><code>NOT IN (...)</code></td>
+              <td><code>ville IN ('Sousse', 'Tunis')</code><br>Plus court que <code>ville = 'Sousse' OR ville = 'Tunis'</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Motif texte</strong></td>
+              <td><code>LIKE 'motif'</code><br><code>NOT LIKE 'motif'</code></td>
+              <td><code>%</code> = 0, 1 ou plusieurs caractères quelconques.<br><code>_</code> = exactement <strong>1 seul</strong> caractère quelconque.<br>Ex. : <code>'L%'</code> (commence par L, comme Lenovo), <code>'%USB%'</code> (contient USB), <code>'____'</code> (4 caractères exacts).<br><em>Casse et accents :</em> selon le paramétrage (la collation) de la base, <code>LIKE</code> peut ignorer ou non les majuscules/minuscules et les accents. Ne comptez donc pas sur cette distinction : écrivez le motif avec la casse et les accents attendus.</td>
+            </tr>
+            <tr>
+              <td><strong>Valeur absente</strong></td>
+              <td><code>IS NULL</code><br><code>IS NOT NULL</code></td>
+              <td><code>tel IS NULL</code> (téléphone non renseigné).<br><strong>Jamais</strong> <code>tel = NULL</code> !</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>C. Colonnes calculées et alias</h3>
+        <p>Vous pouvez calculer une valeur ligne par ligne dans <code>SELECT</code>, sans la stocker dans la table. Donnez-lui un alias sans espace avec <code>AS</code> :</p>
+        <pre class="sql-block"><span class="kw">SELECT</span> refProd, designation, prixUnit,
+       prixUnit * 1.19 <span class="kw">AS</span> prixTTC,
+       prixUnit * qteStock <span class="kw">AS</span> valeurStock,
+       prixUnit * 0.90 <span class="kw">AS</span> prixRemise
+<span class="kw">FROM</span> Produit;
+        </pre>
+        <ul class="vocab-list">
+          <li><code>prixTTC = prixUnit * 1.19</code> : prix toutes taxes comprises avec une TVA de 19 %. Pour le Lenovo <code>P01</code> : <code>2450.000 * 1.19 = 2915.500 DT</code>.</li>
+          <li><code>valeurStock = prixUnit * qteStock</code> : valeur des exemplaires en stock. Pour <code>P01</code> : <code>2450.000 * 8 = 19600.000 DT</code>.</li>
+          <li><code>prixRemise = prixUnit * 0.90</code> : prix après une remise de 10 %. Pour <code>P01</code> : <code>2205.000 DT</code>.</li>
+          <li>Ces résultats sont <strong>calculés à l'affichage</strong> : la requête ne modifie ni <code>prixUnit</code> ni <code>qteStock</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- PHASE 3 -->
+    <section class="phase page-break">
+      <h2>
+        <span>3. TP guidé : 10 requêtes graduelles sur « boutique_info »</span>
+        <span class="badge-time">35 min — Sur machine</span>
+      </h2>
+      <p>Rappel des tables interrogées aujourd'hui :</p>
+      <div class="schema-list">
+        <strong>Client</strong> (<span class="pk"><u>idClt</u></span>, nom, prenom, ville, tel, dateInscr, email)<br>
+        <strong>Produit</strong> (<span class="pk"><u>refProd</u></span>, designation, categorie, prixUnit, qteStock)
+      </div>
+      <p>Dans phpMyAdmin (base <code>boutique_info</code>, onglet <strong>SQL</strong>), écrivez et testez les <strong>10 requêtes</strong> suivantes en vérifiant à chaque fois le nombre de lignes obtenues :</p>
+      <ol class="questions">
+        <li><strong>Affichage complet :</strong> Afficher toutes les colonnes de tous les produits.</li>
+        <li><strong>Projection, alias et calculs :</strong> Afficher la référence, la désignation (alias <code>Article</code>), le prix unitaire (alias <code>Prix_DT</code>), le prix TTC (<code>prixUnit * 1.19</code>, alias <code>prixTTC</code>), la valeur du stock (<code>prixUnit * qteStock</code>, alias <code>valeurStock</code>) et le prix après remise de 10 % (<code>prixUnit * 0.90</code>, alias <code>prixRemise</code>) de tous les produits.</li>
+        <li><strong>Doublons (<code>DISTINCT</code>) :</strong> Afficher la liste des villes (sans répétition) où résident les clients.</li>
+        <li><strong>Sélection simple :</strong> Afficher la référence et la désignation des produits en rupture de stock (<code>qteStock = 0</code>).</li>
+        <li><strong>Opérateur <code>AND</code> :</strong> Afficher les produits de la catégorie <code>'Accessoire'</code> dont le stock est supérieur ou égal à <code>15</code>.</li>
+        <li><strong>Intervalle (<code>BETWEEN</code>) :</strong> Afficher les produits dont le prix unitaire est compris entre <code>100</code> et <code>500</code> DT inclus.</li>
+        <li><strong>Liste (<code>IN</code>) :</strong> Afficher le nom, le prénom et la ville des clients habitant à <code>'Sousse'</code>, <code>'Tunis'</code> ou <code>'Monastir'</code>.</li>
+        <li><strong>Motif <code>LIKE</code> avec <code>%</code> :</strong> Afficher tous les produits dont la désignation contient <code>'USB'</code>.</li>
+        <li><strong>Valeur absente (<code>IS NULL</code>) :</strong> Afficher les clients dont le numéro de téléphone n'est pas renseigné.</li>
+        <li><strong>Palmarès (<code>ORDER BY</code> + <code>LIMIT</code>) :</strong> Afficher la désignation et le prix des <strong>3 produits les plus chers</strong> de la boutique.</li>
+      </ol>
+    
+      <div class="solution">
+          <span class="solution-label">Corrigé — Les 10 requêtes SELECT sur boutique_info</span>
+          <pre class="sql-block"><span class="cm">-- 1. Tous les produits (8 lignes)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> Produit;
+
+<span class="cm">-- 2. Projection, alias et calculs (8 lignes ; P01 Lenovo : prixTTC 2915.500,</span>
+<span class="cm">--    valeurStock 19600.000, prixRemise 2205.000)</span>
+<span class="kw">SELECT</span> refProd, designation <span class="kw">AS</span> Article, prixUnit <span class="kw">AS</span> Prix_DT,
+       prixUnit * 1.19 <span class="kw">AS</span> prixTTC,
+       prixUnit * qteStock <span class="kw">AS</span> valeurStock,
+       prixUnit * 0.90 <span class="kw">AS</span> prixRemise
+<span class="kw">FROM</span> Produit;
+
+<span class="cm">-- 3. Villes distinctes des clients (4 lignes : Sousse, Tunis, Sfax, Monastir)</span>
+<span class="kw">SELECT</span> <span class="kw">DISTINCT</span> ville <span class="kw">FROM</span> Client;
+
+<span class="cm">-- 4. Produits en rupture de stock (1 ligne : P06 Clé USB)</span>
+<span class="kw">SELECT</span> refProd, designation
+<span class="kw">FROM</span> Produit
+<span class="kw">WHERE</span> qteStock = 0;
+
+<span class="cm">-- 5. Accessoires avec stock &gt;= 15 (1 ligne : P03 Souris, stock 35 ;</span>
+<span class="cm">--    le Clavier P04, stock 14, est écarté)</span>
+<span class="kw">SELECT</span> *
+<span class="kw">FROM</span> Produit
+<span class="kw">WHERE</span> categorie = <span class="str">'Accessoire'</span> <span class="kw">AND</span> qteStock &gt;= 15;
+
+<span class="cm">-- 6. Prix entre 100 et 500 DT inclus (3 lignes : P04 Clavier 165.000,</span>
+<span class="cm">--    P05 SSD 230.000, P07 Écran 480.000)</span>
+<span class="kw">SELECT</span> refProd, designation, prixUnit
+<span class="kw">FROM</span> Produit
+<span class="kw">WHERE</span> prixUnit <span class="kw">BETWEEN</span> 100 <span class="kw">AND</span> 500;
+
+<span class="cm">-- 7. Clients de Sousse, Tunis ou Monastir (5 lignes : Sami Ben Salem et</span>
+<span class="cm">--    Aya Mansouri à Sousse, Ines Trabelsi et Nour Bouazizi à Tunis,</span>
+<span class="cm">--    Yassine Jaziri à Monastir)</span>
+<span class="kw">SELECT</span> nom, prenom, ville
+<span class="kw">FROM</span> Client
+<span class="kw">WHERE</span> ville <span class="kw">IN</span> (<span class="str">'Sousse'</span>, <span class="str">'Tunis'</span>, <span class="str">'Monastir'</span>);
+
+<span class="cm">-- 8. Désignation contenant 'USB' (1 ligne : P06 Clé USB)</span>
+<span class="kw">SELECT</span> *
+<span class="kw">FROM</span> Produit
+<span class="kw">WHERE</span> designation <span class="kw">LIKE</span> <span class="str">'%USB%'</span>;
+
+<span class="cm">-- 9. Clients sans téléphone (1 ligne : Aya Mansouri, Sousse)</span>
+<span class="kw">SELECT</span> idClt, nom, prenom
+<span class="kw">FROM</span> Client
+<span class="kw">WHERE</span> tel <span class="kw">IS</span> <span class="kw">NULL</span>;
+
+<span class="cm">-- 10. Top 3 des produits les plus chers (P01 Lenovo 2450.000,</span>
+<span class="cm">--     P02 Dell 1890.000, P08 Imprimante 520.000)</span>
+<span class="kw">SELECT</span> designation, prixUnit
+<span class="kw">FROM</span> Produit
+<span class="kw">ORDER</span> <span class="kw">BY</span> prixUnit <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> 3;
+        </pre>
+        </div>
+    </section>
+
+    <!-- PHASE 4 -->
+    <section class="phase page-break">
+      <h2>
+        <span>4. Atelier « Chasse aux pièges SELECT »</span>
+        <span class="badge-time">15 min</span>
+      </h2>
+      <div class="trap-card">
+        <h3>Piège 1 — Comparer avec NULL</h3>
+        <pre class="sql-block"><span class="cm">-- Vous cherchez les clients qui n'ont pas de téléphone</span>
+<span class="kw">SELECT</span> nom, prenom <span class="kw">FROM</span> Client <span class="kw">WHERE</span> tel = <span class="kw">NULL</span>;
+        </pre>
+        <p><strong>Question :</strong> Cette requête ne renvoie aucune erreur, mais retourne <strong>0 ligne</strong> alors qu'Aya Mansouri n'a pas de téléphone renseigné. Pourquoi ?</p>
+        <div class="answer-lines"><div class="answer-line"></div></div>
+      
+      <div class="solution">
+          <span class="solution-label">Corrigé — Piège 1</span>
+          En SQL, <code>NULL</code> signifie « valeur inconnue » : vous ne pouvez pas la tester avec <code>=</code> ou
+          <code>&lt;&gt;</code> (le résultat vaut <em>Inconnu</em>, pas Vrai). Écrivez obligatoirement
+          <code>WHERE tel IS NULL</code> : vous obtenez Aya Mansouri.
+        </div>
+      </div>
+      <div class="trap-card">
+        <h3>Piège 2 — Priorité entre AND et OR</h3>
+        <pre class="sql-block"><span class="cm">-- Vous voulez les produits 'Ordinateur' ou 'Périphérique' à moins de 500 DT</span>
+<span class="kw">SELECT</span> designation, categorie, prixUnit
+<span class="kw">FROM</span> Produit
+<span class="kw">WHERE</span> categorie = <span class="str">'Ordinateur'</span> <span class="kw">OR</span> categorie = <span class="str">'Périphérique'</span> <span class="kw">AND</span> prixUnit &lt; 500;
+        </pre>
+        <p><strong>Question :</strong> Pourquoi le Lenovo à <code>2450.000 DT</code> et le Dell à <code>1890.000 DT</code> apparaissent-ils quand même ? Corrigez la requête.</p>
+        <div class="answer-lines"><div class="answer-line"></div></div>
+      
+      <div class="solution">
+          <span class="solution-label">Corrigé — Piège 2</span>
+          <code>AND</code> est prioritaire sur <code>OR</code> : SQL lit
+          <code>categorie = 'Ordinateur' OR (categorie = 'Périphérique' AND prixUnit &lt; 500)</code>. Entourez le
+          <code>OR</code> de parenthèses :
+          <code>WHERE (categorie = 'Ordinateur' OR categorie = 'Périphérique') AND prixUnit &lt; 500</code>. Il ne reste
+          que l'Écran (<code>480.000 DT</code>), l'Imprimante coûtant <code>520.000 DT</code>.
+        </div>
+      </div>
+      <div class="trap-card">
+        <h3>Piège 3 — Ordre des clauses</h3>
+        <pre class="sql-block"><span class="kw">SELECT</span> designation, prixUnit
+<span class="kw">FROM</span> Produit
+<span class="kw">ORDER</span> <span class="kw">BY</span> prixUnit <span class="kw">DESC</span>
+<span class="kw">WHERE</span> qteStock &gt; 0;
+        </pre>
+        <div class="answer-lines"><div class="answer-line"></div></div>
+      
+      <div class="solution">
+          <span class="solution-label">Corrigé — Piège 3</span>
+          Erreur de syntaxe : <code>WHERE</code> doit toujours être placé <strong>avant</strong> <code>ORDER BY</code>
+          (ordre fixe : <code>SELECT</code> → <code>FROM</code> → <code>WHERE</code> → <code>ORDER BY</code> →
+          <code>LIMIT</code>).
+        </div>
+      </div>
+      <div class="trap-card">
+        <h3>Piège 4 — Motif LIKE sans joker</h3>
+        <pre class="sql-block"><span class="cm">-- Vous voulez les produits dont la désignation contient 'USB'</span>
+<span class="kw">SELECT</span> refProd, designation <span class="kw">FROM</span> Produit <span class="kw">WHERE</span> designation <span class="kw">LIKE</span> <span class="str">'USB'</span>;
+        </pre>
+        <p><strong>Question :</strong> Pourquoi cette requête ne renvoie-t-elle rien alors que le produit <code>P06</code> existe ? Comment corrigez-vous le motif ?</p>
+        <div class="answer-lines"><div class="answer-line"></div></div>
+      
+      <div class="solution">
+          <span class="solution-label">Corrigé — Piège 4</span>
+          Sans joker, <code>LIKE 'USB'</code> exige une désignation exactement égale à <code>'USB'</code>, alors qu'elle
+          vaut <code>'Clé USB'</code>. Pour « contient », entourez le motif de <code>%</code> :
+          <code>WHERE designation LIKE '%USB%'</code>. Et rappelez-vous : selon le paramétrage de la base, la casse et
+          les accents peuvent être ignorés ou non par <code>LIKE</code>.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 5 -->
+    <section class="phase">
+      <h2>
+        <span>5. Application en autonomie : Requêtes sur « Client », « Produit » et « Commande »</span>
+        <span class="badge-time">15 min</span>
+      </h2>
+      <p>Écrivez sur feuille les <strong>5 requêtes SQL</strong> correspondant aux demandes suivantes :</p>
+      <ol class="questions">
+        <li>Afficher les numéros et dates des commandes passées entre le <code>1er février 2026</code> et le <code>31 mars 2026</code> inclus, triées de la plus récente à la plus ancienne.</li>
+        <li>Afficher le nom, le prénom et la ville des clients qui n'habitent <strong>ni</strong> à <code>'Tunis'</code> <strong>ni</strong> à <code>'Sfax'</code>.</li>
+        <li>Afficher tous les produits dont la désignation contient le mot <code>'Souris'</code> ou <code>'SSD'</code>, et qui sont disponibles en stock (<code>qteStock &gt; 0</code>).</li>
+        <li>Afficher le nom et le prénom des clients dont le prénom comporte <strong>exactement 4 caractères</strong> (motif <code>LIKE</code> avec <code>_</code>).</li>
+        <li>Afficher la catégorie, la désignation, le prix unitaire et la valeur du stock (alias <code>valeurStock</code>) de tous les produits, triés par catégorie (ordre alphabétique A→Z) puis par prix décroissant.</li>
+      </ol>
+      <div class="answer-lines">
+        <div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div>
+      </div>
+    
+      <div class="solution">
+          <span class="solution-label">Corrigé — Requêtes en autonomie</span>
+          <pre class="sql-block"><span class="cm">-- 1. Commandes de février et mars 2026 (4 lignes : n° 2, 3, 4 et 5),</span>
+<span class="cm">--    de la plus récente à la plus ancienne</span>
+<span class="kw">SELECT</span> numCmd, dateCmd
+<span class="kw">FROM</span> Commande
+<span class="kw">WHERE</span> dateCmd <span class="kw">BETWEEN</span> <span class="str">'2026-02-01'</span> <span class="kw">AND</span> <span class="str">'2026-03-31'</span>
+<span class="kw">ORDER</span> <span class="kw">BY</span> dateCmd <span class="kw">DESC</span>;
+
+<span class="cm">-- 2. Clients hors Tunis et Sfax (3 lignes : Sami Ben Salem et Aya Mansouri</span>
+<span class="cm">--    à Sousse, Yassine Jaziri à Monastir)</span>
+<span class="kw">SELECT</span> nom, prenom, ville
+<span class="kw">FROM</span> Client
+<span class="kw">WHERE</span> ville <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="str">'Tunis'</span>, <span class="str">'Sfax'</span>);
+
+<span class="cm">-- 3. Produits contenant Souris ou SSD et en stock (2 lignes :</span>
+<span class="cm">--    P03 Souris, stock 35 ; P05 SSD, stock 20)</span>
+<span class="kw">SELECT</span> *
+<span class="kw">FROM</span> Produit
+<span class="kw">WHERE</span> (designation <span class="kw">LIKE</span> <span class="str">'%Souris%'</span> <span class="kw">OR</span> designation <span class="kw">LIKE</span> <span class="str">'%SSD%'</span>)
+  <span class="kw">AND</span> qteStock &gt; 0;
+
+<span class="cm">-- 4. Prénom d'exactement 4 caractères (3 lignes : Sami Ben Salem,</span>
+<span class="cm">--    Ines Trabelsi, Nour Bouazizi)</span>
+<span class="kw">SELECT</span> nom, prenom
+<span class="kw">FROM</span> Client
+<span class="kw">WHERE</span> prenom <span class="kw">LIKE</span> <span class="str">'____'</span>;
+
+<span class="cm">-- 5. Tri par catégorie croissante puis prix décroissant (8 lignes),</span>
+<span class="cm">--    avec la valeur du stock calculée</span>
+<span class="kw">SELECT</span> categorie, designation, prixUnit,
+       prixUnit * qteStock <span class="kw">AS</span> valeurStock
+<span class="kw">FROM</span> Produit
+<span class="kw">ORDER</span> <span class="kw">BY</span> categorie <span class="kw">ASC</span>, prixUnit <span class="kw">DESC</span>;
+        </pre>
+        </div>
+    </section>
+
+    <!-- PHASE 6 -->
+    <section class="phase">
+      <h2>
+        <span>6. Quiz éclair de clôture</span>
+        <span class="badge-time">10 min</span>
+      </h2>
+      <div class="quiz-item">
+        <strong>1. Joker LIKE :</strong> Quelle est la différence entre <code>LIKE 'A%'</code> et <code>LIKE 'A_'</code> ?
+      
+        <div class="quiz-answer">Réponse : 'A%' correspond à toute chaîne commençant par A, quelle que soit sa
+            longueur (« A », « Aya »), alors que 'A_' ne correspond qu'aux chaînes de 2 caractères exacts commençant par
+            A.</div>
+      </div>
+      <div class="quiz-item">
+        <strong>2. Bornes :</strong> Dans <code>WHERE prixUnit BETWEEN 100 AND 500</code>, un produit coûtant exactement <code>500 DT</code> est-il affiché ?
+      
+        <div class="quiz-answer">Réponse : Oui — BETWEEN inclut toujours ses deux bornes.</div>
+      </div>
+      <div class="quiz-item">
+        <strong>3. Effet d'une requête :</strong> La clause <code>ORDER BY prixUnit DESC</code> modifie-t-elle physiquement l'ordre des lignes enregistrées dans la table <code>Produit</code> ?
+      
+        <div class="quiz-answer">Réponse : Non — une requête SELECT ne modifie jamais les données stockées ; elle trie
+            uniquement le résultat affiché.</div>
+      </div>
+      <div class="quiz-item">
+        <strong>4. Raccourci :</strong> Comment réécrivez-vous plus proprement <code>WHERE categorie = 'Ordinateur' OR categorie = 'Stockage' OR categorie = 'Accessoire'</code> ?
+      
+        <div class="quiz-answer">Réponse : WHERE categorie IN ('Ordinateur', 'Stockage', 'Accessoire').</div>
+      </div>
+      <div class="quiz-item">
+        <strong>5. Alias :</strong> Vous voulez afficher le prix TTC sous un nom clair. Quel alias écrivez-vous, et pourquoi évitez-vous l'espace ?
+      
+        <div class="quiz-answer">Réponse : prixUnit * 1.19 AS prixTTC (ou AS Prix_TTC). Un alias sans espace, avec le
+            caractère _ si besoin, reste simple à relire et à réutiliser dans ORDER BY.</div>
+      </div>
+      <div class="quiz-item">
+        <strong>6. Calculs :</strong> Pour la Souris <code>P03</code> (<code>prixUnit = 45.500</code>, <code>qteStock = 35</code>), que valent <code>prixTTC</code>, <code>valeurStock</code> et <code>prixRemise</code> (remise de 10 %) ?
+      
+        <div class="quiz-answer">Réponse : prixTTC = 45.500 * 1.19 = 54.145 DT ; valeurStock = 45.500 * 35 = 1592.500
+            DT ; prixRemise = 45.500 * 0.90 = 40.950 DT.</div>
+      </div>
+    </section>
+
+  
+  </main>
+
+</body>
+</html>

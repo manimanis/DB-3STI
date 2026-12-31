@@ -1,0 +1,1224 @@
+/* ==========================================================================
+   ESPACE ENSEIGNANT — CORRIGÉS OFFICIELS SOBRES & IMPRIMABLES (FORMAT A4)
+   Module Bases de Données — 3e Année Sciences de l'Informatique (STI)
+   Palette académique sobre (économie d'encre, lisible en N&B et couleur)
+   ========================================================================== */
+
+:root {
+  --ink: #0f172a;
+  --text: #1e293b;
+  --muted: #475569;
+  --subtle: #64748b;
+  --primary: #1e40af;       /* Bleu structure (titres de phases, PK, SQL kw) */
+  --primary-soft: #f0f5ff;
+  --corr: #16653d;          /* Vert corrigé (en-tête, repères corrigés) */
+  --corr-soft: #f2fbf5;
+  --corr-line: #86c9a0;
+  --teal: #0f766e;          /* Sarcelle discret (FK, types/fonctions SQL) */
+  --amber: #b45309;         /* Ambre doux (chaînes SQL, variante B) */
+  --border: #cbd5e1;
+  --border-dark: #94a3b8;
+  --tint: #f8fafc;
+  --tint-strong: #f1f5f9;
+  --desk-bg: #e2e8f0;
+  --paper: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  color: var(--text);
+  background: var(--desk-bg);
+  margin: 0;
+  padding: 0;
+  line-height: 1.46;
+  font-size: 9.5pt;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   BARRE D'OUTILS ÉCRAN (masquée à l'impression)
+   -------------------------------------------------------------------------- */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #1f2937;
+  color: #f9fafb;
+  padding: 9px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid #374151;
+}
+
+.toolbar-left,
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.toolbar-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #f9fafb;
+}
+
+.toolbar-badge {
+  background: #374151;
+  color: #e5e7eb;
+  border: 1px solid #4b5563;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid #4b5563;
+  background: #374151;
+  color: #f9fafb;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:hover {
+  background: #4b5563;
+  text-decoration: none;
+}
+
+.btn-back {
+  background: transparent;
+  border-color: #6b7280;
+  color: #e5e7eb;
+}
+
+.btn-back:hover {
+  background: #374151;
+  color: #ffffff;
+}
+
+.btn-light {
+  background: transparent;
+  border-color: #4b5563;
+  color: #e5e7eb;
+}
+
+.btn-print {
+  background: #f9fafb;
+  border-color: #f9fafb;
+  color: #111827;
+}
+
+.btn-print:hover {
+  background: #e5e7eb;
+}
+
+/* --------------------------------------------------------------------------
+   FEUILLE A4 (aperçu fidèle à l'écran)
+   -------------------------------------------------------------------------- */
+.a4-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 20px auto;
+  padding: 15mm 14mm 16mm;
+  background: var(--paper);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.14);
+  overflow: visible;
+}
+
+.a4-sheet.index-sheet {
+  width: min(210mm, 96vw);
+  min-height: auto;
+}
+
+/* --------------------------------------------------------------------------
+   EN-TÊTE DU CORRIGÉ (équilibré et institutionnel)
+   -------------------------------------------------------------------------- */
+header.doc-header {
+  border-top: 3px solid var(--corr);
+  border-bottom: 1px solid var(--border);
+  padding: 9px 0 10px;
+  margin-bottom: 14px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.doc-meta-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 5px;
+}
+
+.badge-enseignant {
+  color: var(--corr);
+  border: 1px solid var(--corr-line);
+  padding: 1px 8px;
+  border-radius: 3px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: var(--corr-soft);
+}
+
+.doc-seance-tag {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 2px 0 3px;
+}
+
+header.doc-header h1 {
+  margin: 0 0 4px;
+  font-size: 1.3rem;
+  line-height: 1.24;
+  color: var(--ink);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.doc-subtitle {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   SCÉNARIO PÉDAGOGIQUE / BARÈME (.teacher-plan)
+   -------------------------------------------------------------------------- */
+.teacher-plan {
+  background: var(--tint);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--amber);
+  padding: 9px 12px;
+  margin: 10px 0 15px;
+  overflow: visible;
+}
+
+.teacher-plan h3 {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--amber);
+  margin: 0 0 5px;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.teacher-plan p {
+  font-size: 0.82rem;
+  margin: 0 0 6px;
+  color: var(--text);
+}
+
+.teacher-plan table {
+  margin: 5px 0 0;
+  font-size: 0.8rem;
+}
+
+/* --------------------------------------------------------------------------
+   SECTIONS ET TITRES DE PHASE (solidaires du contenu)
+   -------------------------------------------------------------------------- */
+section.corr-phase {
+  margin: 0 0 14px;
+  overflow: visible;
+}
+
+h2.phase-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--primary);
+  border-left: 3.5px solid var(--primary);
+  border-bottom: 1px solid #bfdbfe;
+  padding: 4px 8px 3px;
+  margin: 16px 0 8px;
+  background: var(--primary-soft);
+  break-inside: avoid;
+  page-break-inside: avoid;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.badge-time,
+.badge-pts {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   BLOCS DE CORRIGÉ (.solution) — couleur mesurée et sans troncature
+   -------------------------------------------------------------------------- */
+.solution {
+  background: #ffffff;
+  border-left: 2.5px solid var(--corr);
+  padding: 2px 0 4px 11px;
+  margin: 8px 0 13px;
+  overflow: visible;
+  break-inside: auto;
+  page-break-inside: auto;
+}
+
+.solution-label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--corr);
+  margin: 0 0 5px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--corr-line);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.solution p {
+  margin: 0 0 6px;
+  font-size: 0.88rem;
+  orphans: 3;
+  widows: 3;
+}
+
+.solution ul,
+.solution ol {
+  margin: 3px 0 7px 18px;
+  padding: 0;
+  font-size: 0.87rem;
+}
+
+.solution li {
+  margin-bottom: 3px;
+  orphans: 2;
+  widows: 2;
+}
+
+/* --------------------------------------------------------------------------
+   TABLEAUX (jamais tronqués, en-têtes répétés)
+   -------------------------------------------------------------------------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+  margin: 6px 0 9px;
+  font-size: 0.8rem;
+  background: #ffffff;
+}
+
+thead {
+  display: table-header-group;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+th, td {
+  border: 1px solid var(--border);
+  padding: 4px 7px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+th {
+  background: var(--tint-strong);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   CODE INLINE & BLOCS SQL (monochrome sobre, saut de page autorisé)
+   -------------------------------------------------------------------------- */
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.85em;
+  color: #991b1b;
+  background: var(--tint-strong);
+  padding: 0.5px 3px;
+  border-radius: 2px;
+  overflow-wrap: anywhere;
+}
+
+pre.sql-block,
+pre {
+  background: var(--tint);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-left: 2.5px solid var(--teal);
+  padding: 7px 10px;
+  margin: 5px 0 9px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 7.7pt;
+  line-height: 1.38;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  overflow: visible;
+  break-inside: auto;
+  page-break-inside: auto;
+  orphans: 3;
+  widows: 3;
+}
+
+pre.sql-block .kw, pre .kw {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+pre.sql-block .ty, pre.sql-block .fn,
+pre .ty, pre .fn {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+pre.sql-block .str, pre .str {
+  color: var(--amber);
+}
+
+pre.sql-block .cm, pre .cm {
+  color: #64748b;
+  font-style: italic;
+}
+
+/* --------------------------------------------------------------------------
+   SCHÉMAS RELATIONNELS & CLÉS (Convention Tun. 3e/4e STI)
+   -------------------------------------------------------------------------- */
+.schema-list {
+  background: var(--tint);
+  border: 1px solid var(--border);
+  padding: 7px 10px;
+  margin: 5px 0 8px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.pk {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.fk {
+  color: var(--teal);
+  font-weight: 600;
+  font-style: italic;
+}
+
+/* --------------------------------------------------------------------------
+   QUIZ ÉCLAIR (sobre, question + réponse solidaires)
+   -------------------------------------------------------------------------- */
+.quiz-item {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 6px 0 7px;
+  margin: 0;
+  font-size: 0.86rem;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.quiz-item:last-of-type {
+  border-bottom: none;
+}
+
+.quiz-answer {
+  margin-top: 3px;
+  padding: 3px 8px;
+  border-left: 2.5px solid var(--corr);
+  background: var(--corr-soft);
+  color: var(--corr);
+  font-weight: 600;
+  font-size: 0.84rem;
+}
+
+/* --------------------------------------------------------------------------
+   PIED DE DOCUMENT
+   -------------------------------------------------------------------------- */
+footer.doc-footer {
+  margin-top: 16px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--subtle);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* --------------------------------------------------------------------------
+   LIVRET COMPLET (PAGE DE GARDE + SAUTS DE PAGE)
+   -------------------------------------------------------------------------- */
+.cover-page {
+  page: cover;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 256mm;
+  padding: 10mm 2mm 6mm;
+  break-after: page;
+  page-break-after: always;
+}
+
+.cover-top-badge {
+  display: inline-block;
+  border: 1.5px solid var(--corr);
+  background: var(--corr-soft);
+  color: var(--corr);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+}
+
+.cover-hero {
+  border-left: 4px solid var(--primary);
+  padding-left: 16px;
+  margin: 16px 0 20px;
+}
+
+.cover-hero h1 {
+  font-size: 1.9rem;
+  line-height: 1.18;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+.cover-hero p {
+  font-size: 0.94rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.cover-toc {
+  margin-top: 6px;
+}
+
+.cover-toc h2 {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: 3px;
+  margin: 0 0 6px;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.cover-toc table {
+  margin: 0;
+}
+
+.cover-toc table td,
+.cover-toc table th {
+  padding: 4px 7px;
+  font-size: 0.78rem;
+  line-height: 1.28;
+}
+
+.cover-toc tr.toc-section-row td {
+  background: var(--tint-strong);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 4px 7px;
+}
+
+.cover-footer {
+  border-top: 1px solid var(--border-dark);
+  padding-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.seance-break {
+  break-before: page;
+  page-break-before: always;
+}
+
+.seance-break:first-of-type {
+  break-before: auto;
+  page-break-before: auto;
+}
+
+/* --------------------------------------------------------------------------
+   SOMMAIRE ENSEIGNANT (index.html) — sobre et lisible
+   -------------------------------------------------------------------------- */
+.hero-banner {
+  border-top: 3px solid var(--corr);
+  border-bottom: 1.5px solid var(--border-dark);
+  background: #ffffff;
+  color: var(--ink);
+  padding: 16px 0 14px;
+  margin-bottom: 18px;
+}
+
+.hero-banner .eyebrow {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--corr);
+  margin-bottom: 5px;
+}
+
+.hero-banner h1 {
+  margin: 0 0 5px;
+  font-size: 1.48rem;
+  color: var(--ink);
+}
+
+.hero-banner p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.bundle-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--corr-soft);
+  border: 1px solid var(--corr-line);
+  border-left: 4px solid var(--corr);
+  padding: 13px 16px;
+  margin-bottom: 20px;
+}
+
+.bundle-card h2 {
+  margin: 0 0 3px;
+  font-size: 1rem;
+  color: var(--corr);
+}
+
+.bundle-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+.bundle-card .btn-print {
+  background: var(--corr);
+  border-color: var(--corr);
+  color: #ffffff;
+}
+
+.bundle-card .btn-print:hover {
+  background: #14532d;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.corr-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-top: 2.5px solid var(--primary);
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 9px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.corr-card.variant-b {
+  border-top-color: var(--amber);
+}
+
+.corr-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.corr-card-num {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.corr-card.variant-b .corr-card-num {
+  color: var(--amber);
+}
+
+.corr-card-meta {
+  font-size: 0.7rem;
+  color: var(--subtle);
+  font-weight: 600;
+}
+
+.corr-card h3 {
+  margin: 0 0 3px;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.corr-card-stats {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.corr-card-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-card {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 3px;
+  font-size: 0.77rem;
+  font-weight: 600;
+  border: 1px solid var(--corr);
+  background: var(--corr);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.btn-card:hover {
+  background: #14532d;
+  text-decoration: none;
+}
+
+.btn-card-outline {
+  background: #ffffff;
+  color: var(--text);
+  border-color: var(--border-dark);
+}
+
+.btn-card-outline:hover {
+  background: var(--tint-strong);
+}
+
+/* --------------------------------------------------------------------------
+   IMPRESSION A4 PORTRAIT (@media print)
+   -------------------------------------------------------------------------- */
+@page {
+  size: A4 portrait;
+  margin: 15mm 14mm 16mm 14mm;
+  @bottom-left {
+    content: "3e STI — Bases de Données • Corrigé enseignant";
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 7.3pt;
+    color: #6b7280;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " / " counter(pages);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 7.3pt;
+    font-weight: 600;
+    color: #374151;
+  }
+}
+
+@page cover {
+  margin: 14mm 14mm;
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+@media print {
+  html, body {
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 12pt !important;
+    line-height: 1.42 !important;
+    overflow: visible !important;
+  }
+
+  .toolbar,
+  .no-print,
+  .teacher-plan,
+  .bundle-card,
+  .corr-card-actions {
+    display: none !important;
+  }
+
+  .a4-sheet,
+  .a4-sheet.index-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+
+  article.seance-doc,
+  section.corr-phase,
+  .solution,
+  .teacher-plan {
+    overflow: visible !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  /* Titres strictement solidaires de leur contenu */
+  header.doc-header,
+  h1, h2, h3, h4,
+  h2.phase-title,
+  .solution-label,
+  .teacher-plan h3 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  /* Éviter les lignes orphelines et veuves */
+  p, li, pre {
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* Garder les petits éléments entiers ; laisser les longs blocs se répartir */
+  tr,
+  .quiz-item,
+  .schema-list,
+  .corr-card,
+  header.doc-header,
+  footer.doc-footer {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .solution,
+  .teacher-plan {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    overflow: visible !important;
+  }
+
+  .solution:has(pre),
+  .teacher-plan:has(pre),
+  pre.sql-block,
+  pre {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Échelle typographique cohérente avec un texte normal à 12 pt */
+  header.doc-header h1 {
+    font-size: 16pt !important;
+  }
+
+  .doc-subtitle {
+    font-size: 10.5pt !important;
+  }
+
+  h2.phase-title {
+    font-size: 13pt !important;
+  }
+
+  .teacher-plan h3 {
+    font-size: 11.5pt !important;
+  }
+
+  .solution p,
+  .solution ul,
+  .solution ol,
+  .quiz-item,
+  .quiz-answer,
+  .teacher-plan p {
+    font-size: 12pt !important;
+  }
+
+  .solution-label {
+    font-size: 9.5pt !important;
+  }
+
+  .schema-list {
+    font-size: 10.5pt !important;
+  }
+
+  code {
+    font-size: 10.5pt !important;
+  }
+
+  pre.sql-block,
+  pre {
+    font-size: 9.5pt !important;
+    line-height: 1.38 !important;
+    padding: 7px 9px !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+
+  table,
+  .teacher-plan table {
+    font-size: 10pt !important;
+    width: 100% !important;
+  }
+
+  th, td {
+    padding: 4.5px 7px !important;
+  }
+
+  /* Page de garde calibrée pour 1 seule feuille A4 sans page blanche */
+  .cover-page {
+    min-height: 0 !important;
+    height: 265mm !important;
+    padding: 6mm 0 4mm !important;
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+
+  .cover-toc table td,
+  .cover-toc table th {
+    padding: 3.5px 6px !important;
+    font-size: 8.5pt !important;
+  }
+
+  .seance-break {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  .seance-break:first-of-type {
+    break-before: auto !important;
+    page-break-before: auto !important;
+  }
+}
+
+/* ==========================================================================
+   MODE MIROIR (document enseignant identique au document élève + réponses)
+   Surcharge proprement ../assets/style.css pour l'écran et l'impression A4
+   ========================================================================== */
+body.enseignant-mirror {
+  background: var(--desk-bg);
+  color: var(--text);
+}
+
+body.enseignant-mirror .container.a4-mirror {
+  max-width: 210mm;
+  width: min(210mm, 96vw);
+  margin: 20px auto;
+  padding: 15mm 14mm 16mm;
+  background: #ffffff;
+  border-radius: 0;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.14);
+}
+
+body.enseignant-mirror .badge-enseignant-inline {
+  color: var(--corr);
+  background: var(--corr-soft);
+  border: 1px solid var(--corr-line);
+  padding: 1px 8px;
+  border-radius: 3px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+body.enseignant-mirror .solution,
+body.enseignant-mirror .quiz-answer {
+  display: block !important;
+}
+
+body.enseignant-mirror .solution {
+  background: var(--corr-soft);
+  border: 1px solid #ccebd7;
+  border-left: 3.5px solid var(--corr);
+  border-radius: 4px;
+  padding: 9px 13px;
+  margin: 10px 0 12px;
+}
+
+body.enseignant-mirror .solution-label {
+  display: block;
+  color: var(--corr);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--corr-line);
+  border-radius: 0;
+  padding: 0 0 3px;
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+body.enseignant-mirror .quiz-answer {
+  background: var(--corr-soft);
+  border: none;
+  border-left: 3px solid var(--corr);
+  border-radius: 3px;
+  color: var(--corr);
+  padding: 4px 9px;
+  margin-top: 5px;
+  font-weight: 600;
+}
+
+body.enseignant-mirror pre.sql-block,
+body.enseignant-mirror pre {
+  background: var(--tint);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--teal);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  overflow: visible;
+}
+
+/* Supprimer le double encadré lorsqu'un bloc SQL est déjà dans un bloc .solution */
+body.enseignant-mirror .solution pre.sql-block,
+body.enseignant-mirror .solution pre {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 2px 0 !important;
+  margin: 4px 0 8px !important;
+}
+
+body.enseignant-mirror pre.sql-block .kw,
+body.enseignant-mirror pre .kw {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+body.enseignant-mirror pre.sql-block .ty,
+body.enseignant-mirror pre.sql-block .fn,
+body.enseignant-mirror pre .ty,
+body.enseignant-mirror pre .fn {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+body.enseignant-mirror pre.sql-block .str,
+body.enseignant-mirror pre .str {
+  color: var(--amber);
+}
+
+body.enseignant-mirror pre.sql-block .cm,
+body.enseignant-mirror pre .cm {
+  color: #64748b;
+  font-style: italic;
+}
+
+body.enseignant-mirror .diagram-wrap svg,
+body.enseignant-mirror .diagram-wrap img {
+  max-width: 100%;
+  height: auto;
+}
+
+@media print {
+  body.enseignant-mirror .diagram-wrap {
+    margin: 10px 0 12px !important;
+  }
+
+  body.enseignant-mirror .diagram-wrap img {
+    max-height: 115mm !important;
+    max-width: 85% !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    display: block !important;
+  }
+  body.enseignant-mirror {
+    background: #ffffff !important;
+    font-size: 12pt !important;
+    line-height: 1.42 !important;
+  }
+
+  body.enseignant-mirror .container.a4-mirror {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+
+  /* Supprimer les sauts de page forcés au milieu des séances */
+  body.enseignant-mirror .page-break {
+    break-before: auto !important;
+    page-break-before: auto !important;
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+
+  /* Saut de page manuel ciblé */
+  body.enseignant-mirror .force-page-break {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  /* Conserver uniquement le saut de page entre deux documents du livret */
+  body.enseignant-mirror .seance-break {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  body.enseignant-mirror .seance-break:first-of-type {
+    break-before: auto !important;
+    page-break-before: auto !important;
+  }
+
+  body.enseignant-mirror .phase,
+  body.enseignant-mirror .trap-card,
+  body.enseignant-mirror .course-box,
+  body.enseignant-mirror .data-grid,
+  body.enseignant-mirror table {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Éviter de couper les encadrés courts/moyens en deux entre deux pages */
+  body.enseignant-mirror .info-box,
+  body.enseignant-mirror .context-box,
+  body.enseignant-mirror .solution,
+  body.enseignant-mirror .diagram-wrap,
+  body.enseignant-mirror .quiz-item,
+  body.enseignant-mirror .student-box,
+  body.enseignant-mirror tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Autoriser le saut de page dans les corrigés volumineux (SQL, tableaux, listes imbriquées) */
+  body.enseignant-mirror .solution:has(pre),
+  body.enseignant-mirror .solution:has(table),
+  body.enseignant-mirror .solution:has(ul ul),
+  body.enseignant-mirror pre,
+  body.enseignant-mirror pre.sql-block {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+    overflow: visible !important;
+  }
+
+  body.enseignant-mirror .solution li {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  body.enseignant-mirror header.sheet-header,
+  body.enseignant-mirror h1,
+  body.enseignant-mirror h2,
+  body.enseignant-mirror h3,
+  body.enseignant-mirror h4,
+  body.enseignant-mirror .solution-label {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  body.enseignant-mirror p,
+  body.enseignant-mirror li,
+  body.enseignant-mirror .context-box,
+  body.enseignant-mirror .info-box,
+  body.enseignant-mirror .course-box,
+  body.enseignant-mirror .trap-card,
+  body.enseignant-mirror .solution p,
+  body.enseignant-mirror .solution ul,
+  body.enseignant-mirror .solution ol,
+  body.enseignant-mirror .quiz-item,
+  body.enseignant-mirror .quiz-answer {
+    font-size: 12pt !important;
+  }
+
+  body.enseignant-mirror pre.sql-block,
+  body.enseignant-mirror pre {
+    font-size: 9.5pt !important;
+    line-height: 1.38 !important;
+  }
+
+  body.enseignant-mirror table {
+    font-size: 10pt !important;
+  }
+
+  body.enseignant-mirror .solution,
+  body.enseignant-mirror .quiz-answer {
+    display: block !important;
+  }
+
+  body.enseignant-mirror .teacher-plan,
+  body.enseignant-mirror .toolbar,
+  body.enseignant-mirror .phase-nav-container,
+  body.enseignant-mirror .phase-footer {
+    display: none !important;
+  }
+}

@@ -8,7 +8,7 @@
 </head>
 <body>
 
-  <!-- Barre d'outils enseignant -->
+  <!-- Barre d'outils -->
   <div class="toolbar">
     <div class="toolbar-left">
         <a class="btn-back" href="index.html">← Sommaire</a>
@@ -17,8 +17,6 @@
         <a class="btn-nav" href="seance05.html">S5 →</a>
       </div>
     <div class="toolbar-actions">
-      <button id="btnPlan" class="btn" type="button">Afficher le découpage horaire</button>
-      <button id="btnSolutions" class="btn" type="button">Afficher les corrigés</button>
       <button id="btnPrint" class="btn btn-print" type="button">Imprimer / Exporter PDF</button>
     </div>
   </div>
@@ -34,59 +32,6 @@
       <h1>LDD Avancé : Contraintes (UNIQUE, CHECK), ALTER TABLE, DROP TABLE et CASCADE</h1>
       <p class="subtitle">Objectifs : Faire évoluer la structure d'une base encore vide, avant son ouverture, sécuriser à l'avance les valeurs par des contraintes métier et maîtriser les règles de suppression en cascade.</p>
     </header>
-
-    <!-- Découpage horaire (visible si activé) -->
-    <section class="teacher-plan">
-      <h3 style="margin-top:0;">Scénario pédagogique calibré (120 minutes)</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Horaire</th>
-            <th>Durée</th>
-            <th>Phase</th>
-            <th>Objectif</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>0h00 – 0h15</td>
-            <td>15 min</td>
-            <td><strong>1. Situation problème</strong></td>
-            <td>Faire émerger le besoin de modifier une table sans la détruire et d'empêcher les valeurs absurdes (prix négatif, doublon d'e-mail).</td>
-          </tr>
-          <tr>
-            <td>0h15 – 0h40</td>
-            <td>25 min</td>
-            <td><strong>2. Synthèse de cours</strong></td>
-            <td>Formaliser <code>UNIQUE</code>, <code>CHECK</code>, <code>ALTER TABLE</code> (<code>ADD</code>, <code>MODIFY</code>, <code>RENAME COLUMN</code>, <code>DROP COLUMN</code>), <code>DROP TABLE</code> et <code>ON DELETE CASCADE / RESTRICT</code>.</td>
-          </tr>
-          <tr>
-            <td>0h40 – 1h20</td>
-            <td>40 min</td>
-            <td><strong>3. TP guidé sur TechStore</strong></td>
-            <td>Appliquer le scénario d'évolution sur <code>boutique_info</code>, mettre à jour les règles <code>ON DELETE</code> et tester <code>DROP TABLE</code> sur une table brouillon.</td>
-          </tr>
-          <tr>
-            <td>1h20 – 1h35</td>
-            <td>15 min</td>
-            <td><strong>4. Chasse aux bugs LDD</strong></td>
-            <td>Diagnostiquer 3 erreurs classiques : <code>DROP TABLE</code> dans le mauvais ordre, confusion <code>MODIFY</code>/<code>RENAME COLUMN</code>, <code>UNIQUE</code> vs <code>PRIMARY KEY</code>.</td>
-          </tr>
-          <tr>
-            <td>1h35 – 1h50</td>
-            <td>15 min</td>
-            <td><strong>5. Exercice autonome</strong></td>
-            <td>Écrire les requêtes <code>ALTER TABLE</code> de 4 évolutions sur une nouvelle table <code>Fournisseur</code> encore vide (sans machine ou vérification rapide).</td>
-          </tr>
-          <tr>
-            <td>1h50 – 2h00</td>
-            <td>10 min</td>
-            <td><strong>6. Quiz éclair</strong></td>
-            <td>Valider les acquis clés avant le passage au LMD (séance 5).</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
 
     <!-- PHASE 1 -->
     <section class="phase">
@@ -106,20 +51,6 @@
         </ol>
       </div>
       <p><strong>Question d'ouverture :</strong> Comment modifier la structure de tables existantes et ajouter ces garde-fous directement au niveau du SGBDR ?</p>
-    <div class="solution">
-        <span class="solution-label">Guide Enseignant — Solutions techniques attendues</span>
-        <ul style="margin:0; padding-left:18px;">
-          <li><strong>Demande 1 (Email unique) :</strong> Ajouter la colonne <code>email VARCHAR(80)</code> puis lui associer une contrainte <code>UNIQUE</code> (ex. : <code>uq_client_email</code>) pour rejeter les doublons à l'insertion. Plusieurs clients sans e-mail (<code>NULL</code>) resteront possibles : <code>UNIQUE</code> n'interdit que les doublons de valeurs présentes.</li>
-          <li><strong>Demande 2 (Prix et stock positifs) :</strong> Définir des contraintes <code>CHECK (prixUnit &gt; 0)</code> et <code>CHECK (qteStock &gt;= 0)</code> afin que le SGBD bloque matériellement toute saisie invalide.</li>
-          <li><strong>Demande 3 (Gestion des suppressions) :</strong>
-            <ul>
-              <li>Sur la clé étrangère <code>numCmd</code> de <code>LigneCommande</code> : appliquer <code>ON DELETE CASCADE</code> (supprimer la commande entraîne ses lignes).</li>
-              <li>Sur la clé étrangère <code>idClt</code> de <code>Commande</code> : appliquer <code>ON DELETE RESTRICT</code> (bloque la suppression d'un client s'il possède des commandes actives).</li>
-            </ul>
-          </li>
-          <li><strong>Demande 4 (Modifier en place) :</strong> Utiliser l'instruction <strong><code>ALTER TABLE</code></strong> (et non pas <code>DROP TABLE</code> + recréation) pour faire évoluer le schéma en place. Les tables étant encore vides, c'est le moment idéal pour poser ces règles : aucun test sur données n'est fait dans cette séance, ils auront lieu en séance 5 après le peuplement.</li>
-        </ul>
-      </div>
     </section>
 
     <!-- PHASE 2 -->
@@ -140,38 +71,38 @@
         <table>
           <thead>
             <tr>
-              <th>Action souhaitée</th>
-              <th>Syntaxe MariaDB / MySQL</th>
+              <th style="width: 36%;">Action souhaitée</th>
+              <th style="width: 64%;">Syntaxe MariaDB / MySQL</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>Ajouter une colonne</td>
-              <td><code>ALTER TABLE Table ADD nomCol TYPE [contraintes];</code></td>
+              <td><code>ALTER TABLE Table<br>&nbsp;&nbsp;ADD nomCol TYPE [contraintes];</code></td>
             </tr>
             <tr>
               <td>Modifier le type ou les contraintes d'une colonne (même nom)</td>
-              <td><code>ALTER TABLE Table MODIFY nomCol NOUVEAU_TYPE [contraintes];</code></td>
+              <td><code>ALTER TABLE Table<br>&nbsp;&nbsp;MODIFY nomCol NOUVEAU_TYPE [contraintes];</code></td>
             </tr>
             <tr>
               <td>Renommer une colonne (forme du programme ; le type et les contraintes ne changent pas)</td>
-              <td><code>ALTER TABLE Table RENAME COLUMN ancienNom TO nouveauNom;</code></td>
+              <td><code>ALTER TABLE Table<br>&nbsp;&nbsp;RENAME COLUMN ancienNom TO nouveauNom;</code></td>
             </tr>
             <tr>
-              <td>Renommer une colonne <strong>et</strong> redéfinir son type en une seule instruction (alternative <code>CHANGE</code> ; il faut réécrire le type et toutes les contraintes à conserver)</td>
-              <td><code>ALTER TABLE Table CHANGE ancienNom nouveauNom TYPE [contraintes];</code></td>
+              <td>Renommer une colonne <strong>et</strong> redéfinir son type en une seule instruction (alternative <code>CHANGE</code> ; réécrire type et contraintes)</td>
+              <td><code>ALTER TABLE Table<br>&nbsp;&nbsp;CHANGE ancienNom nouveauNom TYPE [contraintes];</code></td>
             </tr>
             <tr>
               <td>Supprimer une colonne</td>
-              <td><code>ALTER TABLE Table DROP COLUMN nomCol;</code></td>
+              <td><code>ALTER TABLE Table<br>&nbsp;&nbsp;DROP COLUMN nomCol;</code></td>
             </tr>
             <tr>
               <td>Ajouter une contrainte nommée (<code>UNIQUE</code>, <code>CHECK</code>, <code>FK</code>)</td>
-              <td><code>ALTER TABLE Table ADD CONSTRAINT nom_cstr ... ;</code></td>
+              <td><code>ALTER TABLE Table<br>&nbsp;&nbsp;ADD CONSTRAINT nom_cstr ... ;</code></td>
             </tr>
             <tr>
               <td>Supprimer une clé étrangère</td>
-              <td><code>ALTER TABLE Table DROP FOREIGN KEY nom_fk;</code></td>
+              <td><code>ALTER TABLE Table<br>&nbsp;&nbsp;DROP FOREIGN KEY nom_fk;</code></td>
             </tr>
           </tbody>
         </table>
@@ -183,46 +114,42 @@
 
         <h3>D. Gestion des suppressions et modifications liées (Clé étrangère)</h3>
 <div class="diagram-wrap">
-  <svg viewBox="0 0 760 145" width="100%" height="145" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparaison ON DELETE RESTRICT vs ON DELETE CASCADE">
-    <!-- Panneau Gauche : RESTRICT -->
-    <rect x="15" y="10" width="350" height="125" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
-    <text x="190" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">🛡️ ON DELETE RESTRICT (Par défaut)</text>
-    
-    <g transform="translate(30, 40)">
-      <rect x="0" y="0" width="125" height="40" rx="4" fill="#ffffff" stroke="#b45309"/>
-      <text x="62" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#1e293b">Client #1</text>
-      <text x="62" y="30" text-anchor="middle" font-size="7.5" fill="#b91c1c">DELETE Client #1...</text>
-      
-      <circle cx="150" cy="20" r="12" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
-      <text x="150" y="25" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626">⛔</text>
+  <svg viewBox="0 0 820 226" width="100%" height="226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparaison ON DELETE RESTRICT vs ON DELETE CASCADE">
+    <!-- Panneau RESTRICT -->
+    <rect x="6" y="8" width="398" height="210" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.6"/>
+    <text x="205" y="38" text-anchor="middle" font-size="16.5" font-weight="700" fill="#b91c1c">🛡 ON DELETE RESTRICT (défaut)</text>
 
-      <rect x="175" y="0" width="135" height="40" rx="4" fill="#ffffff" stroke="#64748b"/>
-      <text x="242" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#1e293b">Commandes liées</text>
-      <text x="242" y="30" text-anchor="middle" font-size="7.5" fill="#475569">Existent encore (idClt=1)</text>
-    </g>
+    <rect x="20" y="58" width="148" height="66" rx="5" fill="#ffffff" stroke="#b91c1c" stroke-width="1.3"/>
+    <text x="94" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Client #1</text>
+    <text x="94" y="109" text-anchor="middle" font-size="13.5" fill="#b91c1c">DELETE refusé</text>
 
-    <text x="190" y="100" text-anchor="middle" font-size="9" font-weight="700" fill="#b91c1c">Action bloquée : Erreur 1451 (Cannot delete or update)</text>
-    <text x="190" y="116" text-anchor="middle" font-size="8" fill="#475569">Sécurité maximale : protège contre la perte accidentelle d'historique de commandes</text>
+    <line x1="174" y1="91" x2="218" y2="91" stroke="#b91c1c" stroke-width="2.4"/>
+    <text x="196" y="81" text-anchor="middle" font-size="16" font-weight="700" fill="#b91c1c">✖</text>
 
-    <!-- Panneau Droit : CASCADE -->
-    <rect x="395" y="10" width="350" height="125" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
-    <text x="570" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">⚡ ON DELETE CASCADE</text>
+    <rect x="224" y="58" width="166" height="66" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3"/>
+    <text x="307" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Commandes</text>
+    <text x="307" y="109" text-anchor="middle" font-size="13" fill="#475569">Lignes liées présentes</text>
 
-    <g transform="translate(410, 40)">
-      <rect x="0" y="0" width="125" height="40" rx="4" fill="#ffffff" stroke="#15803d"/>
-      <text x="62" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#1e293b">Commande #5</text>
-      <text x="62" y="30" text-anchor="middle" font-size="7.5" fill="#b91c1c">Supprimée !</text>
+    <text x="205" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#b91c1c">Erreur SQL : suppression bloquée</text>
+    <text x="205" y="188" text-anchor="middle" font-size="13" fill="#475569">Protège contre les pertes accidentelles</text>
 
-      <path d="M 130 20 L 165 20" stroke="#15803d" stroke-width="2" stroke-dasharray="3,2"/>
-      <polygon points="170,20 162,16 162,24" fill="#15803d"/>
+    <!-- Panneau CASCADE -->
+    <rect x="416" y="8" width="398" height="210" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+    <text x="615" y="38" text-anchor="middle" font-size="16.5" font-weight="700" fill="#15803d">⚡ ON DELETE CASCADE</text>
 
-      <rect x="175" y="0" width="135" height="40" rx="4" fill="#fef2f2" stroke="#f87171"/>
-      <text x="242" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#b91c1c">Lignes liées</text>
-      <text x="242" y="30" text-anchor="middle" font-size="7.5" fill="#b91c1c">Purge automatique !</text>
-    </g>
+    <rect x="430" y="58" width="148" height="66" rx="5" fill="#ffffff" stroke="#15803d" stroke-width="1.3"/>
+    <text x="504" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Commande #5</text>
+    <text x="504" y="109" text-anchor="middle" font-size="13.5" fill="#b91c1c">Supprimée !</text>
 
-    <text x="570" y="100" text-anchor="middle" font-size="9" font-weight="700" fill="#15803d">Propagation automatique exécutée silencieusement par le SGBD</text>
-    <text x="570" y="116" text-anchor="middle" font-size="8" fill="#475569">Pratique mais irréversible : à réserver aux tables composantes (ex. lignes d'une commande)</text>
+    <line x1="584" y1="91" x2="622" y2="91" stroke="#15803d" stroke-width="2.4" stroke-dasharray="4,3"/>
+    <polygon points="628,91 618,84 618,98" fill="#15803d"/>
+
+    <rect x="634" y="58" width="166" height="66" rx="5" fill="#fef2f2" stroke="#f87171" stroke-width="1.3"/>
+    <text x="717" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#b91c1c">Lignes liées</text>
+    <text x="717" y="109" text-anchor="middle" font-size="13" fill="#b91c1c">Purge automatique !</text>
+
+    <text x="615" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#15803d">Propagation automatique par le SGBD</text>
+    <text x="615" y="188" text-anchor="middle" font-size="13" fill="#475569">À réserver aux tables composantes</text>
   </svg>
   <div class="diagram-caption">Figure 4.1 — Actions référentielles : sécurité RESTRICT (bouclier anti-suppression) vs propagation CASCADE (suppression liée).</div>
 </div>
@@ -306,57 +233,6 @@
         </li>
       </ol>
 
-      <div class="solution">
-        <span class="solution-label">Corrigé — Script complet d'évolution LDD (boutique_info)</span>
-        <pre class="sql-block"><span class="kw">USE</span> boutique_info;
-
-<span class="cm">-- 1. Ajout de email + contrainte UNIQUE</span>
-<span class="kw">ALTER TABLE</span> Client <span class="kw">ADD</span> email <span class="ty">VARCHAR(80)</span> <span class="kw">NULL</span>;
-<span class="kw">ALTER TABLE</span> Client <span class="kw">ADD CONSTRAINT</span> uq_client_email <span class="kw">UNIQUE</span> (email);
-
-<span class="cm">-- 2. MODIFY, RENAME COLUMN et DROP COLUMN</span>
-<span class="kw">ALTER TABLE</span> Client <span class="kw">MODIFY</span> tel <span class="ty">VARCHAR(20)</span> <span class="kw">NULL</span>;
-<span class="kw">ALTER TABLE</span> Client <span class="kw">ADD</span> remarque <span class="ty">VARCHAR(100)</span>;
-<span class="kw">ALTER TABLE</span> Client <span class="kw">RENAME COLUMN</span> remarque <span class="kw">TO</span> noteInterne;
-<span class="cm">-- Alternative équivalente (renommer + redéfinir le type) : ALTER TABLE Client CHANGE remarque noteInterne VARCHAR(100);</span>
-<span class="kw">ALTER TABLE</span> Client <span class="kw">DROP COLUMN</span> noteInterne;
-
-<span class="cm">-- 3. Ajout des contraintes CHECK</span>
-<span class="kw">ALTER TABLE</span> Produit       <span class="kw">ADD CONSTRAINT</span> chk_prix    <span class="kw">CHECK</span> (prixUnit &gt; 0);
-<span class="kw">ALTER TABLE</span> Produit       <span class="kw">ADD CONSTRAINT</span> chk_stock   <span class="kw">CHECK</span> (qteStock &gt;= 0);
-<span class="kw">ALTER TABLE</span> LigneCommande <span class="kw">ADD CONSTRAINT</span> chk_qte_cmd <span class="kw">CHECK</span> (qteCmd &gt; 0);
-
-<span class="cm">-- 4. Mise à jour des clés étrangères (CASCADE / RESTRICT)</span>
-<span class="kw">ALTER TABLE</span> LigneCommande <span class="kw">DROP FOREIGN KEY</span> fk_ligne_commande;
-<span class="kw">ALTER TABLE</span> LigneCommande
-  <span class="kw">ADD CONSTRAINT</span> fk_ligne_commande <span class="kw">FOREIGN KEY</span> (numCmd)
-  <span class="kw">REFERENCES</span> Commande(numCmd)
-  <span class="kw">ON DELETE CASCADE ON UPDATE CASCADE</span>;
-
-<span class="kw">ALTER TABLE</span> Commande <span class="kw">DROP FOREIGN KEY</span> fk_commande_client;
-<span class="kw">ALTER TABLE</span> Commande
-  <span class="kw">ADD CONSTRAINT</span> fk_commande_client <span class="kw">FOREIGN KEY</span> (idClt)
-  <span class="kw">REFERENCES</span> Client(idClt)
-  <span class="kw">ON DELETE RESTRICT ON UPDATE CASCADE</span>;
-
-<span class="kw">ALTER TABLE</span> LigneCommande <span class="kw">DROP FOREIGN KEY</span> fk_ligne_produit;
-<span class="kw">ALTER TABLE</span> LigneCommande
-  <span class="kw">ADD CONSTRAINT</span> fk_ligne_produit <span class="kw">FOREIGN KEY</span> (refProd)
-  <span class="kw">REFERENCES</span> Produit(refProd)
-  <span class="kw">ON DELETE RESTRICT ON UPDATE CASCADE</span>;
-
-<span class="cm">-- 5. Test DROP TABLE (table brouillon)</span>
-<span class="kw">CREATE TABLE</span> Promotion (
-    idPromo <span class="ty">INT</span> <span class="kw">PRIMARY KEY</span>,
-    refProd <span class="ty">VARCHAR(10)</span>,
-    taux    <span class="ty">INT</span>,
-    <span class="kw">CONSTRAINT</span> fk_promo_prod <span class="kw">FOREIGN KEY</span> (refProd) <span class="kw">REFERENCES</span> Produit(refProd)
-);
-
-<span class="cm">-- DROP TABLE Produit;  -- Refusé : table référencée par les clés étrangères de Promotion et LigneCommande.</span>
-<span class="cm">-- Le message exact dépend du SGBDR/version (MariaDB : erreur 1451 « Cannot delete or update a parent row » ; MySQL récent : erreur 3730 « Cannot drop table ... referenced by a foreign key constraint »).</span>
-<span class="kw">DROP TABLE IF EXISTS</span> Promotion; <span class="cm">-- Réussit : table fille supprimée proprement</span></pre>
-      </div>
     </section>
 
     <!-- PHASE 4 -->
@@ -373,11 +249,6 @@
 <span class="kw">DROP TABLE</span> LigneCommande;</pre>
         <p><strong>Question :</strong> Pourquoi la première ligne est-elle refusée ? Dans quel ordre faut-il exécuter ces 3 commandes ?</p>
         <div class="answer-lines"><div class="answer-line"></div></div>
-        <div class="solution">
-          <span class="solution-label">Corrigé — Bug 1</span>
-          <code>Client</code> est <strong>référencée</strong> par la clé étrangère de <code>Commande</code>, elle-même référencée par <code>LigneCommande</code> : on ne peut pas supprimer une table mère tant qu'une table fille la référence. Le message exact dépend du SGBDR et de sa version (MariaDB : erreur 1451 <code>Cannot delete or update a parent row: a foreign key constraint fails</code> ; MySQL récent : erreur 3730 <code>Cannot drop table 'Client' referenced by a foreign key constraint</code>) — dans les deux cas, c'est la <strong>référence</strong> qui bloque, même si les tables sont vides. Il faut supprimer de la fille vers la mère :<br>
-          <code>DROP TABLE LigneCommande;</code> → <code>DROP TABLE Commande;</code> → <code>DROP TABLE Client;</code>
-        </div>
       </div>
 
       <div class="trap-card">
@@ -385,23 +256,12 @@
         <pre class="sql-block"><span class="cm">-- L'élève veut renommer la colonne "ville" en "gouvernorat"</span>
 <span class="kw">ALTER TABLE</span> Client <span class="kw">MODIFY</span> ville gouvernorat <span class="ty">VARCHAR(40)</span>;</pre>
         <div class="answer-lines"><div class="answer-line"></div></div>
-        <div class="solution">
-          <span class="solution-label">Corrigé — Bug 2</span>
-          <code>MODIFY</code> ne sert qu'à changer le type ou les contraintes en gardant le même nom. Pour <strong>renommer</strong> une colonne, on utilise la forme du programme <code>RENAME COLUMN</code> :<br>
-          <code>ALTER TABLE Client RENAME COLUMN ville TO gouvernorat;</code><br>
-          (Alternative <code>CHANGE</code>, qui renomme et redéfinit le type : <code>ALTER TABLE Client CHANGE ville gouvernorat VARCHAR(40) NULL;</code> — attention à réécrire les contraintes à conserver.)<br>
-          <em>Exemple fictif à ne pas exécuter sur <code>boutique_info</code> : le nom <code>ville</code> y est conservé.</em>
-        </div>
       </div>
 
       <div class="trap-card">
         <h3>Bug 3 — Risque caché de ON DELETE CASCADE</h3>
         <p>Un développeur débutant met <code>ON DELETE CASCADE</code> sur la clé étrangère <code>Commande(idClt) → Client(idClt)</code>. Que se passe-t-il si un employé supprime par erreur un client qui a passé 25 commandes sur l'année ?</p>
         <div class="answer-lines"><div class="answer-line"></div></div>
-        <div class="solution">
-          <span class="solution-label">Corrigé — Bug 3</span>
-          Les <strong>25 commandes</strong> (et toutes leurs lignes dans <code>LigneCommande</code> !) seraient <strong>détruites automatiquement</strong>, faussant toute la comptabilité de la boutique. C'est pourquoi on privilégie <code>ON DELETE RESTRICT</code> sur les entités métier critiques.
-        </div>
       </div>
     </section>
 
@@ -434,26 +294,6 @@
         <div class="answer-line"></div>
       </div>
 
-      <div class="solution">
-        <span class="solution-label">Corrigé — Requêtes ALTER TABLE sur Fournisseur</span>
-        <pre class="sql-block"><span class="cm">-- 1. Ajouter matriculeFisc obligatoire et unique (possible en une fois car la table est vide)</span>
-<span class="kw">ALTER TABLE</span> Fournisseur <span class="kw">ADD</span> matriculeFisc <span class="ty">VARCHAR(20)</span> <span class="kw">NOT NULL UNIQUE</span>;
-<span class="cm">-- Remarque : si la table contenait déjà des fournisseurs, cet ajout direct échouerait</span>
-<span class="cm">-- (les lignes existantes n'ont pas de matricule : NOT NULL et UNIQUE seraient violés).</span>
-<span class="cm">-- Il faudrait procéder en étapes : ajouter la colonne facultative, remplir chaque matricule,</span>
-<span class="cm">-- puis seulement la rendre NOT NULL et UNIQUE.</span>
-
-<span class="cm">-- 2. Agrandir nom à 60 caractères</span>
-<span class="kw">ALTER TABLE</span> Fournisseur <span class="kw">MODIFY</span> nom <span class="ty">VARCHAR(60)</span> <span class="kw">NOT NULL</span>;
-
-<span class="cm">-- 3. Ajouter delaiLivraison avec DEFAULT et CHECK</span>
-<span class="kw">ALTER TABLE</span> Fournisseur <span class="kw">ADD</span> delaiLivraison <span class="ty">INT</span> <span class="kw">NOT NULL DEFAULT</span> 3;
-<span class="kw">ALTER TABLE</span> Fournisseur <span class="kw">ADD CONSTRAINT</span> chk_delai <span class="kw">CHECK</span> (delaiLivraison &gt;= 1 <span class="kw">AND</span> delaiLivraison &lt;= 30);
-
-<span class="cm">-- 4. Renommer tel en telephone, puis agrandir à VARCHAR(20)</span>
-<span class="kw">ALTER TABLE</span> Fournisseur <span class="kw">RENAME COLUMN</span> tel <span class="kw">TO</span> telephone;
-<span class="kw">ALTER TABLE</span> Fournisseur <span class="kw">MODIFY</span> telephone <span class="ty">VARCHAR(20)</span>;</pre>
-      </div>
     </section>
 
     <!-- PHASE 6 -->
@@ -465,27 +305,22 @@
 
       <div class="quiz-item">
         <strong>1. Différence clé :</strong> Citez deux différences entre une contrainte <code>PRIMARY KEY</code> et une contrainte <code>UNIQUE</code>.
-        <div class="quiz-answer">Réponse : 1) Une table ne peut avoir qu'une seule PRIMARY KEY, mais plusieurs colonnes UNIQUE. 2) PRIMARY KEY interdit NULL, alors que UNIQUE autorise plusieurs NULL (sauf si on ajoute NOT NULL) : seuls les doublons de valeurs présentes sont interdits.</div>
       </div>
 
       <div class="quiz-item">
         <strong>2. Vrai ou Faux :</strong> « L'instruction <code>ALTER TABLE</code> efface les données déjà enregistrées dans la table. »
-        <div class="quiz-answer">Réponse : Faux — ALTER TABLE modifie uniquement la structure tout en conservant les données existantes (sauf si on utilise DROP COLUMN sur une colonne remplie).</div>
       </div>
 
       <div class="quiz-item">
         <strong>3. Syntaxe :</strong> Quelle clause de <code>ALTER TABLE</code> utilise-t-on pour renommer une colonne : <code>MODIFY</code> ou <code>RENAME COLUMN</code> ?
-        <div class="quiz-answer">Réponse : RENAME COLUMN ancienNom TO nouveauNom (le type ne change pas). MODIFY ne change que le type/les contraintes, à nom constant ; CHANGE est une alternative qui renomme et redéfinit le type.</div>
       </div>
 
       <div class="quiz-item">
         <strong>4. Cascade :</strong> Que fait <code>ON DELETE CASCADE</code> sur la table <code>LigneCommande</code> lorsqu'on supprime la commande n°5 dans <code>Commande</code> ?
-        <div class="quiz-answer">Réponse : Le SGBDR supprime automatiquement toutes les lignes de LigneCommande dont numCmd vaut 5.</div>
       </div>
 
       <div class="quiz-item">
         <strong>5. Sécurité :</strong> Quelle précaution simple évite qu'un script contenant <code>DROP TABLE Promotion;</code> ne plante si la table a déjà été supprimée ?
-        <div class="quiz-answer">Réponse : Écrire DROP TABLE IF EXISTS Promotion;.</div>
       </div>
     </section>
 

@@ -8,7 +8,7 @@
 </head>
 <body>
 
-  <!-- Barre d'outils enseignant -->
+  <!-- Barre d'outils -->
   <div class="toolbar">
     <div class="toolbar-left">
         <a class="btn-back" href="index.html">← Sommaire</a>
@@ -17,8 +17,6 @@
         <a class="btn-nav" href="seance08.html">S8 →</a>
       </div>
     <div class="toolbar-actions">
-      <button id="btnPlan" class="btn" type="button">Afficher le découpage horaire</button>
-      <button id="btnSolutions" class="btn" type="button">Afficher les corrigés</button>
       <button id="btnPrint" class="btn btn-print" type="button">Imprimer / Exporter PDF</button>
     </div>
   </div>
@@ -34,60 +32,6 @@
       <h1>Fonctions de Dates et Agrégation Globale (SELECT 2/2)</h1>
       <p class="subtitle">Objectifs : Extraire et calculer des dates (DATE, DAY, MONTH, YEAR, NOW, ADDDATE, DATEDIFF) et obtenir des statistiques globales grâce aux fonctions d'agrégation (COUNT, SUM, AVG, MIN, MAX).</p>
     </header>
-
-    <!-- Découpage horaire (visible si activé) -->
-    <section class="teacher-plan">
-      <h3 style="margin-top:0;">Scénario pédagogique calibré (110 minutes + 10 minutes de marge)</h3>
-      <table>
-        <thead>
-          <tr><th>Horaire</th><th>Durée</th><th>Phase</th><th>Objectif</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>0h00 – 0h10</td>
-            <td>10 min</td>
-            <td><strong>1. Accroche (Données dérivées)</strong></td>
-            <td>Rappeler qu'on ne stocke pas les données calculables : ancienneté d'un client, date limite de retour et indicateurs globaux se calculent à la volée.</td>
-          </tr>
-          <tr>
-            <td>0h10 – 0h35</td>
-            <td>25 min</td>
-            <td><strong>2. Synthèse de cours</strong></td>
-            <td>Présenter les fonctions de dates (<code>DATE</code>, <code>DAY</code>, <code>MONTH</code>, <code>YEAR</code>, <code>NOW</code>, <code>ADDDATE</code>, <code>DATEDIFF</code>) et d'agrégation (<code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>), avec le comportement face à <code>NULL</code> et à l'ensemble vide.</td>
-          </tr>
-          <tr>
-            <td>0h35 – 1h10</td>
-            <td>35 min</td>
-            <td><strong>3. TP guidé (8 requêtes)</strong></td>
-            <td>Exécuter 8 requêtes : année/mois d'inscription, commandes de février 2026, ancienneté à date figée (30 avril 2026), date limite de retour, comptages, prix moyen/min/max (727.313 / 38.000 / 2450.000), stock total et valeur (96 unités, 44432.500 DT).</td>
-          </tr>
-          <tr>
-            <td>1h10 – 1h25</td>
-            <td>15 min</td>
-            <td><strong>4. Chasse aux pièges</strong></td>
-            <td>Analyser 3 pièges : <code>COUNT(*)</code> = 6 contre <code>COUNT(tel)</code> = 5, sens de <code>DATEDIFF</code>, agrégation interdite dans <code>WHERE</code> (solution <code>ORDER BY prixUnit DESC LIMIT 1</code>, sous-requête annoncée en séance 9).</td>
-          </tr>
-          <tr>
-            <td>1h25 – 1h40</td>
-            <td>15 min</td>
-            <td><strong>5. Exercice autonome</strong></td>
-            <td>Rédiger 4 requêtes de synthèse sur <code>Client</code>, <code>Produit</code> et <code>Commande</code>, uniquement avec les fonctions du programme.</td>
-          </tr>
-          <tr>
-            <td>1h40 – 1h50</td>
-            <td>10 min</td>
-            <td><strong>6. Quiz éclair</strong></td>
-            <td>Valider <code>DATEDIFF</code>, le comportement de <code>SUM</code>/<code>AVG</code> sur ensemble vide et l'annonce du <code>GROUP BY</code>.</td>
-          </tr>
-          <tr>
-            <td>1h50 – 2h00</td>
-            <td>10 min</td>
-            <td><strong>Marge</strong></td>
-            <td>Correction collective, reprise d'une requête du TP ou débordement maîtrisé.</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
 
     <!-- PHASE 1 -->
     <section class="phase">
@@ -106,27 +50,6 @@
         </ul>
       </div>
       <p><strong>Principe clé :</strong> Les <em>fonctions de dates</em> produisent <strong>un résultat par ligne</strong>, tandis que les <em>fonctions d'agrégation</em> résument <strong>plusieurs lignes en une seule valeur</strong>.</p>
-      <div class="solution">
-        <span class="solution-label">Guide Enseignant — Dates ligne par ligne vs Agrégation globale</span>
-        <ul style="margin:0; padding-left:18px;">
-          <li><strong>1. Fonctions de dates (une valeur par ligne) :</strong>
-            <ul>
-              <li><em>Ancienneté aujourd'hui :</em> <code>DATEDIFF(DATE(NOW()), dateInscr) AS Anciennete_Jours</code> — <code>NOW()</code> donne la date et l'heure du serveur, <code>DATE(...)</code> n'en garde que la date.</li>
-              <li><em>Ancienneté reproductible au TP :</em> <code>DATEDIFF('2026-04-30', dateInscr)</code> — une date figée, postérieure à la dernière inscription (10 mars 2026), donne le même résultat pour toute la classe, quel que soit le jour du TP.</li>
-              <li><em>Date limite de retour :</em> <code>ADDDATE(dateCmd, INTERVAL 7 DAY) AS Date_Limite_Retour</code>.</li>
-              <li><em>Règle :</em> le nombre de lignes du résultat est égal au nombre de lignes de départ.</li>
-            </ul>
-          </li>
-          <li><strong>2. Indicateurs globaux (agrégation) :</strong>
-            <ul>
-              <li><code>COUNT(*)</code> = 6 clients, <code>COUNT(tel)</code> = 5 téléphones renseignés, <code>AVG(prixUnit)</code> = 727.313 DT, <code>MIN(prixUnit)</code> = 38.000 DT, <code>MAX(prixUnit)</code> = 2450.000 DT.</li>
-              <li><code>SUM(qteStock)</code> = 96 unités et <code>SUM(prixUnit * qteStock)</code> = 44432.500 DT.</li>
-              <li><em>Règle :</em> ces fonctions résument l'ensemble des lignes retenues en <strong>une seule ligne de synthèse</strong>.</li>
-            </ul>
-          </li>
-          <li><strong>À signaler :</strong> ne mélangez pas une colonne détaillée (ex. <code>designation</code>) et une agrégation globale (ex. <code>AVG(prixUnit)</code>) dans le même <code>SELECT</code> sans regroupement : le regroupement par catégorie est l'objet de la séance 8.</li>
-        </ul>
-      </div>
     </section>
 
     <!-- PHASE 2 -->
@@ -173,49 +96,58 @@
 
         <h3>B. Fonctions d'agrégation (statistiques globales)</h3>
         <div class="diagram-wrap">
-          <svg viewBox="0 0 760 155" width="100%" height="155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Différence entre fonctions de dates ligne par ligne et fonctions d'agrégation">
-            <rect x="15" y="10" width="350" height="135" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
-            <text x="190" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">1. FONCTIONS DE DATES (Ligne par ligne)</text>
-            <text x="190" y="43" text-anchor="middle" font-size="8" fill="#475569">Exemples : YEAR(), MONTH(), DATEDIFF(), ADDDATE()</text>
-            <g transform="translate(35, 52)">
-              <rect x="0" y="0" width="105" height="18" rx="3" fill="#ffffff" stroke="#93c5fd"/>
-              <text x="52" y="13" text-anchor="middle" font-size="8" fill="#1e293b">dateCmd</text>
-              <line x1="108" y1="9" x2="155" y2="9" stroke="#1d4ed8" stroke-width="1.5"/>
-              <polygon points="158,9 152,6 152,12" fill="#1d4ed8"/>
-              <rect x="160" y="0" width="120" height="18" rx="3" fill="#dbeafe" stroke="#3b82f6"/>
-              <text x="220" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="#1d4ed8">MONTH(dateCmd)</text>
-              <rect x="0" y="24" width="105" height="18" rx="3" fill="#ffffff" stroke="#93c5fd"/>
-              <text x="52" y="37" text-anchor="middle" font-size="8" fill="#1e293b">dateInscr</text>
-              <line x1="108" y1="33" x2="155" y2="33" stroke="#1d4ed8" stroke-width="1.5"/>
-              <polygon points="158,33 152,30 152,36" fill="#1d4ed8"/>
-              <rect x="160" y="24" width="120" height="18" rx="3" fill="#dbeafe" stroke="#3b82f6"/>
-              <text x="220" y="37" text-anchor="middle" font-size="8" font-weight="700" fill="#1d4ed8">ancienneté (jours)</text>
-              <rect x="0" y="48" width="105" height="18" rx="3" fill="#ffffff" stroke="#93c5fd"/>
-              <text x="52" y="61" text-anchor="middle" font-size="8" fill="#1e293b">dateCmd</text>
-              <line x1="108" y1="57" x2="155" y2="57" stroke="#1d4ed8" stroke-width="1.5"/>
-              <polygon points="158,57 152,54 152,60" fill="#1d4ed8"/>
-              <rect x="160" y="48" width="120" height="18" rx="3" fill="#dbeafe" stroke="#3b82f6"/>
-              <text x="220" y="61" text-anchor="middle" font-size="8" font-weight="700" fill="#1d4ed8">retour : + 7 jours</text>
-            </g>
-            <text x="190" y="133" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1e40af">Résultat : N lignes en entrée ➔ N valeurs en sortie</text>
-            <rect x="395" y="10" width="350" height="135" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
-            <text x="570" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">2. FONCTIONS D'AGRÉGATION (Synthèse)</text>
-            <text x="570" y="43" text-anchor="middle" font-size="8" fill="#475569">Exemples : COUNT(), SUM(), AVG(), MIN(), MAX()</text>
-            <g transform="translate(420, 52)">
-              <rect x="0" y="0" width="90" height="66" rx="4" fill="#ffffff" stroke="#86efac"/>
-              <text x="45" y="18" text-anchor="middle" font-size="8.5" fill="#1e293b">2450.000 DT</text>
-              <text x="45" y="38" text-anchor="middle" font-size="8.5" fill="#1e293b">45.500 DT</text>
-              <text x="45" y="58" text-anchor="middle" font-size="8.5" fill="#1e293b">165.000 DT</text>
-              <path d="M 95 14 L 140 33" stroke="#15803d" stroke-width="1.5"/>
-              <path d="M 95 33 L 140 33" stroke="#15803d" stroke-width="1.5"/>
-              <path d="M 95 52 L 140 33" stroke="#15803d" stroke-width="1.5"/>
-              <polygon points="144,33 138,29 138,37" fill="#15803d"/>
-              <rect x="146" y="12" width="140" height="42" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
-              <text x="216" y="28" text-anchor="middle" font-size="8.5" font-weight="700" fill="#15803d">AVG(prixUnit)</text>
-              <text x="216" y="44" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">727.313 DT</text>
-            </g>
-            <text x="570" y="133" text-anchor="middle" font-size="8.5" font-weight="600" fill="#166534">Résultat : N lignes condensées en 1 SEULE valeur de synthèse</text>
-          </svg>
+          <svg viewBox="0 0 820 228" width="100%" height="228" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Différence entre fonctions de dates ligne par ligne et fonctions d'agrégation">
+    <!-- DATES -->
+    <rect x="6" y="8" width="398" height="212" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <text x="205" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#1d4ed8">DATES (ligne/ligne) — YEAR()</text>
+
+    <g transform="translate(20, 56)">
+      <rect x="0" y="0" width="152" height="32" rx="4" fill="#ffffff" stroke="#bfdbfe"/>
+      <text x="76" y="22" text-anchor="middle" font-size="14" fill="#1e293b">2025-11-10</text>
+      <line x1="158" y1="16" x2="196" y2="16" stroke="#1d4ed8" stroke-width="2"/>
+      <polygon points="202,16 193,10 193,22" fill="#1d4ed8"/>
+      <rect x="206" y="0" width="164" height="32" rx="4" fill="#dbeafe" stroke="#60a5fa"/>
+      <text x="288" y="22" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1e40af">2025</text>
+
+      <rect x="0" y="44" width="152" height="32" rx="4" fill="#ffffff" stroke="#bfdbfe"/>
+      <text x="76" y="66" text-anchor="middle" font-size="14" fill="#1e293b">2026-01-15</text>
+      <line x1="158" y1="60" x2="196" y2="60" stroke="#1d4ed8" stroke-width="2"/>
+      <polygon points="202,60 193,54 193,66" fill="#1d4ed8"/>
+      <rect x="206" y="44" width="164" height="32" rx="4" fill="#dbeafe" stroke="#60a5fa"/>
+      <text x="288" y="66" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1e40af">2026</text>
+
+      <rect x="0" y="88" width="152" height="32" rx="4" fill="#ffffff" stroke="#bfdbfe"/>
+      <text x="76" y="110" text-anchor="middle" font-size="14" fill="#1e293b">2026-02-04</text>
+      <line x1="158" y1="104" x2="196" y2="104" stroke="#1d4ed8" stroke-width="2"/>
+      <polygon points="202,104 193,98 193,110" fill="#1d4ed8"/>
+      <rect x="206" y="88" width="164" height="32" rx="4" fill="#dbeafe" stroke="#60a5fa"/>
+      <text x="288" y="110" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1e40af">2026</text>
+    </g>
+    <text x="205" y="202" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e40af">N lignes → N valeurs en sortie</text>
+
+    <!-- AGRÉGATION -->
+    <rect x="416" y="8" width="398" height="212" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+    <text x="615" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#15803d">AGRÉGATION (globale) — AVG()</text>
+
+    <g transform="translate(432, 56)">
+      <rect x="0" y="0" width="142" height="32" rx="4" fill="#ffffff" stroke="#bbf7d0"/>
+      <text x="71" y="22" text-anchor="middle" font-size="14" fill="#1e293b">1200.000 DT</text>
+      <rect x="0" y="44" width="142" height="32" rx="4" fill="#ffffff" stroke="#bbf7d0"/>
+      <text x="71" y="66" text-anchor="middle" font-size="14" fill="#1e293b">450.000 DT</text>
+      <rect x="0" y="88" width="142" height="32" rx="4" fill="#ffffff" stroke="#bbf7d0"/>
+      <text x="71" y="110" text-anchor="middle" font-size="14" fill="#1e293b">531.940 DT</text>
+
+      <path d="M 146 16 L 194 60" stroke="#15803d" stroke-width="2"/>
+      <path d="M 146 60 L 194 60" stroke="#15803d" stroke-width="2"/>
+      <path d="M 146 104 L 194 60" stroke="#15803d" stroke-width="2"/>
+      <polygon points="200,60 190,53 190,67" fill="#15803d"/>
+
+      <rect x="204" y="26" width="164" height="68" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+      <text x="286" y="54" text-anchor="middle" font-size="14.5" font-weight="700" fill="#15803d">AVG(prixUnit)</text>
+      <text x="286" y="79" text-anchor="middle" font-size="16" font-weight="700" fill="#166534">727.313 DT</text>
+    </g>
+    <text x="615" y="202" text-anchor="middle" font-size="13.5" font-weight="700" fill="#166534">N lignes → 1 SEULE valeur</text>
+  </svg>
           <div class="diagram-caption">Figure 7.1 — Transformation ligne par ligne (dates) versus calcul global (agrégation).</div>
         </div>
         <table>
@@ -275,55 +207,6 @@
         <li><strong>Prix moyen, minimum et maximum :</strong> Afficher en une seule requête le prix moyen (alias <code>Prix_Moyen</code>), le prix minimum (alias <code>Prix_Min</code>) et le prix maximum (alias <code>Prix_Max</code>) des produits du catalogue.</li>
         <li><strong>Stock total et valeur :</strong> Afficher le nombre total d'articles en entrepôt (alias <code>Total_Unites</code>) et la valeur financière totale du stock (alias <code>Valeur_Totale_DT</code>).</li>
       </ol>
-      <div class="solution">
-        <span class="solution-label">Corrigé — Les 8 requêtes (Dates et Agrégation globale)</span>
-        <pre class="sql-block"><span class="cm">-- 1. Année et mois d'inscription (6 lignes : Sami 2025/9, Ines 2025/10,</span>
-<span class="cm">--    Mehdi 2025/11, Aya 2026/1, Yassine 2026/2, Nour 2026/3)</span>
-<span class="kw">SELECT</span> nom, prenom,
-       <span class="kw">YEAR</span>(dateInscr) <span class="kw">AS</span> Annee_Inscr,
-       <span class="kw">MONTH</span>(dateInscr) <span class="kw">AS</span> Mois_Inscr
-<span class="kw">FROM</span> Client;
-
-<span class="cm">-- 2. Commandes de février 2026 (2 lignes : n° 2 du 05/02, n° 3 du 14/02)</span>
-<span class="kw">SELECT</span> *
-<span class="kw">FROM</span> Commande
-<span class="kw">WHERE</span> <span class="kw">MONTH</span>(dateCmd) = 2 <span class="kw">AND</span> <span class="kw">YEAR</span>(dateCmd) = 2026;
-
-<span class="cm">-- 3. Ancienneté au 30 avril 2026, date figée (Sami 230 j, Ines 209 j,</span>
-<span class="cm">--    Mehdi 161 j, Aya 105 j, Yassine 81 j, Nour 51 j)</span>
-<span class="cm">--    Au quotidien : DATEDIFF(DATE(NOW()), dateInscr)</span>
-<span class="kw">SELECT</span> nom, prenom, dateInscr,
-       <span class="kw">DATEDIFF</span>(<span class="str">'2026-04-30'</span>, dateInscr) <span class="kw">AS</span> Anciennete_Jours
-<span class="kw">FROM</span> Client;
-
-<span class="cm">-- 4. Date limite de retour, 7 jours après chaque commande</span>
-<span class="cm">--    (n° 1 : 27/01, n° 2 : 12/02, n° 3 : 21/02,</span>
-<span class="cm">--     n° 4 : 09/03, n° 5 : 25/03, n° 6 : 11/04/2026)</span>
-<span class="kw">SELECT</span> numCmd, dateCmd,
-       <span class="kw">ADDDATE</span>(dateCmd, <span class="kw">INTERVAL</span> 7 <span class="kw">DAY</span>) <span class="kw">AS</span> Date_Limite_Retour
-<span class="kw">FROM</span> Commande;
-
-<span class="cm">-- 5. Nombre total de clients (6)</span>
-<span class="kw">SELECT</span> <span class="kw">COUNT</span>(*) <span class="kw">AS</span> Nb_Clients
-<span class="kw">FROM</span> Client;
-
-<span class="cm">-- 6. Nombre de téléphones renseignés (5 : Aya Mansouri a tel = NULL)</span>
-<span class="kw">SELECT</span> <span class="kw">COUNT</span>(tel) <span class="kw">AS</span> Nb_Avec_Tel
-<span class="kw">FROM</span> Client;
-
-<span class="cm">-- 7. Prix moyen 727.313 DT (5818.500 / 8), minimum 38.000 DT (P06 Clé USB),</span>
-<span class="cm">--    maximum 2450.000 DT (P01 Lenovo)</span>
-<span class="kw">SELECT</span> <span class="kw">AVG</span>(prixUnit) <span class="kw">AS</span> Prix_Moyen,
-       <span class="kw">MIN</span>(prixUnit) <span class="kw">AS</span> Prix_Min,
-       <span class="kw">MAX</span>(prixUnit) <span class="kw">AS</span> Prix_Max
-<span class="kw">FROM</span> Produit;
-
-<span class="cm">-- 8. Stock total 96 unités, valeur totale 44432.500 DT</span>
-<span class="kw">SELECT</span> <span class="kw">SUM</span>(qteStock) <span class="kw">AS</span> Total_Unites,
-       <span class="kw">SUM</span>(prixUnit * qteStock) <span class="kw">AS</span> Valeur_Totale_DT
-<span class="kw">FROM</span> Produit;
-        </pre>
-      </div>
     </section>
 
     <!-- PHASE 4 -->
@@ -336,10 +219,6 @@
         <h3>Piège 1 — Différence entre COUNT(*) et COUNT(tel)</h3>
         <p>Sur la table <code>Client</code>, <code>SELECT COUNT(*) FROM Client;</code> renvoie <strong>6</strong>, alors que <code>SELECT COUNT(tel) FROM Client;</code> renvoie <strong>5</strong>. Pourquoi ces deux comptages donnent-ils un résultat différent ?</p>
         <div class="answer-lines"><div class="answer-line"></div></div>
-        <div class="solution">
-          <span class="solution-label">Corrigé — Piège 1</span>
-          Aya Mansouri a <code>tel = NULL</code>. <code>COUNT(*)</code> compte toutes les lignes de la table (6 clients), tandis que <code>COUNT(tel)</code> ignore les lignes où <code>tel</code> vaut <code>NULL</code> (5 téléphones renseignés).
-        </div>
       </div>
       <div class="trap-card">
         <h3>Piège 2 — Résultat négatif avec DATEDIFF</h3>
@@ -347,10 +226,6 @@
         </pre>
         <p><strong>Question :</strong> Pourquoi cette requête affiche-t-elle des nombres négatifs ? Comment la corrigez-vous ?</p>
         <div class="answer-lines"><div class="answer-line"></div></div>
-        <div class="solution">
-          <span class="solution-label">Corrigé — Piège 2</span>
-          <code>DATEDIFF(d1, d2)</code> calcule toujours <code>d1 - d2</code>. Si la date ancienne est placée en premier, le résultat est négatif. Inversez les arguments : <code>DATEDIFF(DATE(NOW()), dateInscr)</code> — ou, à date figée, <code>DATEDIFF('2026-04-30', dateInscr)</code>.
-        </div>
       </div>
       <div class="trap-card">
         <h3>Piège 3 — Fonction d'agrégation dans WHERE</h3>
@@ -361,13 +236,6 @@
         </pre>
         <p><strong>Question :</strong> MariaDB rejette cette requête (<code>Invalid use of group function</code>). Pourquoi est-ce interdit dans <code>WHERE</code>, et comment obtenez-vous le produit le plus cher avec ce que vous connaissez déjà ?</p>
         <div class="answer-lines"><div class="answer-line"></div></div>
-        <div class="solution">
-          <span class="solution-label">Corrigé — Piège 3</span>
-          La clause <code>WHERE</code> filtre ligne par ligne <em>avant</em> le calcul des agrégations : elle ne peut contenir ni <code>MAX</code>, ni <code>MIN</code>, ni <code>AVG</code>, ni <code>SUM</code>, ni <code>COUNT</code>.<br>
-          <strong>Solution avec la séance 6 :</strong> triez par prix décroissant et gardez la première ligne :<br>
-          <code>SELECT designation, prixUnit FROM Produit ORDER BY prixUnit DESC LIMIT 1;</code> — vous obtenez le Lenovo <code>P01</code> à <code>2450.000 DT</code>.<br>
-          <em>Une autre écriture, par sous-requête non corrélée, sera présentée en séance 9.</em>
-        </div>
       </div>
     </section>
 
@@ -387,33 +255,6 @@
       <div class="answer-lines">
         <div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div>
       </div>
-      <div class="solution">
-        <span class="solution-label">Corrigé — Requêtes en autonomie</span>
-        <pre class="sql-block"><span class="cm">-- 1. Prix moyen des ordinateurs : (2450.000 + 1890.000) / 2 = 2170.000 DT</span>
-<span class="kw">SELECT</span> <span class="kw">AVG</span>(prixUnit) <span class="kw">AS</span> Prix_Moyen_PC
-<span class="kw">FROM</span> Produit
-<span class="kw">WHERE</span> categorie = <span class="str">'Ordinateur'</span>;
-
-<span class="cm">-- 2. Première commande le 20/01/2026, dernière le 04/04/2026</span>
-<span class="kw">SELECT</span> <span class="kw">MIN</span>(dateCmd) <span class="kw">AS</span> Premiere_Cmd,
-       <span class="kw">MAX</span>(dateCmd) <span class="kw">AS</span> Derniere_Cmd
-<span class="kw">FROM</span> Commande;
-
-<span class="cm">-- 3. Clients de Tunis (2 : Ines Trabelsi, Nour Bouazizi)</span>
-<span class="kw">SELECT</span> <span class="kw">COUNT</span>(*) <span class="kw">AS</span> Nb_Clients_Tunis
-<span class="kw">FROM</span> Client
-<span class="kw">WHERE</span> ville = <span class="str">'Tunis'</span>;
-
-<span class="cm">--    Villes différentes (4 : Sousse, Tunis, Sfax, Monastir)</span>
-<span class="kw">SELECT</span> <span class="kw">COUNT</span>(<span class="kw">DISTINCT</span> ville) <span class="kw">AS</span> Nb_Villes
-<span class="kw">FROM</span> Client;
-
-<span class="cm">-- 4. Jour du mois des commandes de février 2026 (n° 2 : jour 5, n° 3 : jour 14)</span>
-<span class="kw">SELECT</span> numCmd, dateCmd, <span class="kw">DAY</span>(dateCmd) <span class="kw">AS</span> Jour_Cmd
-<span class="kw">FROM</span> Commande
-<span class="kw">WHERE</span> <span class="kw">MONTH</span>(dateCmd) = 2 <span class="kw">AND</span> <span class="kw">YEAR</span>(dateCmd) = 2026;
-        </pre>
-      </div>
     </section>
 
     <!-- PHASE 6 -->
@@ -424,27 +265,21 @@
       </h2>
       <div class="quiz-item">
         <strong>1. Sens de DATEDIFF :</strong> Que renvoie <code>DATEDIFF('2026-04-30', '2026-04-01')</code> ? Et si vous inversez les deux dates ?
-        <div class="quiz-answer">Réponse : 29 jours. Dans l'autre sens, -30 : DATEDIFF(d1, d2) calcule d1 - d2, mettez la date la plus récente en premier.</div>
       </div>
       <div class="quiz-item">
         <strong>2. Agrégation et NULL :</strong> Si une table contient 4 notes : <code>10</code>, <code>14</code>, <code>18</code> et <code>NULL</code>, que renvoie <code>AVG(note)</code> : <code>10.5</code> ou <code>14</code> ?
-        <div class="quiz-answer">Réponse : 14 — AVG ignore la valeur NULL et divise la somme (42) par 3, pas par 4.</div>
       </div>
       <div class="quiz-item">
         <strong>3. Ensemble vide :</strong> Que renvoient <code>COUNT(*)</code>, <code>SUM(prixUnit)</code> et <code>AVG(prixUnit)</code> si le <code>WHERE</code> ne retient aucune ligne ?
-        <div class="quiz-answer">Réponse : COUNT(*) renvoie 0, mais SUM et AVG renvoient NULL (il n'y a rien à additionner ni à moyenner).</div>
       </div>
       <div class="quiz-item">
         <strong>4. Date du jour :</strong> Quelle expression donne l'ancienneté d'un client aujourd'hui, et pourquoi ne suffit-il pas d'écrire <code>NOW()</code> seul dans <code>DATEDIFF</code> ?
-        <div class="quiz-answer">Réponse : DATEDIFF(DATE(NOW()), dateInscr). NOW() contient aussi l'heure ; DATE(...) n'en garde que la date, comme dateInscr.</div>
       </div>
       <div class="quiz-item">
         <strong>5. Alias :</strong> Pouvez-vous utiliser un alias défini dans <code>SELECT</code> (ex. <code>Anciennete_Jours</code>) dans <code>ORDER BY</code> ? Et dans <code>WHERE</code> ?
-        <div class="quiz-answer">Réponse : Oui dans ORDER BY (exécuté après SELECT), mais non dans WHERE (exécuté avant : répétez le calcul dans WHERE).</div>
       </div>
       <div class="quiz-item">
         <strong>6. Transition vers la séance 8 :</strong> Aujourd'hui, <code>SELECT COUNT(*) FROM Produit;</code> donne le nombre total de produits (8). Que vous manque-t-il pour afficher le nombre de produits <em>par catégorie</em> en une seule requête ?
-        <div class="quiz-answer">Réponse : La clause GROUP BY (objet de la séance 8).</div>
       </div>
     </section>
 

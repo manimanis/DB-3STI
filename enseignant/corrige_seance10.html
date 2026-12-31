@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Version Enseignant — Séance 10 — Évaluation Pratique de Synthèse : Bases de Données (3e Info)</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="style_enseignant.css">
+</head>
+<body class="teacher-authenticated show-solutions enseignant-mirror">
+
+  <div class="toolbar no-print">
+    <div class="toolbar-left">
+      <a class="btn btn-back" href="index.html">← Sommaire enseignant</a>
+      <span class="toolbar-badge">Corrigé séance</span>
+      <span class="toolbar-title">Séance 10 (Sujet A) (Version enseignant)</span>
+    </div>
+    <div class="toolbar-actions">
+      <a class="btn btn-light" href="corrige_seance09.html">← S9</a>
+      <a class="btn btn-light" href="corrige_seance10_sujet_b.html">S10B →</a>
+      <a class="btn btn-light" href="../seance10.html">Sujet élève</a>
+      <button class="btn btn-print" type="button" onclick="window.print()">🖨 Imprimer / PDF (A4)</button>
+    </div>
+  </div>
+
+  <main class="container a4-mirror" id="s10a">
+
+
+    <!-- En-tête -->
+    <header class="sheet-header">
+      <div class="meta-row">
+        <span>3e Année Sciences de l'Informatique (STI)</span>
+        <span>Devoir de Synthèse / TP Noté — Durée : 2 heures</span>
+      
+        <span class="badge-enseignant-inline">Version Enseignant — Corrigé</span>
+      </div>
+      <h1>Évaluation Pratique — Bases de Données : Club Sportif « FitZone »</h1>
+      <p class="subtitle">Compétences évaluées : Modélisation relationnelle, LDD (CREATE / ALTER), LMD (INSERT / UPDATE / DELETE), fonctions de dates et d'agrégation du programme, GROUP BY / HAVING et jointures implicites via WHERE.</p>
+    </header>
+
+    <!-- Cartouche élève -->
+    <div class="student-box">
+      <div><strong>Nom &amp; Prénom :</strong> ......................................................</div>
+      <div><strong>Classe :</strong> 3e Info ......</div>
+      <div class="note-box">Note : .......... / 20</div>
+    </div>
+
+    <!-- CONTEXTE : aucun schéma complet avant la modélisation de la Partie 1 -->
+    <div class="context-box">
+      <strong>Présentation du domaine — Club Sportif « FitZone » :</strong><br>
+      Le complexe sportif <strong>FitZone</strong> souhaite informatiser la gestion de ses <strong>coachs</strong>, de ses <strong>activités sportives</strong>, de ses <strong>adhérents</strong> et de leurs <strong>inscriptions</strong> selon les règles de gestion suivantes :
+      <ul style="margin:6px 0 0; padding-left:20px;">
+        <li>Chaque <strong>Coach</strong> possède un identifiant numérique auto-incrémenté (<code>idCoach</code>), un nom (<code>nom</code>), un prénom (<code>prenom</code>), une spécialité (<code>specialite</code>) et un numéro de téléphone (<code>tel</code>).</li>
+        <li>Chaque <strong>Activité</strong> est identifiée par un code (<code>codeAct</code>, ex. <code>ACT01</code>), possède un libellé (<code>libelle</code>), une salle (<code>salle</code>), un niveau (<code>niveau</code> : <code>'Débutant'</code>, <code>'Intermédiaire'</code> ou <code>'Avancé'</code>) et un tarif par séance en DT (<code>tarifSeance</code>). Un coach peut encadrer <em>plusieurs</em> activités, mais chaque activité est encadrée par <em>un seul</em> coach.</li>
+        <li>Chaque <strong>Adhérent</strong> est identifié par un numéro auto-incrémenté (<code>idAdh</code>) et décrit par son nom (<code>nom</code>), son prénom (<code>prenom</code>), sa ville (<code>ville</code>), son téléphone (<code>tel</code>, facultatif), sa date de naissance (<code>dateNaiss</code>) et sa date d'inscription au club (<code>dateInscr</code>).</li>
+        <li>Un adhérent peut s'inscrire à <em>plusieurs</em> activités, et une même activité accueille <em>plusieurs</em> adhérents. Chaque <strong>Inscription</strong> possède son propre numéro auto-incrémenté (<code>numInscr</code>) et précise la date de début (<code>dateDebut</code>) et le nombre de séances réservées (<code>nbSeances</code>). Un même adhérent peut se <strong>réinscrire à la même activité un autre jour</strong>, mais pas deux fois le même jour.</li>
+      </ul>
+    </div>
+
+    <div class="info-box">
+      <strong>État de départ et déroulement :</strong> Vous partez d'une <strong>base vide</strong> que vous créez en Partie 2 et que vous commencez à remplir en Partie 3. Le script de <strong>données complémentaires</strong> ne doit être importé qu'<strong>au début de la Partie 4</strong>, sur consigne de l'enseignant : il complète alors le jeu de données sans recréer les tables et sans dupliquer les lignes saisies en Partie 3. N'importez aucun script avant la Partie 4.
+    </div>
+
+    <!-- PARTIE 1 -->
+    <section class="phase">
+      <h2>
+        <span>Partie 1 : Modélisation Relationnelle</span>
+      </h2>
+
+      <ol class="questions">
+        <li>
+          Précisez le type de lien (<code>1-N</code> ou <code>N-N</code>) entre <strong>Coach</strong> et <strong>Activité</strong>, puis entre <strong>Adhérent</strong> et <strong>Activité</strong>. Justifiez brièvement.
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>
+          Un stagiaire propose d'ajouter la colonne <code>age</code> dans la table <code>Adherent</code> en plus de <code>dateNaiss</code>, et de fusionner <code>nom</code> et <code>prenom</code> dans un seul champ <code>nomComplet</code>. Quelle erreur de conception commet-il dans chacun des deux cas ?
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>
+          Écrivez la <strong>représentation textuelle complète</strong> des <strong>4 tables</strong> de la base <code>fitzone_db</code> (<code>Coach</code>, <code>Activite</code>, <code>Adherent</code>, <code>Inscription</code>) en soulignant les clés primaires (<code><u>clé</u></code>) et en faisant suivre les clés étrangères du symbole <code>#</code> (<code>clé#</code>). Précisez aussi la contrainte qui interdit deux inscriptions du même adhérent à la même activité le même jour, tout en autorisant une réinscription un autre jour.
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>
+          Dans quel ordre doit-on créer ces 4 tables en SQL pour respecter l'intégrité référentielle ?
+          <div class="answer-lines"><div class="answer-line"></div></div>
+        </li>
+      </ol>
+
+    
+      <div class="solution">
+        <span class="solution-label">Corrigé — Partie 1 (4 pts)</span>
+        <p><strong>1. Types de liens (1 pt) :</strong><br>
+          • <code>Coach</code> — <code>Activite</code> : <strong>1-N</strong> (un coach encadre plusieurs activités, une activité a un seul coach).<br>
+          • <code>Adherent</code> — <code>Activite</code> : <strong>N-N</strong> (un adhérent peut s'inscrire à plusieurs activités, et réciproquement), d'où la table d'association <code>Inscription</code>.
+        </p>
+        <p><strong>2. Erreurs de conception (1 pt) :</strong><br>
+          • <code>age</code> est un <strong>attribut calculé (dérivé)</strong> à partir de <code>dateNaiss</code> : il deviendrait vite obsolète.<br>
+          • <code>nomComplet</code> viole la règle d'<strong>atomicité</strong> (attribut composé qui empêche de trier ou filtrer facilement par nom de famille).
+        </p>
+        <p><strong>3. Modèle relationnel (1,5 pt) :</strong></p>
+        <div class="schema-list">
+          <strong>Coach</strong> (<span class="pk"><u>idCoach</u></span>, nom, prenom, specialite, tel)<br>
+          <strong>Activite</strong> (<span class="pk"><u>codeAct</u></span>, libelle, salle, niveau, tarifSeance, <span class="fk">idCoach#</span>)<br>
+          <strong>Adherent</strong> (<span class="pk"><u>idAdh</u></span>, nom, prenom, ville, tel, dateNaiss, dateInscr)<br>
+          <strong>Inscription</strong> (<span class="pk"><u>numInscr</u></span>, <span class="fk">idAdh#</span>, <span class="fk">codeAct#</span>, dateDebut, nbSeances)<br>
+          avec <code>UNIQUE (idAdh, codeAct, dateDebut)</code> : la clé d'association est ici l'identifiant propre <code>numInscr</code> (et non la paire de clés étrangères), car une réinscription à la même activité un autre jour doit rester possible ; l'unicité du triplet interdit le doublon le même jour.
+        </div>
+        <p style="margin-bottom:0;"><strong>4. Ordre de création (0,5 pt) :</strong> <code>Coach</code> et <code>Adherent</code> d'abord (tables mères indépendantes), puis <code>Activite</code> (référence <code>Coach</code>), et enfin <code>Inscription</code> (référence <code>Adherent</code> et <code>Activite</code>).</p>
+      </div>
+    </section>
+
+    <!-- PARTIE 2 -->
+    <section class="phase page-break">
+      <h2>
+        <span>Partie 2 : Langage de Définition de Données (LDD)</span>
+      </h2>
+
+      <div class="info-box">
+        <strong>Point de départ :</strong> base vide. Vous créez la base et les 4 tables ; elles restent vides jusqu'à la Partie 3.
+      </div>
+
+      <ol class="questions">
+        <li>
+          Créez la base de données <code>fitzone_db</code> (après suppression si elle existe déjà) et sélectionnez-la.
+        </li>
+        <li>
+          Créez les tables mères <code>Coach</code> et <code>Adherent</code> :
+          <ul>
+            <li><code>Coach</code> : <code>idCoach</code> (entier auto-incrémenté, PK), <code>nom</code> (VARCHAR 40, obligatoire), <code>prenom</code> (VARCHAR 40, obligatoire), <code>specialite</code> (VARCHAR 30, obligatoire), <code>tel</code> (VARCHAR 20, obligatoire et <strong>unique</strong>).</li>
+            <li><code>Adherent</code> : <code>idAdh</code> (entier auto-incrémenté, PK), <code>nom</code> (VARCHAR 40, obligatoire), <code>prenom</code> (VARCHAR 40, obligatoire), <code>ville</code> (VARCHAR 30, obligatoire), <code>tel</code> (VARCHAR 20, facultatif), <code>dateNaiss</code> (DATE, obligatoire), <code>dateInscr</code> (DATE, obligatoire).</li>
+          </ul>
+        </li>
+        <li>
+          Créez la table <code>Activite</code> : <code>codeAct</code> (VARCHAR 10, PK), <code>libelle</code> (VARCHAR 50, obligatoire), <code>salle</code> (VARCHAR 20, obligatoire), <code>niveau</code> (<code>ENUM('Débutant','Intermédiaire','Avancé')</code>, obligatoire), <code>tarifSeance</code> (DECIMAL(8,3), obligatoire et <strong>strictement positif</strong>), <code>idCoach</code> (clé étrangère vers <code>Coach</code> avec <code>ON DELETE RESTRICT</code> et <code>ON UPDATE CASCADE</code>).
+        </li>
+        <li>
+          Créez la table <code>Inscription</code> : <code>numInscr</code> (entier auto-incrémenté, PK), <code>idAdh</code>, <code>codeAct</code>, <code>dateDebut</code> (DATE, obligatoire), <code>nbSeances</code> (INT, obligatoire, valeur par défaut <code>1</code>, compris entre <code>1</code> et <code>48</code> inclus). Déclarez la contrainte <code>UNIQUE (idAdh, codeAct, dateDebut)</code> et les <strong>deux clés étrangères</strong> (avec <code>ON DELETE CASCADE</code> côté <code>Adherent</code> et <code>ON DELETE RESTRICT</code> côté <code>Activite</code>, <code>ON UPDATE CASCADE</code> des deux côtés).
+        </li>
+        <li>
+          <strong>Évolution de structure (<code>ALTER TABLE</code>) :</strong>
+          <ul>
+            <li>Ajoutez à la table <code>Adherent</code> une colonne <code>email</code> (<code>VARCHAR(80)</code>, facultative et unique).</li>
+            <li>Agrandissez la colonne <code>salle</code> de la table <code>Activite</code> à <code>VARCHAR(35)</code> (toujours obligatoire).</li>
+          </ul>
+        </li>
+      </ol>
+
+      <div class="answer-lines">
+        <div class="answer-line"></div>
+        <div class="answer-line"></div>
+        <div class="answer-line"></div>
+        <div class="answer-line"></div>
+      </div>
+
+    
+      <div class="solution">
+        <span class="solution-label">Corrigé — Partie 2 : Script LDD complet (5 pts)</span>
+        <pre class="sql-block"><span class="cm">-- 1. Base de données (0,5 pt)</span>
+<span class="kw">DROP DATABASE IF EXISTS</span> fitzone_db;
+<span class="kw">CREATE DATABASE</span> fitzone_db <span class="kw">CHARACTER SET</span> utf8mb4 <span class="kw">COLLATE</span> utf8mb4_unicode_ci;
+<span class="kw">USE</span> fitzone_db;
+
+<span class="cm">-- 2. Tables mères Coach et Adherent (1 pt)</span>
+<span class="kw">CREATE TABLE</span> Coach (
+    idCoach    <span class="ty">INT</span> <span class="kw">AUTO_INCREMENT</span>,
+    nom        <span class="ty">VARCHAR(40)</span> <span class="kw">NOT NULL</span>,
+    prenom     <span class="ty">VARCHAR(40)</span> <span class="kw">NOT NULL</span>,
+    specialite <span class="ty">VARCHAR(30)</span> <span class="kw">NOT NULL</span>,
+    tel        <span class="ty">VARCHAR(20)</span> <span class="kw">NOT NULL</span>,
+    <span class="kw">CONSTRAINT</span> pk_coach     <span class="kw">PRIMARY KEY</span> (idCoach),
+    <span class="kw">CONSTRAINT</span> uq_coach_tel <span class="kw">UNIQUE</span> (tel)
+);
+
+<span class="kw">CREATE TABLE</span> Adherent (
+    idAdh     <span class="ty">INT</span> <span class="kw">AUTO_INCREMENT</span>,
+    nom       <span class="ty">VARCHAR(40)</span> <span class="kw">NOT NULL</span>,
+    prenom    <span class="ty">VARCHAR(40)</span> <span class="kw">NOT NULL</span>,
+    ville     <span class="ty">VARCHAR(30)</span> <span class="kw">NOT NULL</span>,
+    tel       <span class="ty">VARCHAR(20)</span> <span class="kw">NULL</span>,
+    dateNaiss <span class="ty">DATE</span>        <span class="kw">NOT NULL</span>,
+    dateInscr <span class="ty">DATE</span>        <span class="kw">NOT NULL</span>,
+    <span class="kw">CONSTRAINT</span> pk_adherent <span class="kw">PRIMARY KEY</span> (idAdh)
+);
+
+<span class="cm">-- 3. Table Activite (1,5 pt)</span>
+<span class="kw">CREATE TABLE</span> Activite (
+    codeAct     <span class="ty">VARCHAR(10)</span>,
+    libelle     <span class="ty">VARCHAR(50)</span>  <span class="kw">NOT NULL</span>,
+    salle       <span class="ty">VARCHAR(20)</span>  <span class="kw">NOT NULL</span>,
+    niveau      <span class="ty">ENUM('Débutant','Intermédiaire','Avancé')</span> <span class="kw">NOT NULL</span>,
+    tarifSeance <span class="ty">DECIMAL(8,3)</span> <span class="kw">NOT NULL</span>,
+    idCoach     <span class="ty">INT</span>          <span class="kw">NOT NULL</span>,
+    <span class="kw">CONSTRAINT</span> pk_activite    <span class="kw">PRIMARY KEY</span> (codeAct),
+    <span class="kw">CONSTRAINT</span> chk_tarif      <span class="kw">CHECK</span> (tarifSeance &gt; 0),
+    <span class="kw">CONSTRAINT</span> fk_act_coach   <span class="kw">FOREIGN KEY</span> (idCoach)
+        <span class="kw">REFERENCES</span> Coach(idCoach)
+        <span class="kw">ON DELETE RESTRICT ON UPDATE CASCADE</span>
+);
+
+<span class="cm">-- 4. Table d'association Inscription (1 pt)</span>
+<span class="kw">CREATE TABLE</span> Inscription (
+    numInscr  <span class="ty">INT</span> <span class="kw">AUTO_INCREMENT</span>,
+    idAdh     <span class="ty">INT</span>         <span class="kw">NOT NULL</span>,
+    codeAct   <span class="ty">VARCHAR(10)</span> <span class="kw">NOT NULL</span>,
+    dateDebut <span class="ty">DATE</span>        <span class="kw">NOT NULL</span>,
+    nbSeances <span class="ty">INT</span>         <span class="kw">NOT NULL DEFAULT</span> 1,
+    <span class="kw">CONSTRAINT</span> pk_inscr       <span class="kw">PRIMARY KEY</span> (numInscr),
+    <span class="kw">CONSTRAINT</span> uq_inscr       <span class="kw">UNIQUE</span> (idAdh, codeAct, dateDebut),
+    <span class="kw">CONSTRAINT</span> chk_nb_seances <span class="kw">CHECK</span> (nbSeances <span class="kw">BETWEEN</span> 1 <span class="kw">AND</span> 48),
+    <span class="kw">CONSTRAINT</span> fk_inscr_adh   <span class="kw">FOREIGN KEY</span> (idAdh)
+        <span class="kw">REFERENCES</span> Adherent(idAdh)
+        <span class="kw">ON DELETE CASCADE ON UPDATE CASCADE</span>,
+    <span class="kw">CONSTRAINT</span> fk_inscr_act   <span class="kw">FOREIGN KEY</span> (codeAct)
+        <span class="kw">REFERENCES</span> Activite(codeAct)
+        <span class="kw">ON DELETE RESTRICT ON UPDATE CASCADE</span>
+);
+
+<span class="cm">-- 5. Évolutions ALTER TABLE (1 pt)</span>
+<span class="kw">ALTER TABLE</span> Adherent <span class="kw">ADD</span> email <span class="ty">VARCHAR(80)</span> <span class="kw">NULL UNIQUE</span>;
+<span class="kw">ALTER TABLE</span> Activite <span class="kw">MODIFY</span> salle <span class="ty">VARCHAR(35)</span> <span class="kw">NOT NULL</span>;</pre>
+      </div>
+    </section>
+
+    <!-- PARTIE 3 -->
+    <section class="phase">
+      <h2>
+        <span>Partie 3 : Langage de Manipulation de Données (LMD)</span>
+      </h2>
+
+      <div class="info-box">
+        <strong>Consigne :</strong> Les tables sont encore vides. Exécutez les requêtes ci-dessous <strong>dans l'ordre</strong> : ce sont elles qui remplissent la base. Les identifiants indiqués doivent être saisis tels quels, afin que les données complémentaires de la Partie 4 viennent ensuite s'ajouter sans doublon.
+      </div>
+
+      <ol class="questions">
+        <li>
+          <strong>Insertion (<code>INSERT INTO</code>) :</strong>
+          <ul>
+            <li>Insérez en une seule requête d'insertion multiple les deux coachs : <code>(1, 'Ben Youssef', 'Karim', 'Musculation', '22100200')</code> et <code>(2, 'Trabelsi', 'Leila', 'Cardio', '55300400')</code>.</li>
+            <li>Insérez l'adhérente <code>(6, 'Chaabane', 'Lina', 'Tunis', '50334455', '2009-07-19', '2026-04-25')</code> (nom, prénom, ville, téléphone, date de naissance, date d'inscription au club), puis l'activité <code>('ACT03', 'Spinning Cardio', 'Salle B', 'Intermédiaire', 18.000, 2)</code>.</li>
+            <li>Insérez enfin l'inscription de l'adhérente <code>6</code> à l'activité <code>ACT03</code>, débutant le <code>2026-05-02</code> pour <code>8</code> séances.</li>
+          </ul>
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>
+          <strong>Mise à jour (<code>UPDATE</code>) :</strong> Augmentez de <code>10%</code> le tarif par séance (<code>tarifSeance</code>) de toutes les activités se déroulant en <code>'Salle B'</code>, puis renseignez le nouveau téléphone <code>'52998877'</code> pour l'adhérente <code>Lina Chaabane</code> (<code>idAdh = 6</code>).
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>
+          <strong>Suppression (<code>DELETE</code>) :</strong> L'adhérente <code>6</code> annule son inscription à l'activité <code>'ACT03'</code> débutant le <code>2026-05-02</code> : supprimez cette inscription de la table <code>Inscription</code>. Prévoyez ensuite, <strong>sans l'exécuter</strong>, l'effet de la requête <code>DELETE FROM Adherent WHERE idAdh = 1;</code> une fois les données complémentaires de la Partie 4 importées : que deviendraient l'adhérent n°1 et ses inscriptions, et pourquoi ?
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+      </ol>
+
+    
+      <div class="solution">
+        <span class="solution-label">Corrigé — Partie 3 : LMD (3 pts)</span>
+        <pre class="sql-block"><span class="cm">-- 1. Insertions (1 pt) — tables mères avant tables filles</span>
+<span class="kw">INSERT INTO</span> Coach (idCoach, nom, prenom, specialite, tel) <span class="kw">VALUES</span>
+(1, <span class="str">'Ben Youssef'</span>, <span class="str">'Karim'</span>, <span class="str">'Musculation'</span>, <span class="str">'22100200'</span>),
+(2, <span class="str">'Trabelsi'</span>,    <span class="str">'Leila'</span>, <span class="str">'Cardio'</span>,      <span class="str">'55300400'</span>);
+
+<span class="kw">INSERT INTO</span> Adherent (idAdh, nom, prenom, ville, tel, dateNaiss, dateInscr)
+<span class="kw">VALUES</span> (6, <span class="str">'Chaabane'</span>, <span class="str">'Lina'</span>, <span class="str">'Tunis'</span>, <span class="str">'50334455'</span>, <span class="str">'2009-07-19'</span>, <span class="str">'2026-04-25'</span>);
+
+<span class="kw">INSERT INTO</span> Activite (codeAct, libelle, salle, niveau, tarifSeance, idCoach)
+<span class="kw">VALUES</span> (<span class="str">'ACT03'</span>, <span class="str">'Spinning Cardio'</span>, <span class="str">'Salle B'</span>, <span class="str">'Intermédiaire'</span>, 18.000, 2);
+
+<span class="kw">INSERT INTO</span> Inscription (idAdh, codeAct, dateDebut, nbSeances)
+<span class="kw">VALUES</span> (6, <span class="str">'ACT03'</span>, <span class="str">'2026-05-02'</span>, 8);
+
+<span class="cm">-- 2. Mises à jour (1 pt) — ACT03 passe de 18.000 à 19.800 DT</span>
+<span class="kw">UPDATE</span> Activite
+<span class="kw">SET</span> tarifSeance = tarifSeance * 1.10
+<span class="kw">WHERE</span> salle = <span class="str">'Salle B'</span>;
+
+<span class="kw">UPDATE</span> Adherent
+<span class="kw">SET</span> tel = <span class="str">'52998877'</span>
+<span class="kw">WHERE</span> idAdh = 6;
+
+<span class="cm">-- 3. Suppression ciblée (1 pt)</span>
+<span class="kw">DELETE FROM</span> Inscription
+<span class="kw">WHERE</span> idAdh = 6 <span class="kw">AND</span> codeAct = <span class="str">'ACT03'</span> <span class="kw">AND</span> dateDebut = <span class="str">'2026-05-02'</span>;</pre>
+        <p style="margin-bottom:0;"><strong>Effet prévu de <code>DELETE FROM Adherent WHERE idAdh = 1;</code> (à ne pas exécuter) :</strong> Grâce à la contrainte <code>ON DELETE CASCADE</code> définie sur <code>fk_inscr_adh</code>, l'adhérent n°1 serait supprimé <strong>ainsi qu'automatiquement toutes ses inscriptions</strong> dans la table <code>Inscription</code> (2 inscriptions dans le jeu de données de la Partie 4) ; les activités et les coachs ne seraient pas touchés.</p>
+      </div>
+    </section>
+
+    <!-- ETAT DE DEPART PARTIE 4 -->
+    <section class="phase page-break">
+      <h2>
+        <span>État de départ de la Partie 4 (fitzone_db)</span>
+      </h2>
+
+      <div class="info-box">
+        <strong>Import des données complémentaires :</strong> Sur consigne de l'enseignant, importez maintenant le script <code>seance10_sujet_a_fitzone.sql</code> (lien « Données complémentaires Partie 4 » en haut de page). Il ajoute uniquement les lignes manquantes : il ne recrée aucune table et ne duplique aucune ligne de la Partie 3. Après import, la base contient l'état ci-dessous : <code>Coach</code> 3 lignes, <code>Activite</code> 5 lignes, <code>Adherent</code> 6 lignes (colonne <code>email</code> ajoutée en Partie 2, encore à <code>NULL</code> pour tous), <code>Inscription</code> 9 lignes.
+      </div>
+
+      <div class="data-grid">
+        <div>
+          <strong>Table <code>Coach</code></strong>
+          <table>
+            <thead><tr><th>idCoach</th><th>nom</th><th>prenom</th><th>specialite</th><th>tel</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Ben Youssef</td><td>Karim</td><td>Musculation</td><td>22100200</td></tr>
+              <tr><td>2</td><td>Trabelsi</td><td>Leila</td><td>Cardio</td><td>55300400</td></tr>
+              <tr><td>3</td><td>Gharbi</td><td>Sami</td><td>Arts Martiaux</td><td>98500600</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <strong>Table <code>Activite</code></strong>
+          <table>
+            <thead><tr><th>codeAct</th><th>libelle</th><th>salle</th><th>niveau</th><th>tarifSeance</th><th>idCoach</th></tr></thead>
+            <tbody>
+              <tr><td>ACT01</td><td>CrossFit Intense</td><td>Salle A</td><td>Avancé</td><td>30.000</td><td>1</td></tr>
+              <tr><td>ACT02</td><td>Musculation Libre</td><td>Salle A</td><td>Débutant</td><td>20.000</td><td>1</td></tr>
+              <tr><td>ACT03</td><td>Spinning Cardio</td><td>Salle B</td><td>Intermédiaire</td><td>19.800</td><td>2</td></tr>
+              <tr><td>ACT04</td><td>Boxe Anglaise</td><td>Salle C</td><td>Intermédiaire</td><td>28.000</td><td>3</td></tr>
+              <tr><td>ACT05</td><td>Natation Fitness</td><td>Piscine</td><td>Débutant</td><td>35.000</td><td>2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="data-grid">
+        <div>
+          <strong>Table <code>Adherent</code></strong>
+          <table>
+            <thead><tr><th>idAdh</th><th>nom</th><th>prenom</th><th>ville</th><th>tel</th><th>dateNaiss</th><th>dateInscr</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Khelifi</td><td>Youssef</td><td>Sousse</td><td>22445566</td><td>2008-05-14</td><td>2024-09-15</td></tr>
+              <tr><td>2</td><td>Mansouri</td><td>Meriem</td><td>Tunis</td><td>55778899</td><td>2007-11-02</td><td>2025-01-20</td></tr>
+              <tr><td>3</td><td>Jaziri</td><td>Amine</td><td>Sousse</td><td><em>NULL</em></td><td>2009-02-20</td><td>2025-09-05</td></tr>
+              <tr><td>4</td><td>Bouazizi</td><td>Sarra</td><td>Monastir</td><td>98112233</td><td>2008-08-30</td><td>2024-11-10</td></tr>
+              <tr><td>5</td><td>Ben Ali</td><td>Rami</td><td>Sousse</td><td>29667788</td><td>2007-03-10</td><td>2025-03-12</td></tr>
+              <tr><td>6</td><td>Chaabane</td><td>Lina</td><td>Tunis</td><td>52998877</td><td>2009-07-19</td><td>2026-04-25</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <strong>Table <code>Inscription</code></strong>
+          <table>
+            <thead><tr><th>numInscr</th><th>idAdh</th><th>codeAct</th><th>dateDebut</th><th>nbSeances</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>1</td><td>ACT01</td><td>2026-01-10</td><td>12</td></tr>
+              <tr><td>2</td><td>1</td><td>ACT03</td><td>2026-02-05</td><td>8</td></tr>
+              <tr><td>3</td><td>2</td><td>ACT04</td><td>2026-01-18</td><td>24</td></tr>
+              <tr><td>4</td><td>3</td><td>ACT01</td><td>2026-02-12</td><td>4</td></tr>
+              <tr><td>5</td><td>3</td><td>ACT02</td><td>2026-03-01</td><td>12</td></tr>
+              <tr><td>6</td><td>4</td><td>ACT05</td><td>2026-03-15</td><td>8</td></tr>
+              <tr><td>7</td><td>5</td><td>ACT01</td><td>2026-04-02</td><td>16</td></tr>
+              <tr><td>8</td><td>5</td><td>ACT04</td><td>2026-04-10</td><td>8</td></tr>
+              <tr><td>9</td><td>6</td><td>ACT04</td><td>2026-05-12</td><td>8</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARTIE 4 -->
+    <section class="phase page-break">
+      <h2>
+        <span>Partie 4 : Interrogation de la Base (Requêtes SELECT)</span>
+      </h2>
+
+      <div class="info-box">
+        <strong>Rappel méthodologique :</strong> Toutes les jointures doivent être rédigées sous forme de <strong>jointures implicites dans la clause <code>WHERE</code></strong> (<code>FROM T1, T2 WHERE T1.pk = T2.fk</code>) avec des alias de tables si nécessaire. Pour les regroupements, regroupez par l'<strong>identifiant</strong> (accompagné des libellés affichés).
+      </div>
+
+      <ol class="questions">
+        <li>
+          <strong>Filtrage et <code>NULL</code> :</strong> Afficher l'identifiant, le nom et le prénom des adhérents habitant à <code>'Sousse'</code> qui n'ont pas renseigné de numéro de téléphone.
+          <div class="answer-lines"><div class="answer-line"></div></div>
+        </li>
+        <li>
+          <strong>Motifs et intervalles :</strong> Afficher le code, le libellé et le tarif par séance des activités dont le tarif est compris entre <code>25</code> et <code>35 DT</code> inclus et dont le libellé contient le mot <code>'Fitness'</code> ou <code>'Intense'</code>, triés par tarif décroissant.
+          <div class="answer-lines"><div class="answer-line"></div></div>
+        </li>
+        <li>
+          <strong>Fonctions de dates :</strong> Pour les adhérents inscrits au club en <code>2025</code>, afficher le nom, le prénom, l'année d'inscription au club (<code>YEAR(dateInscr)</code>, alias <code>Annee_Inscription</code>) et l'ancienneté en jours au <code>31 mai 2026</code> (alias <code>Anciennete_Jours</code>).
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>
+          <strong>Regroupement et <code>HAVING</code> :</strong> Afficher pour chaque ville le nombre d'adhérents inscrits (alias <code>Nb_Adherents</code>), en ne conservant que les villes qui comptent <strong>au moins 2 adhérents</strong>, triées par effectif décroissant.
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>
+          <strong>Jointure implicite (2 tables) :</strong> Afficher le libellé de chaque activité, sa salle, son niveau, son tarif par séance ainsi que le nom et le prénom du coach qui l'encadre, triés par nom de coach croissant.
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>
+          <strong>Jointure implicite (3 tables) et calcul :</strong> Afficher le détail des inscriptions débutant au <strong>premier trimestre 2026</strong> (mois 1, 2 ou 3) : nom et prénom de l'adhérent, libellé de l'activité, date de début, nombre de séances et <strong>montant payé</strong> (<code>tarifSeance * nbSeances</code>, alias <code>Montant_DT</code>).
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>
+          <strong>Jointure + <code>GROUP BY</code> + <code>HAVING</code> :</strong> Afficher pour chaque activité comptant <strong>au moins 3 inscrits différents</strong> : son code, son libellé, le nombre d'inscrits différents (<code>Nb_Inscrits</code>) et la recette totale générée (<code>SUM(tarifSeance * nbSeances)</code>, alias <code>Recette_DT</code>), triés par recette décroissante.
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>
+          <strong>Synthèse (4 tables + <code>WHERE</code> + <code>GROUP BY</code> + <code>HAVING</code>) :</strong> En ne tenant compte que des adhérents habitant à <code>'Sousse'</code>, afficher le nom et le prénom de chaque coach et le chiffre d'affaires total généré par ses activités auprès des adhérents soussiens (<code>CA_Sousse</code>), uniquement pour les coachs dont ce chiffre d'affaires dépasse <code>500 DT</code>.
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+      </ol>
+
+    
+      <div class="solution">
+        <span class="solution-label">Corrigé — Partie 4 : Requêtes SELECT (8 pts)</span>
+        <pre class="sql-block"><span class="cm">-- 1. Adhérents de Sousse sans téléphone (0,5 pt) → 1 ligne : Amine Jaziri</span>
+<span class="kw">SELECT</span> idAdh, nom, prenom
+<span class="kw">FROM</span> Adherent
+<span class="kw">WHERE</span> ville = <span class="str">'Sousse'</span> <span class="kw">AND</span> tel <span class="kw">IS NULL</span>;
+
+<span class="cm">-- 2. Activités entre 25 et 35 DT contenant Fitness ou Intense (0,5 pt) → ACT05 (35.000), ACT01 (30.000)</span>
+<span class="kw">SELECT</span> codeAct, libelle, tarifSeance
+<span class="kw">FROM</span> Activite
+<span class="kw">WHERE</span> tarifSeance <span class="kw">BETWEEN</span> 25 <span class="kw">AND</span> 35
+  <span class="kw">AND</span> (libelle <span class="kw">LIKE</span> <span class="str">'%Fitness%'</span> <span class="kw">OR</span> libelle <span class="kw">LIKE</span> <span class="str">'%Intense%'</span>)
+<span class="kw">ORDER BY</span> tarifSeance <span class="kw">DESC</span>;
+
+<span class="cm">-- 3. Année d'inscription et ancienneté au 31/05/2026, inscrits en 2025 (1 pt) → 3 lignes</span>
+<span class="kw">SELECT</span> nom, prenom,
+       <span class="fn">YEAR</span>(dateInscr) <span class="kw">AS</span> Annee_Inscription,
+       <span class="fn">DATEDIFF</span>(<span class="str">'2026-05-31'</span>, dateInscr) <span class="kw">AS</span> Anciennete_Jours
+<span class="kw">FROM</span> Adherent
+<span class="kw">WHERE</span> <span class="fn">YEAR</span>(dateInscr) = 2025;
+
+<span class="cm">-- 4. Villes comptant au moins 2 adhérents (1 pt) → Sousse (3), Tunis (2)</span>
+<span class="kw">SELECT</span> ville, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> Nb_Adherents
+<span class="kw">FROM</span> Adherent
+<span class="kw">GROUP BY</span> ville
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt;= 2
+<span class="kw">ORDER BY</span> Nb_Adherents <span class="kw">DESC</span>;
+
+<span class="cm">-- 5. Jointure implicite 2 tables : Activite + Coach (1 pt) → 5 lignes</span>
+<span class="kw">SELECT</span> Act.libelle, Act.salle, Act.niveau, Act.tarifSeance, C.nom, C.prenom
+<span class="kw">FROM</span> Activite Act, Coach C
+<span class="kw">WHERE</span> Act.idCoach = C.idCoach
+<span class="kw">ORDER BY</span> C.nom <span class="kw">ASC</span>;
+
+<span class="cm">-- 6. Jointure implicite 3 tables : débuts au T1 2026 + montant payé (1 pt) → 6 lignes</span>
+<span class="kw">SELECT</span> A.nom, A.prenom, Act.libelle, I.dateDebut, I.nbSeances,
+       (Act.tarifSeance * I.nbSeances) <span class="kw">AS</span> Montant_DT
+<span class="kw">FROM</span> Adherent A, Inscription I, Activite Act
+<span class="kw">WHERE</span> A.idAdh = I.idAdh
+  <span class="kw">AND</span> I.codeAct = Act.codeAct
+  <span class="kw">AND</span> <span class="fn">YEAR</span>(I.dateDebut) = 2026
+  <span class="kw">AND</span> <span class="fn">MONTH</span>(I.dateDebut) <span class="kw">IN</span> (1, 2, 3);
+
+<span class="cm">-- 7. Recette des activités comptant au moins 3 inscrits différents (1,5 pt)</span>
+<span class="cm">-- Résultats : ACT04 (3 inscrits, 1120.000 DT), ACT01 (3 inscrits, 960.000 DT)</span>
+<span class="kw">SELECT</span> Act.codeAct, Act.libelle,
+       <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> I.idAdh) <span class="kw">AS</span> Nb_Inscrits,
+       <span class="fn">SUM</span>(Act.tarifSeance * I.nbSeances) <span class="kw">AS</span> Recette_DT
+<span class="kw">FROM</span> Activite Act, Inscription I
+<span class="kw">WHERE</span> Act.codeAct = I.codeAct
+<span class="kw">GROUP BY</span> Act.codeAct, Act.libelle
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> I.idAdh) &gt;= 3
+<span class="kw">ORDER BY</span> Recette_DT <span class="kw">DESC</span>;
+
+<span class="cm">-- 8. Jointure 4 tables + WHERE + GROUP BY + HAVING (1,5 pt)</span>
+<span class="cm">-- Adhérents de Sousse : Ben Youssef (360 + 120 + 240 + 480 = 1200 DT &gt; 500) ; Gharbi (224 DT) ; Trabelsi (158.400 DT)</span>
+<span class="kw">SELECT</span> C.nom, C.prenom,
+       <span class="fn">SUM</span>(Act.tarifSeance * I.nbSeances) <span class="kw">AS</span> CA_Sousse
+<span class="kw">FROM</span> Coach C, Activite Act, Inscription I, Adherent A
+<span class="kw">WHERE</span> C.idCoach = Act.idCoach
+  <span class="kw">AND</span> Act.codeAct = I.codeAct
+  <span class="kw">AND</span> I.idAdh = A.idAdh
+  <span class="kw">AND</span> A.ville = <span class="str">'Sousse'</span>
+<span class="kw">GROUP BY</span> C.idCoach, C.nom, C.prenom
+<span class="kw">HAVING</span> <span class="fn">SUM</span>(Act.tarifSeance * I.nbSeances) &gt; 500;</pre>
+      </div>
+    </section>
+
+  
+  </main>
+
+</body>
+</html>

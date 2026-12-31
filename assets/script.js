@@ -68,35 +68,43 @@ document.addEventListener("DOMContentLoaded", () => {
     if (existingLogoutBtn) existingLogoutBtn.remove();
 
     if (toolbarActions) {
-      if (isAuth) {
-        // Badge enseignant
-        const badge = document.createElement("span");
-        badge.id = "badgeTeacher";
-        badge.className = "badge-teacher";
-        badge.innerHTML = "🎓 Enseignant";
-        toolbarActions.insertBefore(badge, toolbarActions.firstChild);
+      const hasTeacherContent = Boolean(
+        btnSolutions ||
+        btnPlan ||
+        document.querySelector(".solution, .teacher-plan, .quiz-answer") ||
+        document.getElementById("teacherBannerIndex")
+      );
+      if (hasTeacherContent) {
+        if (isAuth) {
+          // Badge enseignant
+          const badge = document.createElement("span");
+          badge.id = "badgeTeacher";
+          badge.className = "badge-teacher";
+          badge.innerHTML = "🎓 Enseignant";
+          toolbarActions.insertBefore(badge, toolbarActions.firstChild);
 
-        // Bouton Quitter
-        const btnLogout = document.createElement("button");
-        btnLogout.id = "btnTeacherLogout";
-        btnLogout.type = "button";
-        btnLogout.className = "btn btn-teacher-logout";
-        btnLogout.title = "Verrouiller et revenir au mode élève";
-        btnLogout.textContent = "🔒 Quitter";
-        btnLogout.addEventListener("click", () => {
-          setTeacherAuthenticated(false, true);
-        });
-        toolbarActions.appendChild(btnLogout);
-      } else {
-        // Cadenas discret
-        const btnLock = document.createElement("button");
-        btnLock.id = "btnTeacherAuth";
-        btnLock.type = "button";
-        btnLock.className = "btn btn-teacher-lock";
-        btnLock.title = "Accès Enseignant (Raccourci : Alt + P)";
-        btnLock.textContent = "🔒";
-        btnLock.addEventListener("click", promptTeacherPassword);
-        toolbarActions.appendChild(btnLock);
+          // Bouton Quitter
+          const btnLogout = document.createElement("button");
+          btnLogout.id = "btnTeacherLogout";
+          btnLogout.type = "button";
+          btnLogout.className = "btn btn-teacher-logout";
+          btnLogout.title = "Verrouiller et revenir au mode élève";
+          btnLogout.textContent = "🔒 Quitter";
+          btnLogout.addEventListener("click", () => {
+            setTeacherAuthenticated(false, true);
+          });
+          toolbarActions.appendChild(btnLogout);
+        } else {
+          // Cadenas discret
+          const btnLock = document.createElement("button");
+          btnLock.id = "btnTeacherAuth";
+          btnLock.type = "button";
+          btnLock.className = "btn btn-teacher-lock";
+          btnLock.title = "Accès Enseignant (Raccourci : Alt + P)";
+          btnLock.textContent = "🔒";
+          btnLock.addEventListener("click", promptTeacherPassword);
+          toolbarActions.appendChild(btnLock);
+        }
       }
     }
 

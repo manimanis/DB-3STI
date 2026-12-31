@@ -8,7 +8,7 @@
 </head>
 <body>
 
-  <!-- Barre d'outils enseignant -->
+  <!-- Barre d'outils -->
   <div class="toolbar">
     <div class="toolbar-left">
         <a class="btn-back" href="index.html">← Sommaire</a>
@@ -17,8 +17,6 @@
         <a class="btn-nav" href="seance06.html">S6 →</a>
       </div>
     <div class="toolbar-actions">
-      <button id="btnPlan" class="btn" type="button">Afficher le découpage horaire</button>
-      <button id="btnSolutions" class="btn" type="button">Afficher les corrigés</button>
       <button id="btnPrint" class="btn btn-print" type="button">Imprimer / Exporter PDF</button>
     </div>
   </div>
@@ -34,59 +32,6 @@
       <h1>LMD SQL : Insertion, Mise à Jour, Suppression et Intégrité Référentielle</h1>
       <p class="subtitle">Objectifs : Peupler une base avec INSERT INTO (simple et multiple), modifier et supprimer des données avec UPDATE et DELETE en maîtrisant la clause WHERE et les règles d'intégrité.</p>
     </header>
-
-    <!-- Découpage horaire (visible si activé) -->
-    <section class="teacher-plan">
-      <h3 style="margin-top:0;">Scénario pédagogique calibré (120 minutes)</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Horaire</th>
-            <th>Durée</th>
-            <th>Phase</th>
-            <th>Objectif</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>0h00 – 0h15</td>
-            <td>15 min</td>
-            <td><strong>1. Accroche (Ordre logique)</strong></td>
-            <td>Faire trouver l'ordre d'insertion et de suppression entre les 4 tables de <em>TechStore</em>.</td>
-          </tr>
-          <tr>
-            <td>0h15 – 0h35</td>
-            <td>20 min</td>
-            <td><strong>2. Synthèse LMD</strong></td>
-            <td>Formaliser <code>INSERT INTO</code> (simple/multiple), <code>UPDATE ... SET ... WHERE</code>, <code>DELETE FROM ... WHERE</code> et le danger d'omettre <code>WHERE</code>.</td>
-          </tr>
-          <tr>
-            <td>0h35 – 1h15</td>
-            <td>40 min</td>
-            <td><strong>3. TP guidé sur TechStore</strong></td>
-            <td>Peupler entièrement <code>boutique_info</code> (clients avec e-mails), réaliser des mises à jour ciblées (tarifs, stocks) et tester l'oubli du <code>WHERE</code> sur une table brouillon.</td>
-          </tr>
-          <tr>
-            <td>1h15 – 1h35</td>
-            <td>20 min</td>
-            <td><strong>4. Labo d'erreurs volontaires</strong></td>
-            <td>Provoquer et analyser 6 tests d'intégrité regroupés (doublon d'e-mail <code>UNIQUE</code>, prix négatif <code>CHECK</code>, FK inexistante, suppression d'un client et d'un produit commandé bloquées en <code>RESTRICT</code>, suppression d'une commande en <code>CASCADE</code>).</td>
-          </tr>
-          <tr>
-            <td>1h35 – 1h50</td>
-            <td>15 min</td>
-            <td><strong>5. Exercice autonome</strong></td>
-            <td>Rédiger 5 requêtes LMD sur un scénario de gestion de stock.</td>
-          </tr>
-          <tr>
-            <td>1h50 – 2h00</td>
-            <td>10 min</td>
-            <td><strong>6. Quiz éclair</strong></td>
-            <td>Ancrer les réflexes de sécurité (<code>WHERE</code>, ordre d'insertion, chaînes et dates entre apostrophes).</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
 
     <!-- PHASE 1 -->
     <section class="phase">
@@ -105,13 +50,6 @@
           <li>Indiquez dans quel ordre il faudrait les <strong>vider</strong> avec <code>DELETE</code>.</li>
         </ol>
       </div>
-      <div class="solution">
-        <span class="solution-label">Corrigé — Règle d'ordre (Mères ↔ Filles)</span>
-        <ul style="margin:0; padding-left:18px;">
-          <li><strong>Insertion :</strong> Toujours les <strong>tables mères avant les tables filles</strong> → <code>Client</code> et <code>Produit</code> d'abord, puis <code>Commande</code>, et enfin <code>LigneCommande</code>.</li>
-          <li><strong>Suppression :</strong> Exactement l'<strong>ordre inverse</strong> (filles avant mères) → <code>LigneCommande</code> → <code>Commande</code> → <code>Client</code> et <code>Produit</code>.</li>
-        </ul>
-      </div>
     </section>
 
     <!-- PHASE 2 -->
@@ -123,59 +61,53 @@
 
       <div class="course-box">
         <div class="diagram-wrap">
-  <svg viewBox="0 0 760 155" width="100%" height="155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ordre d'insertion et de suppression LMD">
-    <!-- Panneau Gauche : INSERT -->
-    <rect x="15" y="10" width="350" height="135" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
-    <text x="190" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">📥 Ordre d'INSERTION (Mères ➔ Filles)</text>
-    
-    <g transform="translate(30, 38)">
-      <!-- Niveau 1 -->
-      <rect x="10" y="0" width="115" height="24" rx="4" fill="#ffffff" stroke="#1d4ed8"/>
-      <text x="67" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">1. Client / Produit</text>
-      <text x="140" y="16" font-size="8" fill="#475569">(Tables mères sans FK)</text>
+  <svg viewBox="0 0 820 232" width="100%" height="232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ordre d'insertion et de suppression LMD">
+    <!-- INSERT -->
+    <rect x="6" y="8" width="398" height="216" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <text x="205" y="38" text-anchor="middle" font-size="16.5" font-weight="700" fill="#1d4ed8">📥 INSERTION (Mères → Filles)</text>
 
-      <line x1="67" y1="26" x2="67" y2="36" stroke="#1d4ed8" stroke-width="1.5"/>
-      <polygon points="67,38 64,32 70,32" fill="#1d4ed8"/>
+    <g transform="translate(20, 56)">
+      <rect x="0" y="0" width="164" height="40" rx="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4"/>
+      <text x="82" y="26" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1d4ed8">1. Client / Produit</text>
+      <text x="176" y="26" font-size="13.5" fill="#334155">Tables mères (sans FK)</text>
 
-      <!-- Niveau 2 -->
-      <rect x="10" y="38" width="115" height="24" rx="4" fill="#ffffff" stroke="#0f766e"/>
-      <text x="67" y="54" text-anchor="middle" font-size="9" font-weight="700" fill="#0f766e">2. Commande</text>
-      <text x="140" y="54" font-size="8" fill="#475569">(Nécessite idClt existant)</text>
+      <line x1="82" y1="40" x2="82" y2="57" stroke="#1d4ed8" stroke-width="2.2"/>
+      <polygon points="82,61 76,52 88,52" fill="#1d4ed8"/>
 
-      <line x1="67" y1="64" x2="67" y2="74" stroke="#0f766e" stroke-width="1.5"/>
-      <polygon points="67,76 64,70 70,70" fill="#0f766e"/>
+      <rect x="0" y="61" width="164" height="40" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+      <text x="82" y="87" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f766e">2. Commande</text>
+      <text x="176" y="87" font-size="13.5" fill="#334155">Requiert idClt existant</text>
 
-      <!-- Niveau 3 -->
-      <rect x="10" y="76" width="115" height="24" rx="4" fill="#ffffff" stroke="#b45309"/>
-      <text x="67" y="92" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">3. LigneCommande</text>
-      <text x="140" y="92" font-size="8" fill="#475569">(Nécessite numCmd + refProd)</text>
+      <line x1="82" y1="101" x2="82" y2="118" stroke="#0f766e" stroke-width="2.2"/>
+      <polygon points="82,122 76,113 88,113" fill="#0f766e"/>
+
+      <rect x="0" y="122" width="164" height="40" rx="5" fill="#ffffff" stroke="#b45309" stroke-width="1.4"/>
+      <text x="82" y="148" text-anchor="middle" font-size="14.5" font-weight="700" fill="#b45309">3. LigneCommande</text>
+      <text x="176" y="148" font-size="13.5" fill="#334155">Requiert numCmd + refProd</text>
     </g>
 
-    <!-- Panneau Droit : DELETE -->
-    <rect x="395" y="10" width="350" height="135" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.5"/>
-    <text x="570" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">🗑️ Ordre de SUPPRESSION (Filles ➔ Mères)</text>
+    <!-- DELETE -->
+    <rect x="416" y="8" width="398" height="216" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.6"/>
+    <text x="615" y="38" text-anchor="middle" font-size="16.5" font-weight="700" fill="#b91c1c">🗑 SUPPRESSION (Filles → Mères)</text>
 
-    <g transform="translate(410, 38)">
-      <!-- Niveau 1 -->
-      <rect x="10" y="0" width="115" height="24" rx="4" fill="#ffffff" stroke="#b45309"/>
-      <text x="67" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">1. LigneCommande</text>
-      <text x="140" y="16" font-size="8" fill="#475569">(Dégager les lignes filles d'abord)</text>
+    <g transform="translate(430, 56)">
+      <rect x="0" y="0" width="164" height="40" rx="5" fill="#ffffff" stroke="#b45309" stroke-width="1.4"/>
+      <text x="82" y="26" text-anchor="middle" font-size="14.5" font-weight="700" fill="#b45309">1. LigneCommande</text>
+      <text x="176" y="26" font-size="13.5" fill="#334155">Libérer les lignes filles</text>
 
-      <line x1="67" y1="26" x2="67" y2="36" stroke="#b91c1c" stroke-width="1.5"/>
-      <polygon points="67,38 64,32 70,32" fill="#b91c1c"/>
+      <line x1="82" y1="40" x2="82" y2="57" stroke="#b91c1c" stroke-width="2.2"/>
+      <polygon points="82,61 76,52 88,52" fill="#b91c1c"/>
 
-      <!-- Niveau 2 -->
-      <rect x="10" y="38" width="115" height="24" rx="4" fill="#ffffff" stroke="#0f766e"/>
-      <text x="67" y="54" text-anchor="middle" font-size="9" font-weight="700" fill="#0f766e">2. Commande</text>
-      <text x="140" y="54" font-size="8" fill="#475569">(Puis supprimer la commande)</text>
+      <rect x="0" y="61" width="164" height="40" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+      <text x="82" y="87" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f766e">2. Commande</text>
+      <text x="176" y="87" font-size="13.5" fill="#334155">Supprimer la commande</text>
 
-      <line x1="67" y1="64" x2="67" y2="74" stroke="#b91c1c" stroke-width="1.5"/>
-      <polygon points="67,76 64,70 70,70" fill="#b91c1c"/>
+      <line x1="82" y1="101" x2="82" y2="118" stroke="#b91c1c" stroke-width="2.2"/>
+      <polygon points="82,122 76,113 88,113" fill="#b91c1c"/>
 
-      <!-- Niveau 3 -->
-      <rect x="10" y="76" width="115" height="24" rx="4" fill="#ffffff" stroke="#1d4ed8"/>
-      <text x="67" y="92" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">3. Client / Produit</text>
-      <text x="140" y="92" font-size="8" fill="#475569">(Mères libérées de toute référence)</text>
+      <rect x="0" y="122" width="164" height="40" rx="5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4"/>
+      <text x="82" y="148" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1d4ed8">3. Client / Produit</text>
+      <text x="176" y="148" font-size="13.5" fill="#334155">Mères sans référence</text>
     </g>
   </svg>
   <div class="diagram-caption">Figure 5.1 — Ordre d'intégrité LMD : insertion descendante (mères d'abord) et suppression ascendante (filles d'abord).</div>
@@ -289,64 +221,6 @@
         </li>
       </ol>
 
-      <div class="solution">
-        <span class="solution-label">Corrigé — Script LMD complet (boutique_info)</span>
-        <pre class="sql-block"><span class="kw">USE</span> boutique_info;
-
-<span class="cm">-- 1. Peuplement de Client (simple puis multiple)</span>
-<span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr, email)
-<span class="kw">VALUES</span> (<span class="str">'Ben Salem'</span>, <span class="str">'Sami'</span>, <span class="str">'Sousse'</span>, <span class="str">'22451200'</span>, <span class="str">'2025-09-12'</span>, <span class="str">'sami.bensalem@exemple.tn'</span>);
-
-<span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr, email) <span class="kw">VALUES</span>
-(<span class="str">'Trabelsi'</span>, <span class="str">'Ines'</span>,    <span class="str">'Tunis'</span>,    <span class="str">'55890123'</span>, <span class="str">'2025-10-03'</span>, <span class="str">'ines.trabelsi@exemple.tn'</span>),
-(<span class="str">'Khelifi'</span>,  <span class="str">'Mehdi'</span>,   <span class="str">'Sfax'</span>,     <span class="str">'98741258'</span>, <span class="str">'2025-11-20'</span>, <span class="str">'mehdi.khelifi@exemple.tn'</span>),
-(<span class="str">'Mansouri'</span>, <span class="str">'Aya'</span>,     <span class="str">'Sousse'</span>,   <span class="kw">NULL</span>,       <span class="str">'2026-01-15'</span>, <span class="str">'aya.mansouri@exemple.tn'</span>),
-(<span class="str">'Jaziri'</span>,   <span class="str">'Yassine'</span>, <span class="str">'Monastir'</span>, <span class="str">'29654321'</span>, <span class="str">'2026-02-08'</span>, <span class="str">'yassine.jaziri@exemple.tn'</span>),
-(<span class="str">'Bouazizi'</span>, <span class="str">'Nour'</span>,    <span class="str">'Tunis'</span>,    <span class="str">'50112233'</span>, <span class="str">'2026-03-10'</span>, <span class="str">'nour.bouazizi@exemple.tn'</span>);
-
-<span class="cm">-- 2. Peuplement de Produit</span>
-<span class="kw">INSERT INTO</span> Produit (refProd, designation, categorie, prixUnit, qteStock) <span class="kw">VALUES</span>
-(<span class="str">'P01'</span>, <span class="str">'PC Portable Lenovo ThinkPad E15'</span>, <span class="str">'Ordinateur'</span>,   2450.000,  8),
-(<span class="str">'P02'</span>, <span class="str">'PC Portable Dell Inspiron 15'</span>,    <span class="str">'Ordinateur'</span>,   1890.000,  5),
-(<span class="str">'P03'</span>, <span class="str">'Souris sans fil Logitech M185'</span>,   <span class="str">'Accessoire'</span>,     45.500, 35),
-(<span class="str">'P04'</span>, <span class="str">'Clavier mécanique RGB'</span>,           <span class="str">'Accessoire'</span>,    165.000, 14),
-(<span class="str">'P05'</span>, <span class="str">'Disque SSD NVMe 1 To'</span>,            <span class="str">'Stockage'</span>,      230.000, 20),
-(<span class="str">'P06'</span>, <span class="str">'Clé USB 3.2 128 Go'</span>,              <span class="str">'Stockage'</span>,       38.000,  0),
-(<span class="str">'P07'</span>, <span class="str">'Écran 24 pouces Full HD IPS'</span>,     <span class="str">'Périphérique'</span>,  480.000, 10),
-(<span class="str">'P08'</span>, <span class="str">'Imprimante Jet d encre Wi-Fi'</span>,    <span class="str">'Périphérique'</span>,  520.000,  4);
-
-<span class="cm">-- 3. Peuplement de Commande puis LigneCommande</span>
-<span class="kw">INSERT INTO</span> Commande (dateCmd, idClt) <span class="kw">VALUES</span>
-(<span class="str">'2026-01-20'</span>, 1), (<span class="str">'2026-02-05'</span>, 2), (<span class="str">'2026-02-14'</span>, 1),
-(<span class="str">'2026-03-02'</span>, 3), (<span class="str">'2026-03-18'</span>, 4), (<span class="str">'2026-04-04'</span>, 5);
-
-<span class="kw">INSERT INTO</span> LigneCommande (numCmd, refProd, qteCmd) <span class="kw">VALUES</span>
-(1, <span class="str">'P01'</span>, 1), (1, <span class="str">'P03'</span>, 2), (2, <span class="str">'P02'</span>, 1), (2, <span class="str">'P05'</span>, 1), (2, <span class="str">'P07'</span>, 2),
-(3, <span class="str">'P04'</span>, 1), (3, <span class="str">'P05'</span>, 2), (4, <span class="str">'P08'</span>, 1), (4, <span class="str">'P03'</span>, 3), (5, <span class="str">'P01'</span>, 1),
-(5, <span class="str">'P07'</span>, 1), (6, <span class="str">'P04'</span>, 2), (6, <span class="str">'P03'</span>, 1);
-
-<span class="cm">-- 4. Mises à jour ciblées</span>
-<span class="kw">UPDATE</span> Produit <span class="kw">SET</span> qteStock = qteStock + 25 <span class="kw">WHERE</span> refProd = <span class="str">'P06'</span>;
-<span class="kw">UPDATE</span> Produit <span class="kw">SET</span> qteStock = 0 <span class="kw">WHERE</span> refProd = <span class="str">'P06'</span>;
-
-<span class="cm">-- Hausse de 10 % : 45.500 x 1.10 = 50.050 et 165.000 x 1.10 = 181.500 (exacts au millime)</span>
-<span class="kw">UPDATE</span> Produit <span class="kw">SET</span> prixUnit = prixUnit * 1.10 <span class="kw">WHERE</span> categorie = <span class="str">'Accessoire'</span>;
-<span class="cm">-- Retour aux prix initiaux par valeurs exactes (pas de division par 1.10 : risque d'arrondi)</span>
-<span class="kw">UPDATE</span> Produit <span class="kw">SET</span> prixUnit = 45.500  <span class="kw">WHERE</span> refProd = <span class="str">'P03'</span>;
-<span class="kw">UPDATE</span> Produit <span class="kw">SET</span> prixUnit = 165.000 <span class="kw">WHERE</span> refProd = <span class="str">'P04'</span>;
-
-<span class="cm">-- 5. Test sans risque de l'oubli du WHERE (table brouillon sans clé étrangère entrante)</span>
-<span class="kw">CREATE TABLE</span> Produit_Test (
-    refProd  <span class="ty">VARCHAR(10)</span>,
-    prixUnit <span class="ty">DECIMAL(10,3)</span> <span class="kw">NOT NULL</span>,
-    <span class="kw">CONSTRAINT</span> pk_produit_test <span class="kw">PRIMARY KEY</span> (refProd)
-);
-<span class="kw">INSERT INTO</span> Produit_Test (refProd, prixUnit) <span class="kw">VALUES</span>
-(<span class="str">'T01'</span>, 10.000), (<span class="str">'T02'</span>, 20.000), (<span class="str">'T03'</span>, 30.000);
-<span class="kw">UPDATE</span> Produit_Test <span class="kw">SET</span> prixUnit = 99.000; <span class="cm">-- Les 3 lignes passent à 99 DT !</span>
-<span class="kw">DELETE FROM</span> Produit_Test;                  <span class="cm">-- Toutes les lignes disparaissent, la table reste (vide)</span>
-<span class="kw">DROP TABLE</span> Produit_Test;</pre>
-      </div>
     </section>
 
     <!-- PHASE 4 -->
@@ -363,10 +237,6 @@
         <pre class="sql-block"><span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr, email)
 <span class="kw">VALUES</span> (<span class="str">'Test'</span>, <span class="str">'Doublon'</span>, <span class="str">'Sousse'</span>, <span class="kw">NULL</span>, <span class="str">'2026-05-01'</span>, <span class="str">'sami.bensalem@exemple.tn'</span>);</pre>
         <div class="answer-lines"><div class="answer-line"></div></div>
-        <div class="solution">
-          <span class="solution-label">Explication — Test 1</span>
-          <strong>Refusé (Erreur UNIQUE) :</strong> L'e-mail <code>sami.bensalem@exemple.tn</code> est déjà utilisé par le client n°1. La contrainte <code>uq_client_email</code> interdit deux valeurs présentes identiques. (En revanche, plusieurs clients avec <code>email = NULL</code> resteraient acceptés.)
-        </div>
       </div>
 
       <div class="trap-card">
@@ -374,40 +244,24 @@
         <pre class="sql-block"><span class="kw">INSERT INTO</span> Produit (refProd, designation, categorie, prixUnit, qteStock)
 <span class="kw">VALUES</span> (<span class="str">'P99'</span>, <span class="str">'Câble HDMI'</span>, <span class="str">'Accessoire'</span>, -15.000, 10);</pre>
         <div class="answer-lines"><div class="answer-line"></div></div>
-        <div class="solution">
-          <span class="solution-label">Explication — Test 2</span>
-          <strong>Refusé (Erreur CHECK) :</strong> La contrainte <code>chk_prix</code> impose <code>prixUnit &gt; 0</code>. Une valeur négative (<code>-15.000</code>) est immédiatement rejetée.
-        </div>
       </div>
 
       <div class="trap-card">
         <h3>Test 3 — Clé étrangère inexistante à l'insertion</h3>
         <pre class="sql-block"><span class="kw">INSERT INTO</span> Commande (dateCmd, idClt) <span class="kw">VALUES</span> (<span class="str">'2026-05-01'</span>, 99);</pre>
         <div class="answer-lines"><div class="answer-line"></div></div>
-        <div class="solution">
-          <span class="solution-label">Explication — Test 3</span>
-          <strong>Refusé (Erreur FK) :</strong> Le client <code>idClt = 99</code> n'existe pas dans la table mère <code>Client</code>. La contrainte <code>fk_commande_client</code> bloque l'insertion.
-        </div>
       </div>
 
       <div class="trap-card">
         <h3>Test 4 — Suppression d'un client avec commandes, bloquée (ON DELETE RESTRICT)</h3>
         <pre class="sql-block"><span class="kw">DELETE FROM</span> Client <span class="kw">WHERE</span> idClt = 1;</pre>
         <div class="answer-lines"><div class="answer-line"></div></div>
-        <div class="solution">
-          <span class="solution-label">Explication — Test 4</span>
-          <strong>Refusé (RESTRICT) :</strong> Le client <code>1</code> (Sami) possède les commandes <code>1</code> et <code>3</code> dans <code>Commande</code>. Grâce à <code>ON DELETE RESTRICT</code>, sa suppression est interdite. <em>(En revanche, supprimer le client <code>6</code> — Nour — qui n'a aucune commande, fonctionnerait : ne l'exécutez pas, le jeu de données doit rester intact pour les séances suivantes.)</em>
-        </div>
       </div>
 
       <div class="trap-card">
         <h3>Test 5 — Suppression d'un produit déjà commandé, bloquée (ON DELETE RESTRICT)</h3>
         <pre class="sql-block"><span class="kw">DELETE FROM</span> Produit <span class="kw">WHERE</span> refProd = <span class="str">'P01'</span>;</pre>
         <div class="answer-lines"><div class="answer-line"></div></div>
-        <div class="solution">
-          <span class="solution-label">Explication — Test 5</span>
-          <strong>Refusé (RESTRICT) :</strong> Le produit <code>P01</code> est référencé par des lignes de <code>LigneCommande</code> (commandes 1 et 5). La clé étrangère <code>fk_ligne_produit</code> en <code>ON DELETE RESTRICT</code> interdit de supprimer un produit déjà commandé, pour ne pas perdre l'historique des commandes.
-        </div>
       </div>
 
       <div class="trap-card">
@@ -422,10 +276,6 @@
 <span class="kw">DELETE FROM</span> Commande <span class="kw">WHERE</span> numCmd = &lt;numéro lu&gt;;
 <span class="kw">SELECT</span> * <span class="kw">FROM</span> LigneCommande <span class="kw">WHERE</span> numCmd = &lt;numéro lu&gt;;</pre>
         <div class="answer-lines"><div class="answer-line"></div></div>
-        <div class="solution">
-          <span class="solution-label">Explication — Test 6</span>
-          <strong>Accepté + Cascade :</strong> La suppression de la commande de test réussit et le <code>SELECT</code> renvoie <strong>0 ligne</strong> : sa ligne dans <code>LigneCommande</code> a été effacée automatiquement grâce à <code>ON DELETE CASCADE</code> sur <code>fk_ligne_commande</code>. Le numéro de la commande de test dépend de l'historique des insertions (y compris refusées) : c'est pour cela qu'on le lit au lieu de le supposer.
-        </div>
       </div>
     </section>
 
@@ -453,36 +303,6 @@
         <div class="answer-line"></div>
       </div>
 
-      <div class="solution">
-        <span class="solution-label">Corrigé — Requêtes LMD en autonomie</span>
-        <pre class="sql-block"><span class="cm">-- 1. Nouveau client sans téléphone, avec e-mail fictif</span>
-<span class="kw">INSERT INTO</span> Client (nom, prenom, ville, tel, dateInscr, email)
-<span class="kw">VALUES</span> (<span class="str">'Mansour'</span>, <span class="str">'Karim'</span>, <span class="str">'Nabeul'</span>, <span class="kw">NULL</span>, <span class="str">'2026-05-12'</span>, <span class="str">'karim.mansour@exemple.tn'</span>);
-
-<span class="cm">-- 2. Mise à jour de 2 colonnes en une seule requête</span>
-<span class="kw">UPDATE</span> Client
-<span class="kw">SET</span> ville = <span class="str">'Monastir'</span>, tel = <span class="str">'52102030'</span>
-<span class="kw">WHERE</span> idClt = 4;
-
-<span class="cm">-- 3. Remise conditionnelle (double critère dans WHERE)</span>
-<span class="kw">UPDATE</span> Produit
-<span class="kw">SET</span> prixUnit = prixUnit - 50
-<span class="kw">WHERE</span> categorie = <span class="str">'Ordinateur'</span> <span class="kw">AND</span> prixUnit &gt; 2000;
-
-<span class="cm">-- 4. Suppression du produit identifié P06 (jamais commandé : aucune ligne ne le référence)</span>
-<span class="kw">DELETE FROM</span> Produit
-<span class="kw">WHERE</span> refProd = <span class="str">'P06'</span>;
-<span class="cm">-- La requête générale « produits jamais commandés » s'écrira en séance 9 avec NOT IN.</span>
-<span class="cm">-- Un DELETE sur categorie/stock ne serait pas équivalent : il viserait aussi des produits</span>
-<span class="cm">-- déjà commandés, dont la suppression serait refusée en RESTRICT.</span>
-
-<span class="cm">-- 5. Insertion dans Commande (sans numCmd : AUTO_INCREMENT le génère),</span>
-<span class="cm">--    lecture du numéro généré, puis insertion de la ligne avec ce numéro</span>
-<span class="kw">INSERT INTO</span> Commande (dateCmd, idClt) <span class="kw">VALUES</span> (<span class="str">'2026-05-15'</span>, 6);
-<span class="cm">-- Lire le numéro affiché par phpMyAdmin (aucune garantie sur sa valeur :</span>
-<span class="cm">-- des insertions refusées ont pu consommer des numéros), puis :</span>
-<span class="kw">INSERT INTO</span> LigneCommande (numCmd, refProd, qteCmd) <span class="kw">VALUES</span> (&lt;numéro lu&gt;, <span class="str">'P05'</span>, 3);</pre>
-      </div>
     </section>
 
     <!-- PHASE 6 -->
@@ -494,27 +314,22 @@
 
       <div class="quiz-item">
         <strong>1. Danger :</strong> Que se passe-t-il si l'on exécute <code>DELETE FROM Produit;</code> sans clause <code>WHERE</code> ?
-        <div class="quiz-answer">Réponse : La commande vise toutes les lignes, avec 3 cas possibles : 1) si aucune ligne n'est référencée, tout est supprimé et la table reste vide ; 2) si des produits commandés sont référencés en RESTRICT (notre cas), la commande est refusée et rien n'est supprimé ; 3) en CASCADE, les lignes filles partiraient aussi.</div>
       </div>
 
       <div class="quiz-item">
         <strong>2. Syntaxe :</strong> Quelle est l'erreur dans la requête <code>INSERT INTO Client (nom, tel) VALUES ('Ali', 'NULL');</code> ?
-        <div class="quiz-answer">Réponse : 'NULL' entre apostrophes insère le texte littéral "NULL" (4 lettres) au lieu d'une valeur absente. Il faut écrire NULL sans apostrophes.</div>
       </div>
 
       <div class="quiz-item">
         <strong>3. Différence LDD / LMD :</strong> Quelle est la différence entre <code>DELETE FROM Produit;</code> et <code>DROP TABLE Produit;</code> ?
-        <div class="quiz-answer">Réponse : DELETE (LMD) supprime uniquement les lignes (la structure de la table reste vide et utilisable). DROP TABLE (LDD) détruit définitivement la table et sa structure.</div>
       </div>
 
       <div class="quiz-item">
         <strong>4. Syntaxe UPDATE :</strong> Dans <code>UPDATE Client SET ville = 'Sfax' AND tel = '20112233' WHERE idClt = 2;</code>, quel symbole est faux ?
-        <div class="quiz-answer">Réponse : Dans la clause SET, on sépare les colonnes par une virgule (,) et jamais par AND : SET ville = 'Sfax', tel = '20112233'.</div>
       </div>
 
       <div class="quiz-item">
         <strong>5. Format de date :</strong> Comment écrit-on le 5 février 2026 dans une requête <code>INSERT INTO</code> sous MariaDB / MySQL ?
-        <div class="quiz-answer">Réponse : '2026-02-05' (format ISO AAAA-MM-JJ entre apostrophes simples).</div>
       </div>
     </section>
 

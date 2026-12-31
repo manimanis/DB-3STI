@@ -8,7 +8,7 @@
 </head>
 <body>
 
-  <!-- Barre d'outils enseignant -->
+  <!-- Barre d'outils -->
   <div class="toolbar">
     <div class="toolbar-left">
         <a class="btn-back" href="index.html">← Sommaire</a>
@@ -17,8 +17,6 @@
         <a class="btn-nav" href="seance09.html">S9 →</a>
       </div>
     <div class="toolbar-actions">
-      <button id="btnPlan" class="btn" type="button">Afficher le découpage horaire</button>
-      <button id="btnSolutions" class="btn" type="button">Afficher les corrigés</button>
       <button id="btnPrint" class="btn btn-print" type="button">Imprimer / Exporter PDF</button>
     </div>
   </div>
@@ -34,60 +32,6 @@
       <h1>Regroupements et Filtrage de Groupes : GROUP BY et HAVING</h1>
       <p class="subtitle">Objectifs : Calculer des statistiques par sous-ensemble avec GROUP BY, filtrer les résultats agrégés avec HAVING et distinguer rigoureusement WHERE et HAVING.</p>
     </header>
-
-    <!-- Découpage horaire (visible si activé) -->
-    <section class="teacher-plan">
-      <h3 style="margin-top:0;">Scénario pédagogique calibré (110 minutes + 10 minutes de marge)</h3>
-      <table>
-        <thead>
-          <tr><th>Horaire</th><th>Durée</th><th>Phase</th><th>Objectif</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>0h00 – 0h10</td>
-            <td>10 min</td>
-            <td><strong>1. Accroche (Des statistiques globales aux groupes)</strong></td>
-            <td>Partir du prix moyen global de la séance 7 (727,313 DT) et illustrer le découpage d'une table en paquets par critère.</td>
-          </tr>
-          <tr>
-            <td>0h10 – 0h35</td>
-            <td>25 min</td>
-            <td><strong>2. Synthèse de cours</strong></td>
-            <td>Formaliser <code>GROUP BY</code>, <code>HAVING</code>, l'ordre complet des clauses, le pipeline <code>FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT</code>, la convention du cours sur les colonnes non agrégées et son exception pour la clé primaire.</td>
-          </tr>
-          <tr>
-            <td>0h35 – 1h10</td>
-            <td>35 min</td>
-            <td><strong>3. TP guidé (10 requêtes)</strong></td>
-            <td>Exécuter 10 requêtes graduelles sur <code>boutique_info</code> et vérifier les résultats par catégorie (Ordinateur 2 produits, moyenne 2170.000, stock 13 ; Accessoire 2, 105.250, 49 ; Stockage 2, 134.000, 20 ; Périphérique 2, 500.000, 14).</td>
-          </tr>
-          <tr>
-            <td>1h10 – 1h25</td>
-            <td>15 min</td>
-            <td><strong>4. Chasse aux pièges</strong></td>
-            <td>Corriger 3 erreurs : agrégation dans <code>WHERE</code>, colonne orpheline hors <code>GROUP BY</code>, colonne non agrégée et non regroupée dans <code>HAVING</code> (rejetée ou valeur arbitraire selon le mode).</td>
-          </tr>
-          <tr>
-            <td>1h25 – 1h40</td>
-            <td>15 min</td>
-            <td><strong>5. Exercice autonome</strong></td>
-            <td>Rédiger 4 requêtes, dont les commandes par <code>idClt</code>, sur <code>Commande</code>, <code>LigneCommande</code>, <code>Produit</code> et <code>Client</code>.</td>
-          </tr>
-          <tr>
-            <td>1h40 – 1h50</td>
-            <td>10 min</td>
-            <td><strong>6. Quiz éclair</strong></td>
-            <td>Vérifier <code>WHERE</code> contre <code>HAVING</code>, le groupe <code>NULL</code> (aucun ici : <code>categorie</code> est <code>NOT NULL</code>) et annoncer les jointures.</td>
-          </tr>
-          <tr>
-            <td>1h50 – 2h00</td>
-            <td>10 min</td>
-            <td><strong>Marge</strong></td>
-            <td>Correction collective, reprise d'une requête du TP ou débordement maîtrisé.</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
 
     <!-- PHASE 1 -->
     <section class="phase">
@@ -106,26 +50,6 @@
         </ul>
       </div>
       <p><strong>Principe :</strong> Au lieu d'écrire 4 requêtes séparées avec 4 <code>WHERE categorie = ...</code> différents, SQL permet de découper automatiquement la table en <strong>groupes</strong> grâce à <code>GROUP BY</code>, puis de filtrer ces groupes avec <code>HAVING</code>.</p>
-    <div class="solution">
-        <span class="solution-label">Guide Enseignant — Démarche de construction GROUP BY &amp; HAVING</span>
-        <ul style="margin:0; padding-left:18px;">
-          <li><strong>Étape 1 — Découpage par catégorie (<code>GROUP BY</code>) :</strong>
-            <pre class="sql-block" style="margin:6px 0;"><span class="kw">SELECT</span> categorie, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> Nb_Articles, <span class="fn">AVG</span>(prixUnit) <span class="kw">AS</span> Prix_Moyen
-<span class="kw">FROM</span> Produit
-<span class="kw">GROUP BY</span> categorie;</pre>
-            <em>Effet :</em> SQL regroupe les 8 articles en 4 sous-ensembles (<em>Ordinateur</em>, <em>Accessoire</em>, <em>Stockage</em>, <em>Périphérique</em>) et calcule la moyenne au sein de chaque groupe.
-          </li>
-          <li><strong>Étape 2 — Pourquoi <code>WHERE AVG(prixUnit) &gt; 200</code> provoque une ERREUR ?</strong>
-            Parce que le filtre <code>WHERE</code> s'exécute <strong>ligne par ligne avant</strong> que les groupes ne soient formés et calculés. Le SGBD ne connaît pas encore la moyenne !
-          </li>
-          <li><strong>Étape 3 — Règle d'or de distinction :</strong>
-            <ul>
-              <li><strong><code>WHERE</code></strong> filtre les <strong>lignes individuelles</strong> avant regroupement (ex. : <code>WHERE qteStock &gt; 0</code>).</li>
-              <li><strong><code>HAVING</code></strong> filtre les <strong>groupes après agrégation</strong> (ex. : <code>HAVING AVG(prixUnit) &gt; 200</code>).</li>
-            </ul>
-          </li>
-        </ul>
-      </div>
     </section>
 
     <!-- PHASE 2 -->
@@ -147,39 +71,57 @@
 
         <h3>B. Pipeline d'exécution logique du SGBDR</h3>
         <div class="diagram-wrap">
-          <svg viewBox="0 0 760 95" width="100%" height="95" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ordre d'exécution logique FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT">
-            <rect x="4" y="20" width="72" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
-            <text x="40" y="40" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">1. FROM</text>
-            <text x="40" y="56" text-anchor="middle" font-size="8.5" fill="#475569">Table source</text>
-            <line x1="76" y1="43" x2="92" y2="43" stroke="#64748b" stroke-width="1.8"/><polygon points="92,43 85,39 85,47" fill="#64748b"/>
-            <rect x="94" y="20" width="82" height="46" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
-            <text x="135" y="40" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">2. WHERE</text>
-            <text x="135" y="56" text-anchor="middle" font-size="8.5" fill="#475569">Filtre les LIGNES</text>
-            <line x1="176" y1="43" x2="192" y2="43" stroke="#64748b" stroke-width="1.8"/><polygon points="192,43 185,39 185,47" fill="#64748b"/>
-            <rect x="194" y="20" width="92" height="46" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
-            <text x="240" y="40" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">3. GROUP BY</text>
-            <text x="240" y="56" text-anchor="middle" font-size="8.5" fill="#475569">Forme les paquets</text>
-            <line x1="286" y1="43" x2="302" y2="43" stroke="#64748b" stroke-width="1.8"/><polygon points="302,43 295,39 295,47" fill="#64748b"/>
-            <rect x="304" y="20" width="88" height="46" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
-            <text x="348" y="40" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">4. HAVING</text>
-            <text x="348" y="56" text-anchor="middle" font-size="8.5" fill="#475569">Filtre les GROUPES</text>
-            <line x1="392" y1="43" x2="408" y2="43" stroke="#64748b" stroke-width="1.8"/><polygon points="408,43 401,39 401,47" fill="#64748b"/>
-            <rect x="410" y="20" width="76" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
-            <text x="448" y="40" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">5. SELECT</text>
-            <text x="448" y="56" text-anchor="middle" font-size="8.5" fill="#475569">Affichage</text>
-            <line x1="486" y1="43" x2="502" y2="43" stroke="#64748b" stroke-width="1.8"/><polygon points="502,43 495,39 495,47" fill="#64748b"/>
-            <rect x="504" y="20" width="86" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
-            <text x="547" y="40" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">6. DISTINCT</text>
-            <text x="547" y="56" text-anchor="middle" font-size="8.5" fill="#475569">Sans doublon</text>
-            <line x1="590" y1="43" x2="606" y2="43" stroke="#64748b" stroke-width="1.8"/><polygon points="606,43 599,39 599,47" fill="#64748b"/>
-            <rect x="608" y="20" width="86" height="46" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
-            <text x="651" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">7. ORDER BY</text>
-            <text x="651" y="56" text-anchor="middle" font-size="8.5" fill="#475569">Tri final</text>
-            <line x1="694" y1="43" x2="706" y2="43" stroke="#64748b" stroke-width="1.8"/><polygon points="706,43 699,39 699,47" fill="#64748b"/>
-            <rect x="708" y="20" width="48" height="46" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
-            <text x="732" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e293b">8. LIMIT</text>
-            <text x="732" y="56" text-anchor="middle" font-size="8.5" fill="#475569">Top n</text>
-          </svg>
+          <svg viewBox="0 0 820 176" width="100%" height="176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ordre d'exécution logique FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT">
+    <!-- Ligne 1 -->
+    <rect x="10" y="12" width="180" height="64" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <text x="100" y="40" text-anchor="middle" font-size="16" font-weight="700" fill="#1d4ed8">1. FROM</text>
+    <text x="100" y="62" text-anchor="middle" font-size="13.5" fill="#334155">Table(s) source(s)</text>
+
+    <line x1="190" y1="44" x2="212" y2="44" stroke="#64748b" stroke-width="2.2"/><polygon points="218,44 208,38 208,50" fill="#64748b"/>
+
+    <rect x="220" y="12" width="180" height="64" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+    <text x="310" y="40" text-anchor="middle" font-size="16" font-weight="700" fill="#b45309">2. WHERE</text>
+    <text x="310" y="62" text-anchor="middle" font-size="13.5" fill="#334155">Filtre les LIGNES</text>
+
+    <line x1="400" y1="44" x2="422" y2="44" stroke="#64748b" stroke-width="2.2"/><polygon points="428,44 418,38 418,50" fill="#64748b"/>
+
+    <rect x="430" y="12" width="180" height="64" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+    <text x="520" y="40" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">3. GROUP BY</text>
+    <text x="520" y="62" text-anchor="middle" font-size="13.5" fill="#334155">Forme les paquets</text>
+
+    <line x1="610" y1="44" x2="632" y2="44" stroke="#64748b" stroke-width="2.2"/><polygon points="638,44 628,38 628,50" fill="#64748b"/>
+
+    <rect x="640" y="12" width="170" height="64" rx="6" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+    <text x="725" y="40" text-anchor="middle" font-size="16" font-weight="700" fill="#15803d">4. HAVING</text>
+    <text x="725" y="62" text-anchor="middle" font-size="13.5" fill="#334155">Filtre les GROUPES</text>
+
+    <!-- Connecteur -->
+    <path d="M 725 76 L 725 89 L 100 89 L 100 96" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3"/>
+    <polygon points="100,101 94,92 106,92" fill="#64748b"/>
+
+    <!-- Ligne 2 -->
+    <rect x="10" y="102" width="180" height="64" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <text x="100" y="130" text-anchor="middle" font-size="16" font-weight="700" fill="#1d4ed8">5. SELECT</text>
+    <text x="100" y="152" text-anchor="middle" font-size="13.5" fill="#334155">Colonnes affichées</text>
+
+    <line x1="190" y1="134" x2="212" y2="134" stroke="#64748b" stroke-width="2.2"/><polygon points="218,134 208,128 208,140" fill="#64748b"/>
+
+    <rect x="220" y="102" width="180" height="64" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <text x="310" y="130" text-anchor="middle" font-size="16" font-weight="700" fill="#1d4ed8">6. DISTINCT</text>
+    <text x="310" y="152" text-anchor="middle" font-size="13.5" fill="#334155">Sans doublon</text>
+
+    <line x1="400" y1="134" x2="422" y2="134" stroke="#64748b" stroke-width="2.2"/><polygon points="428,134 418,128 418,140" fill="#64748b"/>
+
+    <rect x="430" y="102" width="180" height="64" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+    <text x="520" y="130" text-anchor="middle" font-size="16" font-weight="700" fill="#1e293b">7. ORDER BY</text>
+    <text x="520" y="152" text-anchor="middle" font-size="13.5" fill="#334155">Tri final</text>
+
+    <line x1="610" y1="134" x2="632" y2="134" stroke="#64748b" stroke-width="2.2"/><polygon points="638,134 628,128 628,140" fill="#64748b"/>
+
+    <rect x="640" y="102" width="170" height="64" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+    <text x="725" y="130" text-anchor="middle" font-size="16" font-weight="700" fill="#1e293b">8. LIMIT</text>
+    <text x="725" y="152" text-anchor="middle" font-size="13.5" fill="#334155">Top n lignes</text>
+  </svg>
           <div class="diagram-caption">Figure 8.1 — Ordre logique d'exécution : FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT.</div>
         </div>
 
@@ -243,91 +185,6 @@
         <li><strong>Combinaison <code>WHERE</code> + <code>GROUP BY</code> + <code>HAVING</code> :</strong> En ne tenant compte <strong>que des produits disponibles en stock</strong> (<code>qteStock &gt; 0</code>), afficher les catégories qui disposent d'<strong>au moins 2 articles disponibles</strong>. <em>Observez quelle catégorie disparaît et pourquoi !</em></li>
         <li><strong>Double condition dans <code>HAVING</code> :</strong> Afficher les catégories comptant <strong>au moins 2 articles</strong> et dont le <strong>prix moyen est inférieur à 300 DT</strong>, avec leur effectif et leur prix moyen.</li>
       </ol>
-      <div class="solution">
-        <span class="solution-label">Corrigé — Les 10 requêtes GROUP BY / HAVING</span>
-        <pre class="sql-block"><span class="cm">-- 1. Nombre de clients par ville (Sousse 2, Tunis 2, Monastir 1, Sfax 1)</span>
-<span class="kw">SELECT</span> ville, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> Nb_Clients
-<span class="kw">FROM</span> Client
-<span class="kw">GROUP</span> <span class="kw">BY</span> ville
-<span class="kw">ORDER</span> <span class="kw">BY</span> Nb_Clients <span class="kw">DESC</span>, ville <span class="kw">ASC</span>;
-
-<span class="cm">-- 2. Statistiques de prix par catégorie (4 lignes, 2 articles chacune)</span>
-<span class="cm">--    Ordinateur   : min 1890.000, max 2450.000, moyenne 2170.000</span>
-<span class="cm">--    Accessoire   : min 45.500,   max 165.000,  moyenne 105.250</span>
-<span class="cm">--    Stockage     : min 38.000,   max 230.000,  moyenne 134.000</span>
-<span class="cm">--    Périphérique : min 480.000,  max 520.000,  moyenne 500.000</span>
-<span class="kw">SELECT</span> categorie,
-       <span class="kw">COUNT</span>(*) <span class="kw">AS</span> Nb_Produits,
-       <span class="kw">MIN</span>(prixUnit) <span class="kw">AS</span> Prix_Min,
-       <span class="kw">MAX</span>(prixUnit) <span class="kw">AS</span> Prix_Max,
-       <span class="kw">AVG</span>(prixUnit) <span class="kw">AS</span> Prix_Moyen
-<span class="kw">FROM</span> Produit
-<span class="kw">GROUP</span> <span class="kw">BY</span> categorie;
-
-<span class="cm">-- 3. Stock et valeur par catégorie, par valeur décroissante</span>
-<span class="cm">--    Ordinateur 13 unités / 29050.000 DT ; Périphérique 14 / 6880.000 DT</span>
-<span class="cm">--    Stockage 20 / 4600.000 DT ; Accessoire 49 / 3902.500 DT</span>
-<span class="cm">--    (total : 96 unités, 44432.500 DT, comme en séance 7)</span>
-<span class="kw">SELECT</span> categorie,
-       <span class="kw">SUM</span>(qteStock) <span class="kw">AS</span> Total_Stock,
-       <span class="kw">SUM</span>(prixUnit * qteStock) <span class="kw">AS</span> Valeur_DT
-<span class="kw">FROM</span> Produit
-<span class="kw">GROUP</span> <span class="kw">BY</span> categorie
-<span class="kw">ORDER</span> <span class="kw">BY</span> Valeur_DT <span class="kw">DESC</span>;
-
-<span class="cm">-- 4. Nombre de commandes par idClt (idClt 1 Sami : 2 ; idClt 2, 3, 4, 5 : 1 ;</span>
-<span class="cm">--    Nour Bouazizi, idClt 6, n'apparaît pas : aucune commande)</span>
-<span class="kw">SELECT</span> idClt, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> Nb_Cmd
-<span class="kw">FROM</span> Commande
-<span class="kw">GROUP</span> <span class="kw">BY</span> idClt
-<span class="kw">ORDER</span> <span class="kw">BY</span> Nb_Cmd <span class="kw">DESC</span>, idClt <span class="kw">ASC</span>;
-
-<span class="cm">-- 5. Commandes par mois en 2026 (janvier 1, février 2, mars 2, avril 1)</span>
-<span class="kw">SELECT</span> <span class="kw">MONTH</span>(dateCmd) <span class="kw">AS</span> Mois, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> Nb_Cmd
-<span class="kw">FROM</span> Commande
-<span class="kw">WHERE</span> <span class="kw">YEAR</span>(dateCmd) = 2026
-<span class="kw">GROUP</span> <span class="kw">BY</span> <span class="kw">MONTH</span>(dateCmd)
-<span class="kw">ORDER</span> <span class="kw">BY</span> Mois <span class="kw">ASC</span>;
-
-<span class="cm">-- 6. Villes avec au moins 2 clients (Sousse 2, Tunis 2)</span>
-<span class="kw">SELECT</span> ville, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> Nb_Clients
-<span class="kw">FROM</span> Client
-<span class="kw">GROUP</span> <span class="kw">BY</span> ville
-<span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt;= 2;
-
-<span class="cm">-- 7. Catégories dont le prix moyen &gt; 200 DT (Ordinateur 2170.000,</span>
-<span class="cm">--    Périphérique 500.000 ; Stockage 134.000 et Accessoire 105.250 écartées)</span>
-<span class="kw">SELECT</span> categorie, <span class="kw">AVG</span>(prixUnit) <span class="kw">AS</span> Prix_Moyen
-<span class="kw">FROM</span> Produit
-<span class="kw">GROUP</span> <span class="kw">BY</span> categorie
-<span class="kw">HAVING</span> <span class="kw">AVG</span>(prixUnit) &gt; 200
-<span class="kw">ORDER</span> <span class="kw">BY</span> Prix_Moyen <span class="kw">DESC</span>;
-
-<span class="cm">-- 8. Catégories avec un stock total &gt;= 14 unités (Accessoire 49,</span>
-<span class="cm">--    Stockage 20, Périphérique 14 ; Ordinateur 13 est écartée)</span>
-<span class="kw">SELECT</span> categorie, <span class="kw">SUM</span>(qteStock) <span class="kw">AS</span> Total_Stock
-<span class="kw">FROM</span> Produit
-<span class="kw">GROUP</span> <span class="kw">BY</span> categorie
-<span class="kw">HAVING</span> <span class="kw">SUM</span>(qteStock) &gt;= 14
-<span class="kw">ORDER</span> <span class="kw">BY</span> Total_Stock <span class="kw">DESC</span>;
-
-<span class="cm">-- 9. Catégories avec &gt;= 2 articles en stock (Ordinateur 2, Accessoire 2,</span>
-<span class="cm">--    Périphérique 2 ; Stockage disparaît : seul le SSD P05 est en stock,</span>
-<span class="cm">--    la Clé USB P06 est en rupture)</span>
-<span class="kw">SELECT</span> categorie, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> Nb_Dispo
-<span class="kw">FROM</span> Produit
-<span class="kw">WHERE</span> qteStock &gt; 0
-<span class="kw">GROUP</span> <span class="kw">BY</span> categorie
-<span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt;= 2;
-
-<span class="cm">-- 10. Au moins 2 articles et prix moyen &lt; 300 DT (Accessoire 2 / 105.250,</span>
-<span class="cm">--     Stockage 2 / 134.000)</span>
-<span class="kw">SELECT</span> categorie, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> Nb_Produits, <span class="kw">AVG</span>(prixUnit) <span class="kw">AS</span> Prix_Moyen
-<span class="kw">FROM</span> Produit
-<span class="kw">GROUP</span> <span class="kw">BY</span> categorie
-<span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt;= 2 <span class="kw">AND</span> <span class="kw">AVG</span>(prixUnit) &lt; 300;
-        </pre>
-      </div>
     </section>
 
     <!-- PHASE 4 -->
@@ -346,10 +203,6 @@
         </pre>
         <p><strong>Question :</strong> Pourquoi cette requête provoque-t-elle une erreur ? Corrigez-la.</p>
         <div class="answer-lines"><div class="answer-line"></div></div>
-        <div class="solution">
-          <span class="solution-label">Corrigé — Piège 1</span>
-          <code>WHERE</code> s'exécute <em>avant</em> <code>GROUP BY</code> et interdit les fonctions d'agrégation. Déplacez la condition après <code>GROUP BY</code>, dans <code>HAVING</code> : <code>SELECT idClt, COUNT(*) AS Nb_Cmd FROM Commande GROUP BY idClt HAVING COUNT(*) &gt;= 2;</code>
-        </div>
       </div>
       <div class="trap-card">
         <h3>Piège 2 — Colonne non agrégée absente du GROUP BY</h3>
@@ -359,10 +212,6 @@
         </pre>
         <p><strong>Question :</strong> Quel est le problème logique de cette requête ? Pourquoi SQL ne sait-il pas quelle <code>designation</code> afficher pour la catégorie <code>'Ordinateur'</code> ?</p>
         <div class="answer-lines"><div class="answer-line"></div></div>
-        <div class="solution">
-          <span class="solution-label">Corrigé — Piège 2</span>
-          La catégorie <code>'Ordinateur'</code> regroupe <strong>2 produits différents</strong> (le Lenovo <code>P01</code> et le Dell <code>P02</code>) : il n'y a pas une seule désignation à afficher pour le groupe. Retirez <code>designation</code> du <code>SELECT</code> (convention du cours). L'exception de la clé primaire ne s'applique pas ici : vous regroupez par <code>categorie</code>, pas par <code>refProd</code>.
-        </div>
       </div>
       <div class="trap-card">
         <h3>Piège 3 — Colonne simple dans HAVING</h3>
@@ -374,10 +223,6 @@
         </pre>
         <p><strong>Question :</strong> Pourquoi cette condition n'a-t-elle pas sa place dans <code>HAVING</code> ? Où la placez-vous ?</p>
         <div class="answer-lines"><div class="answer-line"></div></div>
-        <div class="solution">
-          <span class="solution-label">Corrigé — Piège 3</span>
-          <code>prixUnit</code> n'est ni agrégée ni regroupée : dans un groupe comme <code>'Accessoire'</code>, elle prend plusieurs valeurs (45.500 et 165.000), donc <code>prixUnit &gt;= 50</code> n'a pas de sens pour le groupe entier. Selon le paramétrage du serveur (mode SQL), la requête est <strong>rejetée</strong> ou bien une valeur <strong>arbitraire</strong>, prise sur une ligne du groupe, est utilisée : le résultat n'est alors pas fiable. Ce n'est pas une question d'efficacité, mais de signification. La condition porte sur chaque ligne avant regroupement : placez-la dans <code>WHERE</code> : <code>SELECT categorie, SUM(qteStock) FROM Produit WHERE prixUnit &gt;= 50 GROUP BY categorie;</code>
-        </div>
       </div>
     </section>
 
@@ -397,39 +242,6 @@
       <div class="answer-lines">
         <div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div>
       </div>
-      <div class="solution">
-        <span class="solution-label">Corrigé — Requêtes en autonomie</span>
-        <pre class="sql-block"><span class="cm">-- 1. Commandes par idClt, au moins 2 commandes (1 ligne : idClt 1, Sami</span>
-<span class="cm">--    Ben Salem, 2 commandes ; Nour Bouazizi n'apparaît pas)</span>
-<span class="kw">SELECT</span> idClt, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> Nb_Cmd
-<span class="kw">FROM</span> Commande
-<span class="kw">GROUP</span> <span class="kw">BY</span> idClt
-<span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt;= 2;
-
-<span class="cm">-- 2. Quantité totale commandée par refProd (P03 Souris 6 ; P04 Clavier,</span>
-<span class="cm">--    P05 SSD et P07 Écran 3 ; P01 Lenovo 2 ; P02 Dell et P08 Imprimante 1 ;</span>
-<span class="cm">--    la Clé USB P06, jamais commandée, n'apparaît pas)</span>
-<span class="kw">SELECT</span> refProd, <span class="kw">SUM</span>(qteCmd) <span class="kw">AS</span> Qte_Totale
-<span class="kw">FROM</span> LigneCommande
-<span class="kw">GROUP</span> <span class="kw">BY</span> refProd
-<span class="kw">ORDER</span> <span class="kw">BY</span> Qte_Totale <span class="kw">DESC</span>, refProd <span class="kw">ASC</span>;
-
-<span class="cm">-- 3. Valeur de stock entre 4000 et 10000 DT (Périphérique 6880.000,</span>
-<span class="cm">--    Stockage 4600.000)</span>
-<span class="kw">SELECT</span> categorie, <span class="kw">SUM</span>(prixUnit * qteStock) <span class="kw">AS</span> Valeur_Stock
-<span class="kw">FROM</span> Produit
-<span class="kw">GROUP</span> <span class="kw">BY</span> categorie
-<span class="kw">HAVING</span> <span class="kw">SUM</span>(prixUnit * qteStock) <span class="kw">BETWEEN</span> 4000 <span class="kw">AND</span> 10000;
-
-<span class="cm">-- 4. Villes avec &gt;= 2 clients joignables (Tunis : 2 ; Sousse tombe à 1</span>
-<span class="cm">--    car Aya Mansouri a tel = NULL, seul Sami Ben Salem reste joignable)</span>
-<span class="kw">SELECT</span> ville, <span class="kw">COUNT</span>(*) <span class="kw">AS</span> Nb_Joignables
-<span class="kw">FROM</span> Client
-<span class="kw">WHERE</span> tel <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span>
-<span class="kw">GROUP</span> <span class="kw">BY</span> ville
-<span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt;= 2;
-        </pre>
-      </div>
     </section>
 
     <!-- PHASE 6 -->
@@ -440,27 +252,21 @@
       </h2>
       <div class="quiz-item">
         <strong>1. Règle clé :</strong> En une phrase, quelle est la différence entre <code>WHERE</code> et <code>HAVING</code> ?
-        <div class="quiz-answer">Réponse : WHERE filtre les lignes individuelles avant le regroupement (GROUP BY), tandis que HAVING filtre les groupes après le calcul des fonctions d'agrégation.</div>
       </div>
       <div class="quiz-item">
         <strong>2. Vrai ou Faux :</strong> « Vous pouvez utiliser une clause <code>WHERE</code> et une clause <code>HAVING</code> dans la même requête <code>SELECT</code>. »
-        <div class="quiz-answer">Réponse : Vrai — WHERE élimine d'abord les lignes non désirées, puis GROUP BY regroupe les lignes restantes, puis HAVING filtre les groupes obtenus.</div>
       </div>
       <div class="quiz-item">
         <strong>3. Pipeline :</strong> Dans quel ordre logique le SGBDR exécute-t-il <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code> et <code>LIMIT</code> ?
-        <div class="quiz-answer">Réponse : FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT.</div>
       </div>
       <div class="quiz-item">
         <strong>4. Groupe NULL :</strong> La colonne <code>categorie</code> de <code>Produit</code> est déclarée <code>NOT NULL</code> et contient 4 valeurs différentes. Combien de lignes renvoie au maximum <code>GROUP BY categorie</code>, et y a-t-il un groupe <code>NULL</code> ?
-        <div class="quiz-answer">Réponse : Au maximum 4 lignes, une par catégorie, et aucun groupe NULL puisque categorie est NOT NULL. En général, si la colonne regroupée pouvait contenir NULL, toutes les lignes NULL formeraient un seul groupe supplémentaire.</div>
       </div>
       <div class="quiz-item">
         <strong>5. Exception de la clé primaire :</strong> Vous regroupez les commandes par <code>idClt</code> après une jointure avec <code>Client</code>. Pouvez-vous afficher <code>nom</code> et <code>prenom</code> sans les ajouter au <code>GROUP BY</code> ?
-        <div class="quiz-answer">Réponse : Oui, car idClt est la clé primaire de Client : un idClt détermine un seul nom et un seul prénom. C'est l'exception à la convention du cours ; en cas de doute, ajoutez-les au GROUP BY.</div>
       </div>
       <div class="quiz-item">
         <strong>6. Transition vers la séance 9 :</strong> Dans le TP (requête 4), vous avez affiché le nombre de commandes par <code>idClt</code>. Pourquoi n'avez-vous pas encore pu afficher le <strong>nom et le prénom du client</strong> à côté ?
-        <div class="quiz-answer">Réponse : Parce que nom et prenom sont dans la table Client, alors que les commandes sont dans la table Commande : il faudra relier les deux tables par une jointure implicite (séance 9).</div>
       </div>
     </section>
 

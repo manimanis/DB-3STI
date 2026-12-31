@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Version Enseignant — Devoir de Contrôle n°1 — Bases de Données : Séances 1 à 5 (3e Info)</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="style_enseignant.css">
+</head>
+<body class="teacher-authenticated show-solutions enseignant-mirror">
+
+  <div class="toolbar no-print">
+    <div class="toolbar-left">
+      <a class="btn btn-back" href="index.html">← Sommaire enseignant</a>
+      <span class="toolbar-badge">Corrigé devoir</span>
+      <span class="toolbar-title">DC1 (Sujet A) (Version enseignant)</span>
+    </div>
+    <div class="toolbar-actions">
+      <a class="btn btn-light" href="corrige_seance10_sujet_b.html">← S10B</a>
+      <a class="btn btn-light" href="corrige_devoir_controle_1_sujet_b.html">DC1B →</a>
+      <a class="btn btn-light" href="../devoir_controle_1_sujet_a.html">Sujet élève</a>
+      <button class="btn btn-print" type="button" onclick="window.print()">🖨 Imprimer / PDF (A4)</button>
+    </div>
+  </div>
+
+  <main class="container a4-mirror" id="dc1a">
+
+
+    <!-- En-tête -->
+    <header class="sheet-header">
+      <div class="meta-row">
+        <span>3e Année Sciences de l'Informatique (STI)</span>
+        <span>Devoir de Contrôle n°1 — Durée : 1 heure</span>
+      
+        <span class="badge-enseignant-inline">Version Enseignant — Corrigé</span>
+      </div>
+      <h1>Bases de Données : Modélisation, LDD et Manipulation (LMD)</h1>
+      <p class="subtitle">Programme évalué : Séances 1 à 5 (Entités/attributs, modèle relationnel, CREATE, ALTER, INSERT, UPDATE, DELETE et intégrité).</p>
+    </header>
+
+    <!-- Cartouche élève -->
+    <div class="student-box">
+      <div><strong>Nom &amp; Prénom :</strong> ......................................................</div>
+      <div><strong>Classe :</strong> 3e Info ......</div>
+      <div class="note-box">Note : .......... / 20</div>
+    </div>
+
+    <!-- EXERCICE 1 -->
+    <section class="phase">
+      <h2>
+        <span>Exercice 1 : Connaissances et Diagnostic de Schéma</span>
+      </h2>
+
+      <ol class="questions">
+        <li>
+          <strong>Vrai ou Faux :</strong> Cochez la bonne réponse et justifiez brièvement en cas de réponse « Faux ».
+          <table>
+            <thead>
+              <tr>
+                <th>Affirmation</th>
+                <th style="width: 115px;">Réponse</th>
+                <th style="width: 34%;">Justification (si Faux)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>a)</strong> Une table peut contenir plusieurs colonnes <code>UNIQUE</code>, mais une seule <code>PRIMARY KEY</code>.</td>
+                <td>[ &nbsp; ] Vrai &nbsp; [ &nbsp; ] Faux</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><strong>b)</strong> L'instruction <code>DELETE FROM Equipe;</code> supprime définitivement la structure de la table <code>Equipe</code>.</td>
+                <td>[ &nbsp; ] Vrai &nbsp; [ &nbsp; ] Faux</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><strong>c)</strong> Il est recommandé de stocker à la fois <code>dateNaiss</code> et <code>age</code> dans une table <code>Joueur</code>.</td>
+                <td>[ &nbsp; ] Vrai &nbsp; [ &nbsp; ] Faux</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><strong>d)</strong> Une clé étrangère de type <code>INT</code> peut référencer une clé primaire de type <code>VARCHAR(10)</code>.</td>
+                <td>[ &nbsp; ] Vrai &nbsp; [ &nbsp; ] Faux</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </li>
+
+        <li>
+          <strong>Correction d'un schéma erroné :</strong> Dans un tournoi, un <strong>Joueur</strong> appartient à une seule <strong>Équipe</strong>, et une <strong>Équipe</strong> regroupe plusieurs joueurs. Un élève a proposé :
+          <div class="schema-list">
+            <strong>Joueur</strong> (<span class="pk"><u>idJ</u></span>, nomComplet, tel)<br>
+            <strong>Equipe</strong> (<span class="pk"><u>idEq</u></span>, nomEq, <span class="fk">idJ#</span>)
+          </div>
+          Identifiez les <strong>2 erreurs de conception</strong> commises dans ce schéma, puis réécrivez le schéma relationnel corrigé.
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+      </ol>
+
+    
+      <div class="solution">
+        <span class="solution-label">Corrigé — Exercice 1 (4 pts)</span>
+        <p><strong>1. Vrai / Faux (2 pts) :</strong><br>
+          • <strong>a) Vrai</strong> (0,5 pt).<br>
+          • <strong>b) Faux</strong> — <code>DELETE</code> vide uniquement les enregistrements (lignes) ; c'est <code>DROP TABLE Equipe;</code> qui détruit la structure (0,5 pt).<br>
+          • <strong>c) Faux</strong> — <code>age</code> est un attribut calculé (dérivé de <code>dateNaiss</code>) qui deviendrait obsolète (0,5 pt).<br>
+          • <strong>d) Faux</strong> — La clé étrangère et la clé primaire référencée doivent avoir exactement le même type de données (0,5 pt).
+        </p>
+        <p style="margin-bottom:0;"><strong>2. Diagnostic et correction (2 pts) :</strong><br>
+          • <strong>Erreur 1 (Atomicité — 0,5 pt) :</strong> <code>nomComplet</code> est un attribut composé → à éclater en <code>nom</code> et <code>prenom</code>.<br>
+          • <strong>Erreur 2 (Sens de la FK — 0,5 pt) :</strong> Dans un lien <code>1-N</code> (<code>Equipe</code> → <code>Joueur</code>), la clé étrangère doit migrer côté <code>N</code> (dans <code>Joueur</code>, pas dans <code>Equipe</code>).<br>
+          • <strong>Schéma corrigé (1 pt) :</strong> <code>Equipe(<u>idEq</u>, nomEq)</code> et <code>Joueur(<u>idJ</u>, nom, prenom, tel, idEq#)</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- EXERCICE 2 -->
+    <section class="phase">
+      <h2>
+        <span>Exercice 2 : Modélisation — Complexe « Takwira Arena »</span>
+      </h2>
+
+      <div class="context-box">
+Le complexe de terrains de mini-foot <strong>Takwira Arena</strong> souhaite créer une base de données nommée <code>takwira_db</code> pour gérer ses réservations :
+        <ul style="margin:6px 0 0; padding-left:20px;">
+          <li>Chaque <strong>Terrain</strong> est identifié par un code (<code>codeTer</code>, ex. <code>T01</code>), possède un nom (<code>nomTer</code>), un type de gazon (<code>typeGazon</code> : <em>Synthétique</em> ou <em>Hybride</em>) et un tarif horaire en dinars (<code>tarifH</code>).</li>
+          <li>Chaque <strong>Équipe</strong> possède un numéro auto-incrémenté (<code>idEq</code>), un nom (<code>nomEq</code>), le téléphone de son capitaine (<code>telCap</code>) et sa ville (<code>ville</code>).</li>
+          <li>Chaque <strong>Réservation</strong> est identifiée par un numéro auto-incrémenté (<code>numRes</code>), possède une date (<code>dateRes</code>), une heure de début entière (<code>heureDeb</code>, ex. <code>18</code>) et une durée en heures (<code>dureeH</code>). Un terrain accueille <em>plusieurs</em> réservations, mais chaque réservation concerne <em>un seul</em> terrain. Une équipe effectue <em>plusieurs</em> réservations, mais chaque réservation appartient à <em>une seule</em> équipe.</li>
+        </ul>
+      </div>
+
+      <ol class="questions">
+        <li>Précisez le type de lien (<code>1-N</code> ou <code>N-N</code>) entre <strong>Terrain</strong> et <strong>Réservation</strong>, puis entre <strong>Équipe</strong> et <strong>Réservation</strong>.
+          <div class="answer-lines"><div class="answer-line"></div></div>
+        </li>
+        <li>Écrivez la <strong>représentation textuelle complète</strong> des <strong>3 tables</strong> (<code>Terrain</code>, <code>Equipe</code>, <code>Reservation</code>) en soulignant les clés primaires (<code><u>pk</u></code>) et en faisant suivre les clés étrangères du symbole <code>#</code> (<code>fk#</code>).
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>Indiquez dans quel ordre il faut <strong>créer</strong> ces 3 tables en SQL, puis dans quel ordre il faudrait les <strong>supprimer</strong> avec <code>DROP TABLE</code>.
+          <div class="answer-lines"><div class="answer-line"></div></div>
+        </li>
+        <li>Pourquoi choisit-on le type <code>VARCHAR</code> plutôt que <code>INT</code> pour la colonne <code>telCap</code> ?
+          <div class="answer-lines"><div class="answer-line"></div></div>
+        </li>
+      </ol>
+
+    
+      <div class="solution">
+        <span class="solution-label">Corrigé — Exercice 2 (5 pts)</span>
+        <p><strong>1. Types de liens (1 pt) :</strong> <code>Terrain</code> — <code>Reservation</code> : <strong>1-N</strong> (0,5 pt) | <code>Equipe</code> — <code>Reservation</code> : <strong>1-N</strong> (0,5 pt).</p>
+        <p><strong>2. Modèle relationnel (2,5 pts) :</strong></p>
+        <div class="schema-list">
+          <strong>Terrain</strong> (<span class="pk"><u>codeTer</u></span>, nomTer, typeGazon, tarifH)<br>
+          <strong>Equipe</strong> (<span class="pk"><u>idEq</u></span>, nomEq, telCap, ville)<br>
+          <strong>Reservation</strong> (<span class="pk"><u>numRes</u></span>, dateRes, heureDeb, dureeH, <span class="fk">codeTer#</span>, <span class="fk">idEq#</span>)
+        </div>
+        <p><strong>3. Ordre (1 pt) :</strong> Création : <code>Terrain</code> et <code>Equipe</code> d'abord, puis <code>Reservation</code> (0,5 pt). Suppression : <code>Reservation</code> d'abord, puis <code>Terrain</code> et <code>Equipe</code> (0,5 pt).</p>
+        <p style="margin-bottom:0;"><strong>4. Type de <code>telCap</code> (0,5 pt) :</strong> On ne fait pas de calculs arithmétiques sur un numéro de téléphone, et <code>INT</code> supprimerait les zéros initiaux ou interdirait le préfixe <code>+216</code>.</p>
+      </div>
+    </section>
+
+    <!-- EXERCICE 3 -->
+    <section class="phase page-break">
+      <h2>
+        <span>Exercice 3 : Langage de Définition de Données (LDD)</span>
+      </h2>
+
+      <p>On suppose que la base <code>takwira_db</code> et la table <code>Equipe(idEq INT AUTO_INCREMENT PRIMARY KEY, nomEq VARCHAR(40) NOT NULL, telCap VARCHAR(15) NOT NULL, ville VARCHAR(30) NOT NULL)</code> sont déjà créées.</p>
+
+      <ol class="questions">
+        <li>
+          Écrivez la requête SQL de création de la table <code>Terrain</code> respectant les règles suivantes :
+          <ul>
+            <li><code>codeTer</code> : chaîne de 5 caractères max, clé primaire ;</li>
+            <li><code>nomTer</code> : chaîne de 40 caractères max, obligatoire ;</li>
+            <li><code>typeGazon</code> : liste fermée parmi <code>'Synthétique'</code> et <code>'Hybride'</code>, obligatoire ;</li>
+            <li><code>tarifH</code> : nombre décimal (7 chiffres dont 3 après la virgule), obligatoire et <strong>strictement positif</strong>.</li>
+          </ul>
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+
+        <li>
+          Écrivez la requête SQL de création de la table <code>Reservation</code> :
+          <ul>
+            <li><code>numRes</code> : entier auto-incrémenté, clé primaire ;</li>
+            <li><code>dateRes</code> : date obligatoire ; <code>heureDeb</code> : entier obligatoire, compris entre <code>0</code> et <code>23</code> inclus ;</li>
+            <li><code>dureeH</code> : entier obligatoire, valeur par défaut <code>1</code>, compris entre <code>1</code> et <code>3</code> inclus ;</li>
+            <li><code>codeTer</code> : clé étrangère vers <code>Terrain(codeTer)</code> avec <code>ON DELETE RESTRICT</code> ;</li>
+            <li><code>idEq</code> : clé étrangère vers <code>Equipe(idEq)</code> avec <code>ON DELETE RESTRICT</code> ;</li>
+            <li>une contrainte d'unicité empêchant deux réservations du <strong>même terrain</strong>, le <strong>même jour</strong>, à la <strong>même heure de début</strong>.</li>
+          </ul>
+          <p><em>Limite à connaître :</em> cette unicité empêche deux débuts identiques, mais pas tous les chevauchements de durées (ex. une réservation de 18 h à 20 h et une autre commençant à 19 h) ; les éviter demanderait un contrôle supplémentaire, hors du cadre de ce devoir.</p>
+
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+
+        <li>
+          Écrivez les requêtes <code>ALTER TABLE</code> permettant d'effectuer les <strong>3 évolutions</strong> suivantes :
+          <ul>
+            <li><strong>a)</strong> Ajouter à la table <code>Equipe</code> une colonne <code>emailCap</code> de type <code>VARCHAR(80)</code>, facultative et <strong>unique</strong>.</li>
+            <li><strong>b)</strong> Agrandir la colonne <code>nomTer</code> de la table <code>Terrain</code> à <code>VARCHAR(60)</code> (toujours obligatoire).</li>
+            <li><strong>c)</strong> Renommer la colonne <code>telCap</code> de la table <code>Equipe</code> en <code>telephone</code> avec <code>RENAME COLUMN</code>, puis agrandir <code>telephone</code> à <code>VARCHAR(20) NOT NULL</code> avec <code>MODIFY</code>.</li>
+          </ul>
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+      </ol>
+
+    
+      <div class="solution">
+        <span class="solution-label">Corrigé — Exercice 3 : LDD (6 pts)</span>
+        <pre class="sql-block"><span class="cm">-- 1. Création de Terrain (1,5 pt)</span>
+<span class="kw">CREATE TABLE</span> Terrain (
+    codeTer   <span class="ty">VARCHAR(5)</span>,
+    nomTer    <span class="ty">VARCHAR(40)</span> <span class="kw">NOT NULL</span>,
+    typeGazon <span class="ty">ENUM('Synthétique', 'Hybride')</span> <span class="kw">NOT NULL</span>,
+    tarifH    <span class="ty">DECIMAL(7,3)</span> <span class="kw">NOT NULL</span>,
+    <span class="kw">CONSTRAINT</span> pk_terrain <span class="kw">PRIMARY KEY</span> (codeTer),
+    <span class="kw">CONSTRAINT</span> chk_tarif  <span class="kw">CHECK</span> (tarifH &gt; 0)
+);
+
+<span class="cm">-- 2. Création de Reservation (2,5 pts)</span>
+<span class="kw">CREATE TABLE</span> Reservation (
+    numRes   <span class="ty">INT</span> <span class="kw">AUTO_INCREMENT</span>,
+    dateRes  <span class="ty">DATE</span> <span class="kw">NOT NULL</span>,
+    heureDeb <span class="ty">INT</span>  <span class="kw">NOT NULL</span>,
+    dureeH   <span class="ty">INT</span>  <span class="kw">NOT NULL DEFAULT</span> 1,
+    codeTer  <span class="ty">VARCHAR(5)</span> <span class="kw">NOT NULL</span>,
+    idEq     <span class="ty">INT</span>        <span class="kw">NOT NULL</span>,
+    <span class="kw">CONSTRAINT</span> pk_reservation <span class="kw">PRIMARY KEY</span> (numRes),
+    <span class="kw">CONSTRAINT</span> chk_heure      <span class="kw">CHECK</span> (heureDeb <span class="kw">BETWEEN</span> 0 <span class="kw">AND</span> 23),
+    <span class="kw">CONSTRAINT</span> chk_duree      <span class="kw">CHECK</span> (dureeH <span class="kw">BETWEEN</span> 1 <span class="kw">AND</span> 3),
+    <span class="kw">CONSTRAINT</span> uq_terrain_date_heure <span class="kw">UNIQUE</span> (codeTer, dateRes, heureDeb),
+    <span class="kw">CONSTRAINT</span> fk_res_terrain <span class="kw">FOREIGN KEY</span> (codeTer)
+        <span class="kw">REFERENCES</span> Terrain(codeTer) <span class="kw">ON DELETE RESTRICT</span>,
+    <span class="kw">CONSTRAINT</span> fk_res_equipe  <span class="kw">FOREIGN KEY</span> (idEq)
+        <span class="kw">REFERENCES</span> Equipe(idEq) <span class="kw">ON DELETE RESTRICT</span>
+);
+
+<span class="cm">-- 3. Évolutions ALTER TABLE (2 pts)</span>
+<span class="kw">ALTER TABLE</span> Equipe  <span class="kw">ADD</span> emailCap <span class="ty">VARCHAR(80)</span> <span class="kw">NULL UNIQUE</span>;
+<span class="kw">ALTER TABLE</span> Terrain <span class="kw">MODIFY</span> nomTer <span class="ty">VARCHAR(60)</span> <span class="kw">NOT NULL</span>;
+<span class="kw">ALTER TABLE</span> Equipe  <span class="kw">RENAME COLUMN</span> telCap <span class="kw">TO</span> telephone;
+<span class="kw">ALTER TABLE</span> Equipe  <span class="kw">MODIFY</span> telephone <span class="ty">VARCHAR(20)</span> <span class="kw">NOT NULL</span>;</pre>
+      </div>
+    </section>
+
+    <!-- EXERCICE 4 -->
+    <section class="phase">
+      <h2>
+        <span>Exercice 4 : Manipulation des Données (LMD) et Intégrité</span>
+      </h2>
+
+      <ol class="questions">
+        <li>
+          <strong>Insertion multiple :</strong> Insérez en <strong>une seule requête</strong> les deux terrains suivants dans la table <code>Terrain</code> :
+          <ul>
+            <li><code>T01</code>, <code>Terrain Carthage</code>, <code>Synthétique</code>, <code>60.000 DT</code></li>
+            <li><code>T02</code>, <code>Terrain Hannibal</code>, <code>Hybride</code>, <code>80.000 DT</code></li>
+          </ul>
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+
+        <li>
+          <strong>Insertion simple :</strong> Insérez dans la table <code>Equipe</code> l'équipe <code>'Aigles Sousse'</code>, téléphone <code>'22334455'</code>, ville <code>'Sousse'</code>, sans adresse e-mail (<code>emailCap</code> non renseigné).
+          <div class="answer-lines"><div class="answer-line"></div></div>
+        </li>
+
+        <li>
+          <strong>Mise à jour :</strong> Augmentez de <code>10.000 DT</code> le tarif horaire (<code>tarifH</code>) de tous les terrains dont le type de gazon est <code>'Hybride'</code>.
+          <div class="answer-lines"><div class="answer-line"></div></div>
+        </li>
+
+        <li>
+          <strong>Suppression ciblée :</strong> Supprimez de la table <code>Reservation</code> la réservation portant le numéro <code>15</code>.
+          <div class="answer-lines"><div class="answer-line"></div></div>
+        </li>
+
+        <li>
+          <strong>Analyse d'intégrité :</strong> Expliquez précisément la réaction du SGBDR pour chacune des deux commandes ci-dessous :
+          <ul>
+            <li><strong>a)</strong> <code>DELETE FROM Equipe WHERE idEq = 1;</code> (sachant que l'équipe n°1 possède 3 réservations enregistrées).</li>
+            <li><strong>b)</strong> <code>INSERT INTO Reservation (dateRes, heureDeb, dureeH, codeTer, idEq) VALUES ('2026-12-01', 19, 2, 'T99', 1);</code> (sachant que le terrain <code>'T99'</code> n'existe pas dans <code>Terrain</code>).</li>
+          </ul>
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+      </ol>
+
+    
+      <div class="solution">
+        <span class="solution-label">Corrigé — Exercice 4 : LMD et Intégrité (5 pts)</span>
+        <pre class="sql-block"><span class="cm">-- 1. Insertion multiple dans Terrain (1,5 pt)</span>
+<span class="kw">INSERT INTO</span> Terrain (codeTer, nomTer, typeGazon, tarifH) <span class="kw">VALUES</span>
+(<span class="str">'T01'</span>, <span class="str">'Terrain Carthage'</span>, <span class="str">'Synthétique'</span>, 60.000),
+(<span class="str">'T02'</span>, <span class="str">'Terrain Hannibal'</span>, <span class="str">'Hybride'</span>,     80.000);
+
+<span class="cm">-- 2. Insertion simple dans Equipe (1 pt)</span>
+<span class="kw">INSERT INTO</span> Equipe (nomEq, telephone, ville, emailCap)
+<span class="kw">VALUES</span> (<span class="str">'Aigles Sousse'</span>, <span class="str">'22334455'</span>, <span class="str">'Sousse'</span>, <span class="kw">NULL</span>);
+
+<span class="cm">-- 3. Mise à jour conditionnelle (1 pt)</span>
+<span class="kw">UPDATE</span> Terrain
+<span class="kw">SET</span> tarifH = tarifH + 10
+<span class="kw">WHERE</span> typeGazon = <span class="str">'Hybride'</span>;
+
+<span class="cm">-- 4. Suppression ciblée (0,5 pt)</span>
+<span class="kw">DELETE FROM</span> Reservation
+<span class="kw">WHERE</span> numRes = 15;</pre>
+        <p style="margin-bottom:0;"><strong>5. Analyse d'intégrité (1 pt) :</strong><br>
+          • <strong>a)</strong> La suppression est <strong>bloquée (refusée)</strong> grâce à la clause <code>ON DELETE RESTRICT</code> définie sur <code>fk_res_equipe</code> : l'équipe n°1 est encore référencée par 3 lignes dans la table fille <code>Reservation</code>, l'historique des réservations est protégé (0,5 pt).<br>
+          • <strong>b)</strong> L'insertion est <strong>refusée</strong> pour violation d'<strong>intégrité référentielle</strong> : la clé étrangère <code>codeTer = 'T99'</code> ne correspond à aucune clé primaire existante dans la table mère <code>Terrain</code> (0,5 pt).
+        </p>
+      </div>
+    </section>
+
+  
+  </main>
+
+</body>
+</html>

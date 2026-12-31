@@ -8,7 +8,7 @@
 </head>
 <body>
 
-  <!-- Barre d'outils enseignant -->
+  <!-- Barre d'outils -->
   <div class="toolbar">
     <div class="toolbar-left">
       <a class="btn-back" href="index.html">← Sommaire</a>
@@ -18,8 +18,6 @@
       <a class="btn-sql" href="seance10_sujet_b_tunisitrip.sql" download>📥 Données complémentaires Partie 4 (.sql)</a>
     </div>
     <div class="toolbar-actions">
-      <button id="btnPlan" class="btn" type="button">Afficher le barème &amp; consignes prof</button>
-      <button id="btnSolutions" class="btn" type="button">Afficher le corrigé</button>
       <button id="btnPrint" class="btn btn-print" type="button">Imprimer / Exporter PDF</button>
     </div>
   </div>
@@ -45,52 +43,6 @@
       <div><strong>Classe :</strong> 3e Info ......</div>
       <div class="note-box">Note : .......... / 20</div>
     </div>
-
-    <!-- Barème détaillé & organisation (enseignant uniquement, masqué par défaut) -->
-    <section class="teacher-plan">
-      <h3 style="margin-top:0;">Barème détaillé (20 points) et déroulement conseillé (120 min) — Parallèle au Sujet A</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Partie</th>
-            <th>Durée conseillée</th>
-            <th>Détail du barème</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Partie 1 — Modélisation</strong></td>
-            <td>20 min</td>
-            <td>Q1 (1 pt) + Q2 (1 pt) + Q3 (1,5 pt) + Q4 (0,5 pt)</td>
-            <td><strong>4 pts</strong></td>
-          </tr>
-          <tr>
-            <td><strong>Partie 2 — LDD (SQL)</strong></td>
-            <td>30 min</td>
-            <td>Q1 (0,5 pt) + Q2 (1 pt) + Q3 (1,5 pt) + Q4 (1 pt) + Q5 (1 pt)</td>
-            <td><strong>5 pts</strong></td>
-          </tr>
-          <tr>
-            <td><strong>Partie 3 — LMD (Manipulation)</strong></td>
-            <td>20 min</td>
-            <td>Q1 (1 pt) + Q2 (1 pt) + Q3 (1 pt)</td>
-            <td><strong>3 pts</strong></td>
-          </tr>
-          <tr>
-            <td><strong>Partie 4 — Interrogation (SELECT)</strong></td>
-            <td>50 min</td>
-            <td>Q1 (0,5) + Q2 (0,5) + Q3 (1) + Q4 (1) + Q5 (1) + Q6 (1) + Q7 (1,5) + Q8 (1,5)</td>
-            <td><strong>8 pts</strong></td>
-          </tr>
-          <tr>
-            <td colspan="3" style="text-align:right;"><strong>TOTAL GÉNÉRAL</strong></td>
-            <td><strong>20 pts</strong></td>
-          </tr>
-        </tbody>
-      </table>
-      <p style="margin:0; font-size:0.88rem;"><strong>Conseil de passation sur machine :</strong> Parties 1 à 3 sur base vide créée puis remplie par l'élève. Ne distribuer / n'autoriser l'import du script <code>seance10_sujet_b_tunisitrip.sql</code> qu'au début de la Partie 4 : il ajoute uniquement les données complémentaires manquantes (sans recréer les tables et sans dupliquer les lignes de la Partie 3). Vérifier avant import l'état issu de la Partie 3 (EXC03 à 119.000 DT après remise, téléphone de la voyageuse 6 modifié, sa réservation pour EXC03 supprimée). Faire enregistrer les requêtes des parties 2, 3 et 4 dans un seul fichier <code>nom_prenom_tunisitrip.sql</code> commenté et testé sous phpMyAdmin.</p>
-    </section>
 
     <!-- CONTEXTE : aucun schéma complet avant la modélisation de la Partie 1 -->
     <div class="context-box">
@@ -133,26 +85,6 @@
         </li>
       </ol>
 
-      <div class="solution">
-        <span class="solution-label">Corrigé — Partie 1 (4 pts)</span>
-        <p><strong>1. Types de liens (1 pt) :</strong><br>
-          • <code>Guide</code> — <code>Excursion</code> : <strong>1-N</strong> (un guide encadre plusieurs excursions, une excursion a un seul guide).<br>
-          • <code>Voyageur</code> — <code>Excursion</code> : <strong>N-N</strong> (un voyageur peut réserver plusieurs excursions, et réciproquement), d'où la table d'association <code>Reservation</code>.
-        </p>
-        <p><strong>2. Erreurs de conception (1 pt) :</strong><br>
-          • <code>montantTotal</code> est un <strong>attribut calculé (dérivé)</strong> à partir de <code>prixPers * nbPersonnes</code> : il crée un risque d'incohérence si le prix ou le nombre de personnes change.<br>
-          • <code>adresseComplete</code> viole la règle d'<strong>atomicité</strong> (attribut composé qui empêche de filtrer ou regrouper facilement par ville ou code postal).
-        </p>
-        <p><strong>3. Modèle relationnel (1,5 pt) :</strong></p>
-        <div class="schema-list">
-          <strong>Guide</strong> (<span class="pk"><u>idGuide</u></span>, nom, prenom, langue, tel)<br>
-          <strong>Excursion</strong> (<span class="pk"><u>codeExc</u></span>, titre, destination, niveau, prixPers, <span class="fk">idGuide#</span>)<br>
-          <strong>Voyageur</strong> (<span class="pk"><u>idVoy</u></span>, nom, prenom, ville, tel, dateNaiss, dateInscr)<br>
-          <strong>Reservation</strong> (<span class="pk"><u>numRes</u></span>, <span class="fk">idVoy#</span>, <span class="fk">codeExc#</span>, dateDepart, nbPersonnes)<br>
-          avec <code>UNIQUE (idVoy, codeExc, dateDepart)</code> : la clé d'association est ici l'identifiant propre <code>numRes</code> (et non la paire de clés étrangères), car une nouvelle réservation de la même excursion pour un autre départ doit rester possible ; l'unicité du triplet interdit le doublon pour la même date de départ.
-        </div>
-        <p style="margin-bottom:0;"><strong>4. Ordre de suppression (0,5 pt) :</strong> Filles avant mères : <code>Reservation</code> d'abord, puis <code>Excursion</code>, et enfin <code>Guide</code> et <code>Voyageur</code>.</p>
-      </div>
     </section>
 
     <!-- PARTIE 2 -->
@@ -198,72 +130,6 @@
         <div class="answer-line"></div>
       </div>
 
-      <div class="solution">
-        <span class="solution-label">Corrigé — Partie 2 : Script LDD complet (5 pts)</span>
-        <pre class="sql-block"><span class="cm">-- 1. Base de données (0,5 pt)</span>
-<span class="kw">DROP DATABASE IF EXISTS</span> tunisitrip_db;
-<span class="kw">CREATE DATABASE</span> tunisitrip_db <span class="kw">CHARACTER SET</span> utf8mb4 <span class="kw">COLLATE</span> utf8mb4_unicode_ci;
-<span class="kw">USE</span> tunisitrip_db;
-
-<span class="cm">-- 2. Tables mères Guide et Voyageur (1 pt)</span>
-<span class="kw">CREATE TABLE</span> Guide (
-    idGuide <span class="ty">INT</span> <span class="kw">AUTO_INCREMENT</span>,
-    nom     <span class="ty">VARCHAR(40)</span> <span class="kw">NOT NULL</span>,
-    prenom  <span class="ty">VARCHAR(40)</span> <span class="kw">NOT NULL</span>,
-    langue  <span class="ty">VARCHAR(30)</span> <span class="kw">NOT NULL</span>,
-    tel     <span class="ty">VARCHAR(20)</span> <span class="kw">NOT NULL</span>,
-    <span class="kw">CONSTRAINT</span> pk_guide     <span class="kw">PRIMARY KEY</span> (idGuide),
-    <span class="kw">CONSTRAINT</span> uq_guide_tel <span class="kw">UNIQUE</span> (tel)
-);
-
-<span class="kw">CREATE TABLE</span> Voyageur (
-    idVoy     <span class="ty">INT</span> <span class="kw">AUTO_INCREMENT</span>,
-    nom       <span class="ty">VARCHAR(40)</span> <span class="kw">NOT NULL</span>,
-    prenom    <span class="ty">VARCHAR(40)</span> <span class="kw">NOT NULL</span>,
-    ville     <span class="ty">VARCHAR(30)</span> <span class="kw">NOT NULL</span>,
-    tel       <span class="ty">VARCHAR(20)</span> <span class="kw">NULL</span>,
-    dateNaiss <span class="ty">DATE</span>        <span class="kw">NOT NULL</span>,
-    dateInscr <span class="ty">DATE</span>        <span class="kw">NOT NULL</span>,
-    <span class="kw">CONSTRAINT</span> pk_voyageur <span class="kw">PRIMARY KEY</span> (idVoy)
-);
-
-<span class="cm">-- 3. Table Excursion (1,5 pt)</span>
-<span class="kw">CREATE TABLE</span> Excursion (
-    codeExc     <span class="ty">VARCHAR(10)</span>,
-    titre       <span class="ty">VARCHAR(50)</span>  <span class="kw">NOT NULL</span>,
-    destination <span class="ty">VARCHAR(30)</span>  <span class="kw">NOT NULL</span>,
-    niveau      <span class="ty">ENUM('Débutant','Intermédiaire','Avancé')</span> <span class="kw">NOT NULL</span>,
-    prixPers    <span class="ty">DECIMAL(8,3)</span> <span class="kw">NOT NULL</span>,
-    idGuide     <span class="ty">INT</span>          <span class="kw">NOT NULL</span>,
-    <span class="kw">CONSTRAINT</span> pk_excursion   <span class="kw">PRIMARY KEY</span> (codeExc),
-    <span class="kw">CONSTRAINT</span> chk_prix_pers  <span class="kw">CHECK</span> (prixPers &gt; 0),
-    <span class="kw">CONSTRAINT</span> fk_exc_guide   <span class="kw">FOREIGN KEY</span> (idGuide)
-        <span class="kw">REFERENCES</span> Guide(idGuide)
-        <span class="kw">ON DELETE RESTRICT ON UPDATE CASCADE</span>
-);
-
-<span class="cm">-- 4. Table d'association Reservation (1 pt)</span>
-<span class="kw">CREATE TABLE</span> Reservation (
-    numRes      <span class="ty">INT</span> <span class="kw">AUTO_INCREMENT</span>,
-    idVoy       <span class="ty">INT</span>         <span class="kw">NOT NULL</span>,
-    codeExc     <span class="ty">VARCHAR(10)</span> <span class="kw">NOT NULL</span>,
-    dateDepart  <span class="ty">DATE</span>        <span class="kw">NOT NULL</span>,
-    nbPersonnes <span class="ty">INT</span>         <span class="kw">NOT NULL DEFAULT</span> 1,
-    <span class="kw">CONSTRAINT</span> pk_res          <span class="kw">PRIMARY KEY</span> (numRes),
-    <span class="kw">CONSTRAINT</span> uq_res          <span class="kw">UNIQUE</span> (idVoy, codeExc, dateDepart),
-    <span class="kw">CONSTRAINT</span> chk_nb_personnes <span class="kw">CHECK</span> (nbPersonnes <span class="kw">BETWEEN</span> 1 <span class="kw">AND</span> 10),
-    <span class="kw">CONSTRAINT</span> fk_res_voy      <span class="kw">FOREIGN KEY</span> (idVoy)
-        <span class="kw">REFERENCES</span> Voyageur(idVoy)
-        <span class="kw">ON DELETE CASCADE ON UPDATE CASCADE</span>,
-    <span class="kw">CONSTRAINT</span> fk_res_exc      <span class="kw">FOREIGN KEY</span> (codeExc)
-        <span class="kw">REFERENCES</span> Excursion(codeExc)
-        <span class="kw">ON DELETE RESTRICT ON UPDATE CASCADE</span>
-);
-
-<span class="cm">-- 5. Évolutions ALTER TABLE (1 pt)</span>
-<span class="kw">ALTER TABLE</span> Voyageur  <span class="kw">ADD</span> email <span class="ty">VARCHAR(80)</span> <span class="kw">NULL UNIQUE</span>;
-<span class="kw">ALTER TABLE</span> Excursion <span class="kw">MODIFY</span> destination <span class="ty">VARCHAR(50)</span> <span class="kw">NOT NULL</span>;</pre>
-      </div>
     </section>
 
     <!-- PARTIE 3 -->
@@ -296,36 +162,6 @@
         </li>
       </ol>
 
-      <div class="solution">
-        <span class="solution-label">Corrigé — Partie 3 : LMD (3 pts)</span>
-        <pre class="sql-block"><span class="cm">-- 1. Insertions (1 pt) — tables mères avant tables filles</span>
-<span class="kw">INSERT INTO</span> Guide (idGuide, nom, prenom, langue, tel) <span class="kw">VALUES</span>
-(1, <span class="str">'Ben Amor'</span>, <span class="str">'Yassine'</span>, <span class="str">'Français'</span>, <span class="str">'22110022'</span>),
-(2, <span class="str">'Sassi'</span>,    <span class="str">'Ines'</span>,    <span class="str">'Anglais'</span>,  <span class="str">'55330044'</span>);
-
-<span class="kw">INSERT INTO</span> Voyageur (idVoy, nom, prenom, ville, tel, dateNaiss, dateInscr)
-<span class="kw">VALUES</span> (6, <span class="str">'Bouazizi'</span>, <span class="str">'Yasmine'</span>, <span class="str">'Tunis'</span>, <span class="str">'50667788'</span>, <span class="str">'2009-03-22'</span>, <span class="str">'2026-04-28'</span>);
-
-<span class="kw">INSERT INTO</span> Excursion (codeExc, titre, destination, niveau, prixPers, idGuide)
-<span class="kw">VALUES</span> (<span class="str">'EXC03'</span>, <span class="str">'Plongée et Mer'</span>, <span class="str">'Tabarka'</span>, <span class="str">'Avancé'</span>, 140.000, 2);
-
-<span class="kw">INSERT INTO</span> Reservation (idVoy, codeExc, dateDepart, nbPersonnes)
-<span class="kw">VALUES</span> (6, <span class="str">'EXC03'</span>, <span class="str">'2026-05-04'</span>, 2);
-
-<span class="cm">-- 2. Mises à jour (1 pt) — EXC03 passe de 140.000 à 119.000 DT</span>
-<span class="kw">UPDATE</span> Excursion
-<span class="kw">SET</span> prixPers = prixPers * 0.85
-<span class="kw">WHERE</span> idGuide = 2;
-
-<span class="kw">UPDATE</span> Voyageur
-<span class="kw">SET</span> tel = <span class="str">'52113355'</span>
-<span class="kw">WHERE</span> idVoy = 6;
-
-<span class="cm">-- 3. Suppression ciblée (1 pt)</span>
-<span class="kw">DELETE FROM</span> Reservation
-<span class="kw">WHERE</span> idVoy = 6 <span class="kw">AND</span> codeExc = <span class="str">'EXC03'</span> <span class="kw">AND</span> dateDepart = <span class="str">'2026-05-04'</span>;</pre>
-        <p style="margin-bottom:0;"><strong>Effet prévu de <code>DELETE FROM Voyageur WHERE idVoy = 1;</code> (à ne pas exécuter) :</strong> Grâce à la contrainte <code>ON DELETE CASCADE</code> définie sur <code>fk_res_voy</code>, le voyageur n°1 serait supprimé <strong>ainsi qu'automatiquement toutes ses réservations</strong> dans la table <code>Reservation</code> (2 réservations dans le jeu de données de la Partie 4) ; les excursions et les guides ne seraient pas touchés.</p>
-      </div>
     </section>
 
     <!-- ETAT DE DEPART PARTIE 4 -->
@@ -445,72 +281,6 @@
         </li>
       </ol>
 
-      <div class="solution">
-        <span class="solution-label">Corrigé — Partie 4 : Requêtes SELECT (8 pts)</span>
-        <pre class="sql-block"><span class="cm">-- 1. Voyageurs de Sousse sans téléphone (0,5 pt) → 1 ligne : Rayen Khelifi</span>
-<span class="kw">SELECT</span> idVoy, nom, prenom
-<span class="kw">FROM</span> Voyageur
-<span class="kw">WHERE</span> ville = <span class="str">'Sousse'</span> <span class="kw">AND</span> tel <span class="kw">IS NULL</span>;
-
-<span class="cm">-- 2. Excursions entre 100 et 200 DT contenant Désert ou Dunes (0,5 pt) → EXC01 (180.000), EXC04 (160.000)</span>
-<span class="kw">SELECT</span> codeExc, titre, prixPers
-<span class="kw">FROM</span> Excursion
-<span class="kw">WHERE</span> prixPers <span class="kw">BETWEEN</span> 100 <span class="kw">AND</span> 200
-  <span class="kw">AND</span> (titre <span class="kw">LIKE</span> <span class="str">'%Désert%'</span> <span class="kw">OR</span> titre <span class="kw">LIKE</span> <span class="str">'%Dunes%'</span>)
-<span class="kw">ORDER BY</span> prixPers <span class="kw">DESC</span>;
-
-<span class="cm">-- 3. Année d'inscription et ancienneté au 31/05/2026, inscrits en 2025 (1 pt) → 3 lignes</span>
-<span class="kw">SELECT</span> nom, prenom,
-       <span class="fn">YEAR</span>(dateInscr) <span class="kw">AS</span> Annee_Inscription,
-       <span class="fn">DATEDIFF</span>(<span class="str">'2026-05-31'</span>, dateInscr) <span class="kw">AS</span> Anciennete_Jours
-<span class="kw">FROM</span> Voyageur
-<span class="kw">WHERE</span> <span class="fn">YEAR</span>(dateInscr) = 2025;
-
-<span class="cm">-- 4. Villes comptant au moins 2 voyageurs (1 pt) → Sousse (3), Tunis (2)</span>
-<span class="kw">SELECT</span> ville, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> Nb_Voyageurs
-<span class="kw">FROM</span> Voyageur
-<span class="kw">GROUP BY</span> ville
-<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt;= 2
-<span class="kw">ORDER BY</span> Nb_Voyageurs <span class="kw">DESC</span>;
-
-<span class="cm">-- 5. Jointure implicite 2 tables : Excursion + Guide (1 pt) → 5 lignes</span>
-<span class="kw">SELECT</span> E.titre, E.destination, E.niveau, E.prixPers, G.nom, G.prenom
-<span class="kw">FROM</span> Excursion E, Guide G
-<span class="kw">WHERE</span> E.idGuide = G.idGuide
-<span class="kw">ORDER BY</span> G.nom <span class="kw">ASC</span>;
-
-<span class="cm">-- 6. Jointure implicite 3 tables : départs au T1 2026 + montant payé (1 pt) → 6 lignes</span>
-<span class="kw">SELECT</span> V.nom, V.prenom, E.titre, R.dateDepart, R.nbPersonnes,
-       (E.prixPers * R.nbPersonnes) <span class="kw">AS</span> Montant_DT
-<span class="kw">FROM</span> Voyageur V, Reservation R, Excursion E
-<span class="kw">WHERE</span> V.idVoy = R.idVoy
-  <span class="kw">AND</span> R.codeExc = E.codeExc
-  <span class="kw">AND</span> <span class="fn">YEAR</span>(R.dateDepart) = 2026
-  <span class="kw">AND</span> <span class="fn">MONTH</span>(R.dateDepart) <span class="kw">IN</span> (1, 2, 3);
-
-<span class="cm">-- 7. Recette des excursions comptant au moins 3 voyageurs différents (1,5 pt)</span>
-<span class="cm">-- Résultats : EXC04 (3 voyageurs, 1280.000 DT), EXC01 (3 voyageurs, 1080.000 DT)</span>
-<span class="kw">SELECT</span> E.codeExc, E.titre, E.destination,
-       <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> R.idVoy) <span class="kw">AS</span> Nb_Voyageurs,
-       <span class="fn">SUM</span>(E.prixPers * R.nbPersonnes) <span class="kw">AS</span> Recette_DT
-<span class="kw">FROM</span> Excursion E, Reservation R
-<span class="kw">WHERE</span> E.codeExc = R.codeExc
-<span class="kw">GROUP BY</span> E.codeExc, E.titre, E.destination
-<span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> R.idVoy) &gt;= 3
-<span class="kw">ORDER BY</span> Recette_DT <span class="kw">DESC</span>;
-
-<span class="cm">-- 8. Jointure 4 tables + WHERE + GROUP BY + HAVING (1,5 pt)</span>
-<span class="cm">-- Voyageurs de Sousse : Ben Amor (360 + 180 + 285 + 540 = 1365 DT &gt; 500) ; Mabrouk (320 DT) ; Sassi (119 DT)</span>
-<span class="kw">SELECT</span> G.nom, G.prenom,
-       <span class="fn">SUM</span>(E.prixPers * R.nbPersonnes) <span class="kw">AS</span> CA_Sousse
-<span class="kw">FROM</span> Guide G, Excursion E, Reservation R, Voyageur V
-<span class="kw">WHERE</span> G.idGuide = E.idGuide
-  <span class="kw">AND</span> E.codeExc = R.codeExc
-  <span class="kw">AND</span> R.idVoy = V.idVoy
-  <span class="kw">AND</span> V.ville = <span class="str">'Sousse'</span>
-<span class="kw">GROUP BY</span> G.idGuide, G.nom, G.prenom
-<span class="kw">HAVING</span> <span class="fn">SUM</span>(E.prixPers * R.nbPersonnes) &gt; 500;</pre>
-      </div>
     </section>
 
   </main>

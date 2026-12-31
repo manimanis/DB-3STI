@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Version Enseignant — Séance 1 — Bases de Données : Entités, Attributs et Identifiants (3e Info)</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="style_enseignant.css">
+</head>
+<body class="teacher-authenticated show-solutions enseignant-mirror">
+
+  <div class="toolbar no-print">
+    <div class="toolbar-left">
+      <a class="btn btn-back" href="index.html">← Sommaire enseignant</a>
+      <span class="toolbar-badge">Corrigé séance</span>
+      <span class="toolbar-title">Séance 1 (Version enseignant)</span>
+    </div>
+    <div class="toolbar-actions">
+      
+      <a class="btn btn-light" href="corrige_seance02.html">S2 →</a>
+      <a class="btn btn-light" href="../seance01.html">Fiche élève</a>
+      <button class="btn btn-print" type="button" onclick="window.print()">🖨 Imprimer / PDF (A4)</button>
+    </div>
+  </div>
+
+  <main class="container a4-mirror" id="s1">
+
+
+    <!-- En-tête -->
+    <header class="sheet-header">
+      <div class="meta-row">
+        <span>3e Année Sciences de l'Informatique (STI)</span>
+        <span>Module : Bases de Données — Séance 1 (2 heures)</span>
+      
+        <span class="badge-enseignant-inline">Version Enseignant — Corrigé</span>
+      </div>
+      <h1>Introduction aux Bases de Données : Entités, Attributs et Identifiants</h1>
+      <p class="subtitle">Objectifs : Comprendre le rôle d'une base de données, identifier les entités, leurs attributs élémentaires, leurs domaines et leurs identifiants.</p>
+    </header>
+
+    <!-- PHASE 1 -->
+    <section class="phase">
+      <h2>
+        <span>1. Accroche : Où sont stockées nos données ?</span>
+        <span class="badge-time">10 min — Oral</span>
+      </h2>
+      <p>
+        Lorsque vous vous connectez à un jeu en ligne, commandez un repas sur une application ou consultez vos notes sur la plateforme du lycée, des milliers d'informations sont mémorisées, recherchées et mises à jour en une fraction de seconde.
+      </p>
+      <ul>
+        <li>Comment ces applications évitent-elles de mélanger les comptes de deux utilisateurs ?</li>
+        <li>Pourquoi un simple cahier papier ou un document texte ne suffit-il plus ?</li>
+      </ul>
+<div class="diagram-wrap">
+  <svg viewBox="0 0 820 236" width="100%" height="236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparaison Fichiers isolés vs SGBD centralisé">
+    <!-- Côté Gauche : Fichiers isolés -->
+    <rect x="6" y="8" width="386" height="220" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.6"/>
+    <text x="199" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#b91c1c">❌ Fichiers isolés (sans SGBD)</text>
+
+    <rect x="18" y="52" width="112" height="64" rx="5" fill="#ffffff" stroke="#fca5a5" stroke-width="1.3"/>
+    <text x="74" y="79" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Clients</text>
+    <text x="74" y="102" text-anchor="middle" font-size="12.5" fill="#b91c1c">Doublons</text>
+
+    <rect x="143" y="52" width="112" height="64" rx="5" fill="#ffffff" stroke="#fca5a5" stroke-width="1.3"/>
+    <text x="199" y="79" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Commandes</text>
+    <text x="199" y="102" text-anchor="middle" font-size="12.5" fill="#b91c1c">IDs invalides</text>
+
+    <rect x="268" y="52" width="112" height="64" rx="5" fill="#ffffff" stroke="#fca5a5" stroke-width="1.3"/>
+    <text x="324" y="79" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Stocks</text>
+    <text x="324" y="102" text-anchor="middle" font-size="12.5" fill="#b91c1c">Qtés fausses</text>
+
+    <text x="199" y="150" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991b1b">Incohérence, conflits d'accès,</text>
+    <text x="199" y="172" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991b1b">données perdues</text>
+    <text x="199" y="202" text-anchor="middle" font-size="13" fill="#7f1d1d">Aucun contrôle entre les fichiers</text>
+
+    <!-- Flèche centrale -->
+    <line x1="396" y1="118" x2="418" y2="118" stroke="#1d4ed8" stroke-width="2.6" stroke-dasharray="4,3"/>
+    <polygon points="424,118 414,111 414,125" fill="#1d4ed8"/>
+
+    <!-- Côté Droit : SGBD Centralisé -->
+    <rect x="428" y="8" width="386" height="220" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.6"/>
+    <text x="621" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#15803d">✔ Base avec SGBD (MariaDB)</text>
+
+    <rect x="440" y="52" width="106" height="64" rx="5" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+    <text x="493" y="79" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">Client</text>
+    <text x="493" y="102" text-anchor="middle" font-size="13" fill="#15803d" text-decoration="underline">idClt</text>
+
+    <line x1="546" y1="84" x2="564" y2="84" stroke="#0f766e" stroke-width="2.2"/>
+    <polygon points="568,84 560,78 560,90" fill="#0f766e"/>
+
+    <rect x="568" y="52" width="108" height="64" rx="5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.3"/>
+    <text x="622" y="79" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">Commande</text>
+    <text x="622" y="102" text-anchor="middle" font-size="12.5" fill="#0f766e">idClt# (FK)</text>
+
+    <line x1="676" y1="84" x2="696" y2="84" stroke="#0f766e" stroke-width="2.2"/>
+
+    <rect x="696" y="52" width="106" height="64" rx="5" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+    <text x="749" y="79" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">Produit</text>
+    <text x="749" y="102" text-anchor="middle" font-size="13" fill="#15803d" text-decoration="underline">refProd</text>
+
+    <text x="621" y="150" text-anchor="middle" font-size="13.5" font-weight="700" fill="#166534">Redondance maîtrisée, intégrité</text>
+    <text x="621" y="172" text-anchor="middle" font-size="13.5" font-weight="700" fill="#166534">référentielle et requêtes SQL</text>
+    <text x="621" y="202" text-anchor="middle" font-size="13" fill="#14532d">Cohérence protégée en temps réel</text>
+  </svg>
+  <div class="diagram-caption">Figure 1.1 — Pourquoi un SGBD ? Remplacement du désordre des fichiers isolés par une base de données centralisée et relationnelle.</div>
+</div>
+
+      <div class="course-box">
+        <strong>À retenir :</strong>
+        <ul class="vocab-list">
+          <li><strong>Base de données (BD) :</strong> Ensemble structuré et organisé de données relatives à un domaine précis, stockées pour être facilement consultées et mises à jour.</li>
+          <li><strong>SGBD (Système de Gestion de Base de Données) :</strong> Logiciel chargé de créer, sécuriser, modifier et interroger une base de données (ex. : MariaDB, MySQL, PostgreSQL).</li>
+          <li><strong>Redondance maîtrisée :</strong> Chaque information est stockée une seule fois, à sa place. Seul l'identifiant est répété dans une autre table, comme <strong>clé étrangère</strong> : cette répétition est nécessaire pour relier les tables (vous la verrez en séance 2).</li>
+        </ul>
+      </div>
+    
+      <div class="solution">
+          <span class="solution-label">Guide Enseignant — Réponses attendues &amp; Synthèse orale</span>
+          <ul style="margin:0; padding-left:18px;">
+            <li><strong>Unicité des comptes :</strong> Grâce à un <strong>identifiant unique</strong> (numéro de compte,
+              adresse e-mail ou pseudo unique) qui distingue infailliblement deux personnes, même si elles portent le
+              même nom et prénom.</li>
+            <li><strong>Limites du papier et du texte brut :</strong>
+              <ul>
+                <li><em>Accès concurrent :</em> Plusieurs milliers d'utilisateurs doivent lire et écrire en même temps
+                  (impossible sur un fichier texte ou un cahier).</li>
+                <li><em>Volume &amp; Rapidité :</em> Rechercher un utilisateur parmi des millions prendrait des heures
+                  sans indexation.</li>
+                <li><em>Sécurité &amp; Intégrité :</em> Risque de perte, falsification, doublons ou erreurs de frappe
+                  sans contrôle automatique.</li>
+              </ul>
+            </li>
+            <li><strong>Notion clé à faire émerger :</strong> La nécessité d'un système structuré, sécurisé et
+              multi-utilisateurs : la <strong>Base de Données</strong> pilotée par un <strong>SGBD</strong>.</li>
+          </ul>
+        </div>
+    </section>
+
+    <!-- PHASE 2 -->
+    <section class="phase">
+      <h2>
+        <span>2. Activité de découverte : La salle de jeux « Pixel Zone »</span>
+        <span class="badge-time">15 min</span>
+      </h2>
+
+      <div class="context-box">
+        « Je veux enregistrer mes <strong>joueurs</strong> habituels en gardant pour chacun un numéro d'inscription, son pseudo, sa date de naissance, son numéro de téléphone, son courriel, sa ville et son solde d'heures de jeu restant. Je veux aussi suivre mes <strong>postes de jeu</strong> : chacun porte un code (ex. <code>P01</code>), un type (<em>PC Gamer</em>, <em>PS5</em>, <em>Casque VR</em>), un tarif horaire en dinars et son état (<em>Disponible</em> ou <em>En panne</em>). Enfin, je veux tenir la liste des <strong>jeux vidéo</strong> disponibles dans la salle, avec pour chacun un code jeu, son titre, son genre (<em>Sport</em>, <em>FPS</em>, <em>Course</em>...) et l'âge minimum recommandé (PEGI). »
+      </div>
+
+      <!-- Illustration pédagogique d'aide au repérage des entités et attributs (Générée avec Gemini) -->
+      <div class="diagram-wrap" style="margin: 18px 0 24px;">
+        <img src="../assets/images/pixel_zone_activite.jpg" alt="Illustration de l'activité Pixel Zone : une carte Joueur (numéro, pseudo, date de naissance, téléphone), une plaque Poste P01 (type, tarif, état) et un jeu FC 26 (genre Sport, âge minimum 3)" style="max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.15); display: block; margin: 0 auto; border: 1px solid var(--border);">
+        <div class="diagram-caption">Figure 1.2 — Vue de la salle de jeux « Pixel Zone » : repérez les 3 entités (Joueur, Poste, Jeu) et les attributs visibles sur leurs cartes et étiquettes techniques.</div>
+      </div>
+
+      <ol class="questions">
+        <li>
+          <strong>Identifier les entités :</strong> Quels sont les <strong>3 sujets (objets du monde réel)</strong> distincts sur lesquels le gérant veut stocker des informations ?
+          <div class="answer-lines"><div class="answer-line"></div></div>
+        </li>
+        <li>
+          <strong>Lister les attributs :</strong> Pour chaque entité trouvée, relevez toutes les informations (propriétés) qui la décrivent dans le texte.
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>
+          <strong>Préciser les domaines :</strong> Pour chaque attribut, indiquez le type de valeurs qu'il peut prendre (chaîne de caractères, entier, décimal, date, liste de valeurs).
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>
+          <strong>Choisir l'identifiant :</strong> Pour l'entité <strong>Joueur</strong>, peut-on utiliser la <em>date de naissance</em> pour reconnaître un joueur de façon unique ? Et le <em>pseudo</em> ? Quel attribut garantit l'unicité ? Indiquez l'identifiant retenu pour chacune des 3 entités.
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+        <li>
+          <strong>Donner des occurrences :</strong> Proposez <strong>2 exemples concrets</strong> (occurrences) pour l'entité <strong>Poste</strong> et <strong>2 exemples</strong> pour l'entité <strong>Jeu</strong>.
+          <div class="answer-lines"><div class="answer-line"></div><div class="answer-line"></div></div>
+        </li>
+      </ol>
+
+    
+      <div class="solution">
+          <span class="solution-label">Corrigé — Étude de cas Pixel Zone</span>
+          <table>
+            <thead>
+              <tr>
+                <th>Entité</th>
+                <th>Attributs</th>
+                <th>Domaine de valeurs</th>
+                <th>Identifiant</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Joueur</strong></td>
+                <td><code>numInscr</code>, <code>pseudo</code>, <code>dateNaiss</code>, <code>tel</code>,
+                  <code>courriel</code>, <code>ville</code>, <code>soldeHeures</code></td>
+                <td>Entier, Chaîne, Date, Chaîne (8 chiffres), Chaîne (adresse de courriel), Chaîne, Décimal positif ou
+                  nul</td>
+                <td><code>numInscr</code></td>
+              </tr>
+              <tr>
+                <td><strong>Poste</strong></td>
+                <td><code>codePoste</code>, <code>typePoste</code>, <code>tarifH</code>, <code>etat</code></td>
+                <td>Chaîne, Chaîne, Décimal positif, <code>{Disponible, En panne}</code></td>
+                <td><code>codePoste</code></td>
+              </tr>
+              <tr>
+                <td><strong>Jeu</strong></td>
+                <td><code>codeJeu</code>, <code>titre</code>, <code>genre</code>, <code>ageMin</code></td>
+                <td>Chaîne, Chaîne, Chaîne, Entier positif</td>
+                <td><code>codeJeu</code></td>
+              </tr>
+            </tbody>
+          </table>
+          <p><strong>Justification (Q4) :</strong> Deux joueurs peuvent avoir la même date de naissance, et un joueur
+            peut vouloir changer de pseudo. Un numéro d'inscription dédié (<code>numInscr</code>) garantit l'unicité et
+            la stabilité.</p>
+          <p style="margin-bottom:0;"><strong>Exemples d'occurrences (Q5) :</strong><br>
+            • <strong>Poste :</strong> <code>(P01, "PC Gamer RTX", 8.000, "Disponible")</code> ;
+            <code>(P02, "PlayStation 5", 10.000, "En panne")</code><br>
+            • <strong>Jeu :</strong> <code>(J01, "FC 26", "Sport", 3)</code> ; <code>(J02, "Valorant", "FPS", 16)</code>
+          </p>
+        </div>
+    </section>
+
+    <!-- PHASE 3 -->
+    <section class="phase">
+      <h2>
+        <span>3. Synthèse : Vocabulaire fondamental</span>
+        <span class="badge-time">20 min — Trace écrite</span>
+      </h2>
+      <div class="course-box">
+        <ul class="vocab-list">
+          <li><strong>Entité :</strong> Objet concret ou abstrait du monde réel (personne, matériel, événement) présentant un intérêt pour l'application et possédant une existence propre (ex. : <em>Joueur</em>, <em>Poste</em>, <em>Jeu</em>).</li>
+          <li><strong>Attribut (ou propriété) :</strong> Caractéristique décrivant une entité (ex. : <code>pseudo</code>, <code>tarifH</code>). On le décompose selon l'usage : séparez ce que vous voulez utiliser séparément (trier, rechercher, calculer).</li>
+          <li><strong>Domaine :</strong> Ensemble des valeurs autorisées pour un attribut donné (ex. : <code>tarifH</code> est un nombre décimal strictement positif).</li>
+          <li><strong>Occurrence :</strong> Réalisation particulière (exemplaire concret) d'une entité, définie par les valeurs de ses attributs. Un attribut <strong>facultatif</strong> peut rester sans valeur pour une occurrence (vous écrirez plus tard <code>NULL</code> en SQL) ; un attribut <strong>obligatoire</strong> doit toujours être renseigné (vous écrirez <code>NOT NULL</code>).</li>
+          <li><strong>Identifiant :</strong> Attribut (ou groupe d'attributs) dont la valeur est <strong>unique</strong> et <strong>obligatoire</strong> pour chaque occurrence d'une entité, permettant de la distinguer sans ambiguïté.</li>
+        </ul>
+      </div>
+<div class="diagram-wrap">
+  <svg viewBox="0 0 820 215" width="100%" height="215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Concept d'Entité et ses Occurrences concrètes">
+    <!-- Boîte Entité Abstraite -->
+    <rect x="6" y="10" width="234" height="194" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+    <rect x="6" y="10" width="234" height="40" rx="8" fill="#1d4ed8"/>
+    <text x="123" y="36" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">ENTITÉ : Joueur</text>
+    <text x="18" y="78" font-size="16" font-weight="700" fill="#1d4ed8" text-decoration="underline">numInscr (Identifiant)</text>
+    <text x="18" y="107" font-size="15.5" fill="#1e293b">• pseudo</text>
+    <text x="18" y="135" font-size="15.5" fill="#1e293b">• courriel</text>
+    <text x="18" y="163" font-size="15.5" fill="#1e293b">• ville</text>
+    <text x="18" y="190" font-size="15.5" fill="#1e293b">• soldeHeures</text>
+
+    <!-- Flèche transition -->
+    <path d="M 244 107 L 288 107" stroke="#0f766e" stroke-width="2.4"/>
+    <polygon points="292,107 282,100 282,114" fill="#0f766e"/>
+    <text x="266" y="95" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f766e">devient</text>
+
+    <!-- Tableau Occurrences -->
+    <g transform="translate(296, 10)">
+      <rect x="0" y="0" width="518" height="194" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <rect x="0" y="0" width="518" height="40" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="259" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">OCCURRENCES RÉELLES (MariaDB)</text>
+
+      <!-- En-têtes -->
+      <line x1="0" y1="74" x2="518" y2="74" stroke="#cbd5e1"/>
+      <text x="44" y="63" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1d4ed8" text-decoration="underline">numInscr</text>
+      <text x="148" y="63" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f172a">pseudo</text>
+      <text x="278" y="63" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f172a">courriel</text>
+      <text x="386" y="63" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f172a">ville</text>
+      <text x="466" y="63" text-anchor="middle" font-size="14.5" font-weight="700" fill="#0f172a">soldeHeures</text>
+
+      <!-- Ligne 1 -->
+      <line x1="0" y1="114" x2="518" y2="114" stroke="#e2e8f0"/>
+      <text x="44" y="100" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4ed8">1</text>
+      <text x="148" y="100" text-anchor="middle" font-size="14.5" fill="#1e293b">PixelMaster</text>
+      <text x="278" y="100" text-anchor="middle" font-size="13.5" fill="#1e293b">sami@mail.tn</text>
+      <text x="386" y="100" text-anchor="middle" font-size="14.5" fill="#1e293b">Tunis</text>
+      <text x="466" y="100" text-anchor="middle" font-size="14.5" fill="#1e293b">12.5</text>
+
+      <!-- Ligne 2 -->
+      <line x1="0" y1="154" x2="518" y2="154" stroke="#e2e8f0"/>
+      <text x="44" y="140" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4ed8">2</text>
+      <text x="148" y="140" text-anchor="middle" font-size="14.5" fill="#1e293b">ShadowGamer</text>
+      <text x="278" y="140" text-anchor="middle" font-size="13.5" fill="#1e293b">leila@mail.tn</text>
+      <text x="386" y="140" text-anchor="middle" font-size="14.5" fill="#1e293b">Sousse</text>
+      <text x="466" y="140" text-anchor="middle" font-size="14.5" fill="#1e293b">5.0</text>
+
+      <!-- Ligne 3 -->
+      <text x="44" y="180" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4ed8">3</text>
+      <text x="148" y="180" text-anchor="middle" font-size="14.5" fill="#1e293b">CyberFox</text>
+      <text x="278" y="180" text-anchor="middle" font-size="13.5" fill="#1e293b">yassine@mail.tn</text>
+      <text x="386" y="180" text-anchor="middle" font-size="14.5" fill="#1e293b">Sfax</text>
+      <text x="466" y="180" text-anchor="middle" font-size="14.5" fill="#1e293b">20.0</text>
+    </g>
+  </svg>
+  <div class="diagram-caption">Figure 1.3 — Modélisation conceptuelle : l'entité Joueur (extrait de ses attributs annoncés dans l'activité Pixel Zone : pseudo, courriel, ville, solde d'heures) et ses occurrences sous forme de lignes dans la table.</div>
+</div>
+
+    </section>
+
+    <!-- PHASE 4 -->
+    <section class="phase page-break">
+      <h2>
+        <span>4. Atelier « Chasse aux pièges » : Les 3 règles d'or</span>
+        <span class="badge-time">20 min</span>
+      </h2>
+
+      <div class="trap-card">
+        <h3>Piège 1 — Les attributs composés (atomicité selon l'usage)</h3>
+        <p>Dans la base, on a stocké pour un joueur : <code>nomComplet = "Ben Ali Youssef"</code> et <code>adresse = "14 Rue de la Liberté, 4000 Sousse"</code>.</p>
+        <p><strong>Question :</strong> Si le gérant veut trier les joueurs par nom de famille ou afficher uniquement ceux qui habitent à Sousse, quel problème rencontre-t-il ? Et si l'adresse sert seulement à être affichée en entier, sans recherche par ville, faut-il quand même la décomposer ?</p>
+        <div class="answer-lines"><div class="answer-line"></div></div>
+      
+      <div class="solution">
+          <span class="solution-label">Règle à retenir</span>
+          On décompose ce que l'on veut <strong>utiliser séparément</strong> : ici <code>nomComplet</code> en
+          <code>nom</code> et <code>prenom</code> pour trier par nom, et <code>adresse</code> en <code>rue</code>,
+          <code>codePostal</code> et <code>ville</code> pour rechercher par ville. En revanche, si l'adresse n'est
+          jamais utilisée par morceaux (pas de recherche par ville), elle peut rester entière dans un seul attribut.
+        </div>
+      </div>
+
+      <div class="trap-card">
+        <h3>Piège 2 — Les attributs calculés (dérivés)</h3>
+        <p>Pour l'entité <strong>Joueur</strong>, un élève propose d'enregistrer à la fois <code>dateNaiss</code> et <code>age</code>. Dans une facture, il propose <code>prixUnit</code>, <code>qte</code> et <code>montantTotal</code>.</p>
+        <p><strong>Question :</strong> Que se passe-t-il l'année prochaine pour la valeur stockée dans <code>age</code> ?</p>
+        <div class="answer-lines"><div class="answer-line"></div></div>
+      
+      <div class="solution">
+          <span class="solution-label">Règle à retenir</span>
+          On ne stocke pas une donnée <strong>calculable</strong> à partir d'autres attributs : l'âge deviendrait vite
+          faux et nécessiterait des mises à jour constantes. On stocke <code>dateNaiss</code> et on calcule l'âge au
+          moment de l'affichage.
+        </div>
+      </div>
+
+      <div class="trap-card">
+        <h3>Piège 3 — Bon ou mauvais identifiant ?</h3>
+        <p>Pour l'entité <strong>Élève</strong> d'un lycée, cochez si l'attribut candidat est un bon identifiant et justifiez :</p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 26%;">Attribut candidat</th>
+              <th style="width: 24%; white-space: nowrap;">Valide ?</th>
+              <th style="width: 50%;">Justification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>nom</code></td>
+              <td style="white-space: nowrap;">[ &nbsp; ] Oui &nbsp; [ &nbsp; ] Non</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td><code>numTel</code></td>
+              <td style="white-space: nowrap;">[ &nbsp; ] Oui &nbsp; [ &nbsp; ] Non</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td><code>numCIN</code></td>
+              <td style="white-space: nowrap;">[ &nbsp; ] Oui &nbsp; [ &nbsp; ] Non</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td><code>numInscription</code></td>
+              <td style="white-space: nowrap;">[ &nbsp; ] Oui &nbsp; [ &nbsp; ] Non</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      
+      <div class="solution">
+          <span class="solution-label">Corrigé — Choix de l'identifiant</span>
+          <ul style="margin:0; padding-left:18px;">
+            <li><code>nom</code> : <strong>Non</strong> — Risque élevé d'homonymes.</li>
+            <li><code>numTel</code> : <strong>Non</strong> — Peut être absent, partagé avec un parent ou changé.</li>
+            <li><code>numCIN</code> : <strong>Non</strong> — Les élèves de 3e n'ont pas encore tous de CIN (valeur
+              manquante).</li>
+            <li><code>numInscription</code> : <strong>Oui</strong> — Unique, obligatoire et attribué à chaque élève dès
+              son entrée.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 5 -->
+    <section class="phase">
+      <h2>
+        <span>5. Application en autonomie : Livraison « QuickBite »</span>
+        <span class="badge-time">25 min (15 min binôme + 10 min correction)</span>
+      </h2>
+
+      <div class="context-box">
+        Une application locale de livraison de repas souhaite gérer ses <strong>restaurants partenaires</strong> (nom du restaurant, adresse complète, spécialité, numéro de téléphone ; les clients doivent pouvoir rechercher les restaurants par ville), ses <strong>plats</strong> (nom du plat, prix unitaire en DT, catégorie, temps de préparation en minutes) et ses <strong>livreurs</strong> (numéro CIN, nom et prénom, date de naissance, type de véhicule : <em>Moto</em>, <em>Voiture</em> ou <em>Vélo</em>, téléphone).
+      </div>
+
+      <ol class="questions">
+        <li>Relevez les <strong>3 entités</strong> du système.</li>
+        <li>Pour chaque entité, proposez la liste des <strong>attributs élémentaires</strong> en corrigeant les erreurs volontairement glissées dans l'énoncé (données composées à décomposer selon l'usage).</li>
+        <li>Proposez un <strong>identifiant</strong> pertinent pour chaque entité (ajoutez un code artificiel si aucun identifiant naturel n'existe dans le texte).</li>
+        <li>Précisez le <strong>domaine de valeurs</strong> de <code>prixUnit</code>, <code>typeVehicule</code> et <code>dateNaiss</code>. Expliquez aussi pourquoi on ne stocke pas en plus l'âge du livreur.</li>
+      </ol>
+
+      <div class="answer-lines">
+        <div class="answer-line"></div>
+        <div class="answer-line"></div>
+        <div class="answer-line"></div>
+        <div class="answer-line"></div>
+        <div class="answer-line"></div>
+      </div>
+
+    
+      <div class="solution">
+          <span class="solution-label">Corrigé — Étude de cas QuickBite</span>
+          <p><strong>Pièges corrigés :</strong> <code>adresse complète</code> éclatée (<code>rue</code>,
+            <code>codePostal</code>, <code>ville</code>), car les clients recherchent les restaurants par ville ;
+            <code>nom et prénom</code> éclaté (<code>nom</code>, <code>prenom</code>) ; ajout des identifiants
+            <code>idResto</code> et <code>codePlat</code>. La <code>dateNaiss</code> du livreur est déjà donnée dans
+            l'énoncé : on ne stocke pas en plus son âge, car l'âge change chaque année et se calcule à partir de la date
+            de naissance au moment de l'affichage.</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Entité</th>
+                <th>Identifiant</th>
+                <th>Autres attributs élémentaires</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Restaurant</strong></td>
+                <td><code>idResto</code></td>
+                <td><code>nomResto</code>, <code>rue</code>, <code>codePostal</code>, <code>ville</code>,
+                  <code>specialite</code>, <code>telResto</code></td>
+              </tr>
+              <tr>
+                <td><strong>Plat</strong></td>
+                <td><code>codePlat</code></td>
+                <td><code>nomPlat</code>, <code>prixUnit</code>, <code>categorie</code>, <code>tempsPrep</code></td>
+              </tr>
+              <tr>
+                <td><strong>Livreur</strong></td>
+                <td><code>numCIN</code> (ou <code>idLivreur</code>)</td>
+                <td><code>nom</code>, <code>prenom</code>, <code>dateNaiss</code>, <code>typeVehicule</code>,
+                  <code>telLivreur</code></td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="margin-bottom:0;"><strong>Domaines demandés (Q4) :</strong>
+            <code>prixUnit</code> : Décimal strictement positif |
+            <code>typeVehicule</code> : <code>{Moto, Voiture, Vélo}</code> |
+            <code>dateNaiss</code> : Date valide.
+          </p>
+        </div>
+    </section>
+
+    <!-- PHASE 6 -->
+    <section class="phase">
+      <h2>
+        <span>6. Quiz éclair de clôture</span>
+        <span class="badge-time">10 min</span>
+      </h2>
+      <p>Répondez individuellement : le quiz sera corrigé collectivement en fin de séance, et le corrigé détaillé vous sera mis à disposition après la séance.</p>
+
+      <div class="quiz-item">
+        <strong>1. Vrai ou Faux :</strong> « Une occurrence est une colonne d'une entité. »
+      
+        <div class="quiz-answer">Réponse : Faux — C'est un exemplaire concret (une ligne). Une colonne correspond à un
+            attribut.</div>
+      </div>
+
+      <div class="quiz-item">
+        <strong>2. Vrai ou Faux :</strong> « Deux occurrences d'une même entité peuvent avoir la même valeur d'identifiant si leurs autres attributs sont différents. »
+      
+        <div class="quiz-answer">Réponse : Faux — L'identifiant est strictement unique pour chaque occurrence.</div>
+      </div>
+
+      <div class="quiz-item">
+        <strong>3. Trouvez l'intrus</strong> parmi ces candidats pour l'entité <strong>Voiture</strong> : <code>matricule</code>, <code>marque</code>, <code>puissance</code>, <code>Client</code>, <code>couleur</code>.
+      
+        <div class="quiz-answer">Réponse : Client — C'est une autre entité, pas un attribut de la voiture.</div>
+      </div>
+
+      <div class="quiz-item">
+        <strong>4. Réflexion :</strong> Dans un lycée, faut-il stocker la <code>moyenneGenerale</code> comme attribut de base ou la calculer à partir des notes ?
+      
+        <div class="quiz-answer">Réponse : La calculer — C'est une donnée dérivée qui changerait à chaque nouvelle
+            note.</div>
+      </div>
+
+      <div class="quiz-item">
+        <strong>5. Exemple :</strong> Donnez un exemple d'attribut dont le domaine est une liste fermée de valeurs.
+      
+        <div class="quiz-answer">Réponse : Exemples valides : etatPoste {Disponible, En panne}, typeVehicule {Moto,
+            Voiture, Vélo}, sexe {M, F}, mention.</div>
+      </div>
+    </section>
+
+  
+  </main>
+
+</body>
+</html>
